@@ -937,3 +937,52 @@ html[data-skin="paper"] .sheet-bg { filter: blur(64px) brightness(1.05) saturate
   .dn-head { padding: 0 18px 10px; }
   .dn-row { padding: 0 18px 2px; }
 }
+
+/* ==================== 4.1 桌面版式与卡片细节修正 ==================== */
+
+/* 榜单卡、有声卡不许文字溢出卡片 */
+.rank-card, .xs-card { overflow: hidden; }
+.rank-tip, .xs-tip { word-break: break-word; }
+
+@media (min-width: 720px) {
+  /* 轮播在宽屏改为并排网格，不再横向滑动 */
+  .banner-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+    overflow: visible;
+    scroll-snap-type: none;
+  }
+  .banner-card { flex: none; width: 100%; aspect-ratio: 16 / 10; }
+  .bn-name { font-size: 18px; }
+  /* 每日新歌在宽屏换成多行网格，一屏看全 12 首 */
+  .dn-row { flex-wrap: wrap; overflow: visible; row-gap: 14px; }
+  .dn-item, .dn-cover, .dn-name { width: 84px; }
+  .dn-cover { height: 84px; }
+  /* 榜单/有声卡略放大，和歌单卡节奏一致 */
+  .rank-card, .xs-card { flex: 0 0 148px; }
+  .rank-cover, .xs-cover { width: 148px; height: 148px; }
+  .rank-name, .xs-name { font-size: 13.5px; }
+  /* 底部导航收窄居中，别铺满整屏 */
+  .tabbar { max-width: 620px; }
+}
+/* 横滑区第一张卡不要贴屏幕边（snap 会把 padding 吃掉） */
+.hscroll { scroll-padding-left: 16px; scroll-padding-right: 16px; }
+@media (min-width: 720px) {
+  .hscroll { scroll-padding-left: 0; }
+  .banner-row { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+/* 轮播卡：文字压在照片上要有足够暗角，宽屏别把卡压得太扁 */
+.banner-card::after {
+  background: linear-gradient(90deg, rgba(0, 0, 0, .88) 0%, rgba(0, 0, 0, .58) 46%, rgba(0, 0, 0, .16) 100%);
+}
+.banner-card::before {
+  content: ""; position: absolute; inset: 0; z-index: 1;
+  background: linear-gradient(180deg, rgba(0, 0, 0, .28) 0%, rgba(0, 0, 0, 0) 38%, rgba(0, 0, 0, .34) 100%);
+}
+.bn-in { gap: 5px; }
+@media (min-width: 720px) {
+  .banner-card { aspect-ratio: auto; min-height: 172px; }
+  .bn-name { font-size: 17px; }
+  .bn-sub { font-size: 11px; }
+}
