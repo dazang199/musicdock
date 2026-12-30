@@ -8,7 +8,7 @@
     "https://api.injahow.cn/meting/"
   ];
 
-  const VERSION = "3.2";
+  const VERSION = "3.3";
 
   const ALL = [
     { key: "hot",     name: "热歌榜",     mark: "热", server: "netease", id: "3778678",    desc: "当下最热",   kind: "rank" },
@@ -44,7 +44,22 @@
 
     { key: "xs1",     name: "郭德纲相声·高清合集", mark: "相", server: "netease", id: "10138407003", desc: "33 段 · 高清", kind: "xs" },
     { key: "xs2",     name: "睡觉必备·郭德纲于谦", mark: "眠", server: "netease", id: "9698780885",  desc: "135 段 · 助眠", kind: "xs", idx: 0 },
-    { key: "xs3",     name: "郭德纲于谦相声", mark: "纲", server: "netease", id: "2501432595",  desc: "152 段 · 合集", kind: "xs", idx: 0 }
+    { key: "xs3",     name: "郭德纲于谦相声", mark: "纲", server: "netease", id: "2501432595",  desc: "152 段 · 合集", kind: "xs", idx: 0 },
+    { key: "xs4",     name: "相声小品评书大杂烩", mark: "烩", server: "netease", id: "573211262", desc: "533 段 · 杂选", kind: "xs", idx: 0 },
+
+    { key: "ps1",     name: "三国演义·评书",  mark: "国", server: "netease", id: "114533768",  desc: "78 回 · 张悦楷", kind: "ps", idx: 0 },
+    { key: "ps2",     name: "评书·红楼梦",    mark: "红", server: "netease", id: "20102250",   desc: "102 回 · 名著", kind: "ps", idx: 0 },
+    { key: "ps3",     name: "刘宝瑞单口",     mark: "瑞", server: "netease", id: "742758013",  desc: "45 段 · 老录音", kind: "ps", idx: 0 },
+    { key: "ps4",     name: "白眉大侠·评书",  mark: "眉", server: "netease", id: "397419852",  desc: "128 回 · 武侠", kind: "ps", idx: 0 },
+    { key: "ps5",     name: "资治通鉴·评书版", mark: "鉴", server: "netease", id: "8433775639", desc: "120 讲 · 历史", kind: "ps", idx: 0 },
+
+    { key: "bk1",     name: "有声数字图书馆",  mark: "书", server: "netease", id: "84453246",   desc: "102 集 · 诗文", kind: "book", idx: 0 },
+    { key: "bk2",     name: "红楼梦听书",      mark: "梦", server: "netease", id: "3102107807", desc: "119 集 · 原著", kind: "book", idx: 0 },
+    { key: "bk3",     name: "老梁讲历史",      mark: "史", server: "netease", id: "5311761399", desc: "139 集 · 历史", kind: "book", idx: 0 },
+    { key: "bk4",     name: "盗墓笔记·藏海花", mark: "墓", server: "netease", id: "2235376725", desc: "256 集 · 悬疑", kind: "book", idx: 0 },
+    { key: "bk5",     name: "金庸古龙有声小说", mark: "侠", server: "netease", id: "2235423289", desc: "1000 集 · 武侠", kind: "book", idx: 0 },
+    { key: "bk6",     name: "儿童睡前故事",    mark: "童", server: "netease", id: "7526284628", desc: "317 集 · 亲子", kind: "book", idx: 0 },
+    { key: "bk7",     name: "中国史·听书",     mark: "中", server: "netease", id: "157531587",  desc: "121 讲 · 通史", kind: "book", idx: 0 }
   ];
 
   const byKey = k => ALL.find(x => x.key === k);
@@ -179,8 +194,6 @@
       S.artists = null;
       const tip = $("#libTip");
       if (tip) tip.textContent = "曲库 " + out.length + " 首";
-      const xsCount = $("#xsCount");
-      if (xsCount && out.length) xsCount.textContent = out.length + " 首可选";
       return out;
     })();
     return S.indexPromise;
@@ -209,7 +222,7 @@
   });
 
   /* ---------------- 渲染：首页 ---------------- */
-  function coverImg(track, cls) {
+  function coverImg(track, cls, mark) {
     const d = el("div", cls || "pl-cover");
     if (track && track.pic) {
       const img = el("img");
@@ -217,6 +230,8 @@
       img.src = track.pic;
       img.alt = "";
       d.appendChild(img);
+    } else if (mark) {
+      d.appendChild(el("span", "pl-mark", mark));
     }
     return d;
   }
@@ -359,10 +374,9 @@
       const list = await safeLoad(pl);
       const card = el("button", "pl-card");
       card.type = "button";
-      const cover = coverImg(list[0], "pl-cover");
+      const cover = coverImg(list[0], "pl-cover", pl.mark);
       const mask = el("span", "pl-mask");
       cover.appendChild(mask);
-      if (!list.length) cover.appendChild(el("span", "pl-mark", pl.mark));
       const cnt = el("span", "pl-count");
       cnt.innerHTML = `<svg><use href="#i-ear"/></svg>`;
       cnt.appendChild(document.createTextNode(list.length + " 首"));
@@ -382,8 +396,7 @@
       const list = await safeLoad(pl);
       const card = el("button", "rank-card");
       card.type = "button";
-      const cover = coverImg(list[0], "rank-cover");
-      if (!list.length) cover.appendChild(el("span", "pl-mark", pl.mark));
+      const cover = coverImg(list[0], "rank-cover", pl.mark);
       card.appendChild(cover);
       card.appendChild(el("p", "rank-name", pl.name));
       card.appendChild(el("p", "rank-tip", list.slice(0, 2).map(t => t.name).join(" / ") || pl.desc));
@@ -395,15 +408,16 @@
   async function renderXsRow() {
     const xsRow = $("#xsRow");
     xsRow.innerHTML = "";
-    for (const pl of ALL.filter(x => x.kind === "xs")) {
+    const picks = ["xs1", "ps1", "bk1", "bk3", "bk4"].map(byKey).filter(Boolean);
+    for (const pl of picks) {
       const list = await safeLoad(pl);
       const card = el("button", "xs-card");
       card.type = "button";
-      const cover = coverImg(list[0], "xs-cover");
-      if (!list.length) cover.appendChild(el("span", "pl-mark", pl.mark));
+      const cover = coverImg(list[0], "xs-cover", pl.mark);
       card.appendChild(cover);
       card.appendChild(el("p", "xs-name", pl.name.replace("·", " · ")));
-      card.appendChild(el("p", "xs-tip", list.length + " 段"));
+      const unit = pl.kind === "book" ? " 集" : pl.kind === "ps" ? " 回" : " 段";
+      card.appendChild(el("p", "xs-tip", list.length + unit));
       card.addEventListener("click", () => openList(pl));
       xsRow.appendChild(card);
     }
@@ -471,7 +485,7 @@
       $("#listTracks").innerHTML = '<p class="empty">这个歌单暂时拉不到，回上一页再试一次。</p>';
       return;
     }
-    const cover = coverImg(list[0], "");
+    const cover = coverImg(list[0], "", pl.mark);
     cover.style.cssText = "width:100%;height:100%";
     $("#listCover").appendChild(cover);
     renderTracks($("#listTracks"), list, pl);
@@ -486,7 +500,7 @@
     $("#listName").textContent = pl.name;
     $("#listMeta").textContent = "共 " + list.length + " 首";
     $("#listCover").innerHTML = "";
-    const cover = coverImg(list[0], "");
+    const cover = coverImg(list[0], "", pl.mark);
     cover.style.cssText = "width:100%;height:100%";
     $("#listCover").appendChild(cover);
     renderTracks($("#listTracks"), list, pl);
@@ -533,25 +547,41 @@
     if (!list.length) box.innerHTML = '<p class="empty">这里还空着</p>';
   }
 
-  /* ---------------- 相声页 ---------------- */
+  /* ---------------- 有声：相声 / 评书 / 听书 ---------------- */
   let xsBusy = false;
+  let xspSeg = "xs";
+  const SEG_NAME = {
+    xs:   { unit: "段", head: "全部段子", sub: "郭德纲 · 于谦 · 单口与对口" },
+    ps:   { unit: "回", head: "全部回目", sub: "单田芳一脉 · 刘兰芳 · 刘宝瑞" },
+    book: { unit: "集", head: "全部集数", sub: "名著 · 历史 · 悬疑 · 武侠 · 亲子" }
+  };
+
+  function switchXspSeg(seg) {
+    xspSeg = seg;
+    $$("#xspSeg .seg").forEach(b => b.classList.toggle("is-on", b.dataset.seg === seg));
+    $("#xsTracks").innerHTML = "";
+    renderXsp();
+  }
+
   async function renderXsp() {
     if (xsBusy) return;
     xsBusy = true;
+    const seg = xspSeg;
+    const meta = SEG_NAME[seg] || SEG_NAME.xs;
     const grid = $("#xsGrid");
     grid.innerHTML = "";
-    const xs = ALL.filter(x => x.kind === "xs");
+    $("#xsAllHead").textContent = meta.head;
+    const list = ALL.filter(x => x.kind === seg);
     let first = null;
-    for (const pl of xs) {
-      const list = await safeLoad(pl);
-      if (!first && list.length) first = { pl, list };
+    for (const pl of list) {
+      const tracks = await safeLoad(pl);
+      if (!first && tracks.length) first = { pl, tracks };
       const card = el("button", "pl-card");
       card.type = "button";
-      const cover = coverImg(list[0], "pl-cover");
-      if (!list.length) cover.appendChild(el("span", "pl-mark", pl.mark));
+      const cover = coverImg(tracks[0], "pl-cover", pl.mark);
       const cnt = el("span", "pl-count");
       cnt.innerHTML = `<svg><use href="#i-ear"/></svg>`;
-      cnt.appendChild(document.createTextNode(list.length + " 段"));
+      cnt.appendChild(document.createTextNode(tracks.length + " " + meta.unit));
       cover.appendChild(cnt);
       card.appendChild(cover);
       card.appendChild(el("p", "pl-name", pl.name));
@@ -560,23 +590,92 @@
       grid.appendChild(card);
     }
     if (first) {
-      $("#xsCount").textContent = first.list.length + " 段 · " + first.pl.name.replace("·", " · ");
-      renderTracks($("#xsTracks"), first.list, first.pl);
-      $("#xsSub").textContent = first.pl.name + " · 共 " + first.list.length + " 段";
+      $("#xsCount").textContent = first.tracks.length + " " + meta.unit + " · " + first.pl.name.replace("·", " · ");
+      renderTracks($("#xsTracks"), first.tracks, first.pl);
+      $("#xsSub").textContent = meta.sub;
     } else {
-      $("#xsTracks").innerHTML = '<p class="empty">相声段子暂时拉不到，稍后再试。</p>';
+      $("#xsTracks").innerHTML = '<p class="empty">这一栏暂时拉不到内容，稍后再试。</p>';
+      $("#xsCount").textContent = "—";
     }
     xsBusy = false;
     updateSleepUI();
   }
 
   /* ---------------- 我的 ---------------- */
+  let favEditing = false;
+
+  function renderFavList() {
+    const box = $("#favList");
+    if (!box) return;
+    box.innerHTML = "";
+    const btn = $("#favEdit");
+    if (btn) btn.textContent = favEditing ? "完成" : "编辑";
+    if (!S.fav.length) {
+      box.innerHTML = '<p class="empty">点曲目右侧的心，就能收进来</p>';
+      return;
+    }
+    S.fav.forEach((t, i) => {
+      const row = el("div", "track-row" + (favEditing ? " is-edit" : ""));
+      row.appendChild(el("span", "tr-index", String(i + 1).padStart(2, "0")));
+      const main = el("button", "tr-main");
+      main.type = "button";
+      main.appendChild(el("span", "tr-name", t.name));
+      main.appendChild(el("span", "tr-sub", t.artist));
+      main.addEventListener("click", () => {
+        if (favEditing) return;
+        playQueue(S.fav, i, "我喜欢");
+        openPlayer();
+      });
+      row.appendChild(main);
+      if (favEditing) {
+        const mk = (txt, cls, fn) => {
+          const b = el("button", "ed-btn " + (cls || ""), txt);
+          b.type = "button";
+          b.addEventListener("click", e => { e.stopPropagation(); fn(); });
+          return b;
+        };
+        row.appendChild(mk("↑", "", () => moveFav(i, -1)));
+        row.appendChild(mk("↓", "", () => moveFav(i, 1)));
+        row.appendChild(mk("✕", "ed-del", () => removeFavAt(i)));
+      } else {
+        const fav = el("button", "tr-fav on");
+        fav.type = "button";
+        fav.innerHTML = '<svg><use href="#i-heart-fill"/></svg>';
+        fav.addEventListener("click", e => {
+          e.stopPropagation();
+          toggleFav(t);
+          renderFavList();
+        });
+        row.appendChild(fav);
+      }
+      box.appendChild(row);
+    });
+  }
+
+  function moveFav(i, dir) {
+    const j = i + dir;
+    if (j < 0 || j >= S.fav.length) { toast(dir < 0 ? "已经是第一首" : "已经是最后一首"); return; }
+    const arr = S.fav.slice();
+    const tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+    S.fav = arr;
+    store.set(LS.fav, S.fav);
+    renderFavList();
+  }
+
+  function removeFavAt(i) {
+    if (i < 0 || i >= S.fav.length) return;
+    S.fav.splice(i, 1);
+    store.set(LS.fav, S.fav);
+    $("#favCount").textContent = S.fav.length + " 首";
+    renderFavList();
+    toast("已移出我喜欢");
+  }
+
   function renderMine() {
     $("#favCount").textContent = S.fav.length + " 首";
     renderTracks($("#recentList"), S.recent.slice(0, 30), { name: "最近播放" });
-    renderTracks($("#favList"), S.fav, { name: "我喜欢" });
+    renderFavList();
     if (!S.recent.length) $("#recentList").innerHTML = '<p class="empty">还没有播放记录</p>';
-    if (!S.fav.length) $("#favList").innerHTML = '<p class="empty">点曲目右侧的心，就能收进来</p>';
     const tip = $("#plFavTip");
     if (tip) tip.textContent = S.plfav.length + " 个已收藏";
     renderPls();
@@ -995,9 +1094,13 @@
     if (n2) n2.textContent = at(idx + 2);
     const lines = $$("#lfInner .lf-line");
     lines.forEach((n, i) => n.classList.toggle("active", i === idx));
-    if (idx >= 0 && lines[idx]) {
-      if (!$("#lyricFull").hidden) {
-        lines[idx].scrollIntoView({ block: "center", behavior: "smooth" });
+    if (idx >= 0 && lines[idx] && !$("#lyricFull").hidden) {
+      const box = $("#lfScroll");
+      const line = lines[idx];
+      if (box && line) {
+        // 当前行固定在容器的 42% 高度处，副歌也一样居中，不跳不抖
+        const top = line.offsetTop - box.clientHeight * 0.42 + line.offsetHeight * 0.5;
+        box.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
       }
     }
   }
@@ -1010,8 +1113,10 @@
       return;
     }
     S.lyrics.forEach((l, i) => {
-      const n = el("button", "lf-line", l.text);
+      const prev = i ? S.lyrics[i - 1] : null;
+      const n = el("button", "lf-line" + (prev && l.t - prev.t > 5 ? " gap" : ""), l.text);
       n.type = "button";
+      n.dataset.t = String(l.t);
       n.addEventListener("click", () => {
         audio.currentTime = l.t;
         if (audio.paused) audio.play().catch(() => {});
@@ -1299,24 +1404,37 @@
       S.his = []; store.set(LS.his, []); renderHis(); toast("搜索历史已清空");
     });
 
-    /* 播放页下滑收起 */
+    /* 播放页手势：下滑收起，上滑进歌词 */
     (function bindPullDown() {
       const sheet = $("#player");
-      let sy = 0, dy = 0, on = false;
+      let sy = 0, dy = 0, up = 0, on = false;
       sheet.addEventListener("touchstart", e => {
         if (e.touches.length !== 1) return;
-        sy = e.touches[0].clientY; dy = 0; on = true;
+        sy = e.touches[0].clientY; dy = 0; up = 0; on = true;
         sheet.style.transition = "none";
       }, { passive: true });
       sheet.addEventListener("touchmove", e => {
         if (!on) return;
-        dy = Math.max(0, e.touches[0].clientY - sy);
-        if (dy > 0) sheet.style.transform = "translateY(" + Math.min(dy, 320) + "px)";
+        const d = e.touches[0].clientY - sy;
+        if (d > 0) {
+          dy = d;
+          sheet.style.transform = "translateY(" + Math.min(dy, 320) + "px)";
+        } else {
+          up = -d;
+          sheet.style.transform = "translateY(" + Math.max(-64, -up * 0.28) + "px)";
+        }
       }, { passive: true });
       sheet.addEventListener("touchend", () => {
         if (!on) return;
         on = false;
         sheet.style.transition = "transform .22s ease";
+        if (up > 70) {
+          // 上滑直接切到全屏歌词
+          sheet.style.transform = "";
+          setTimeout(() => { sheet.style.transition = ""; }, 200);
+          openLyricFull();
+          return;
+        }
         if (dy > 110) {
           sheet.style.transform = "translateY(100%)";
           setTimeout(() => { sheet.hidden = true; sheet.style.transform = ""; sheet.style.transition = ""; }, 200);
@@ -1324,7 +1442,7 @@
           sheet.style.transform = "";
           setTimeout(() => { sheet.style.transition = ""; }, 240);
         }
-      });
+      }, { passive: true });
     }());
 
     /* 更新与缓存 */
@@ -1397,6 +1515,18 @@
 
     $("#plFavEntry").addEventListener("click", () => showView("pls"));
     $("#plsBack").addEventListener("click", () => showView("mine"));
+    $("#favOpen").addEventListener("click", () => {
+      if (!S.fav.length) { toast("还没有收藏的歌，点心形就能收"); return; }
+      openListData({ key: "fav", name: "我喜欢的音乐", desc: S.fav.length + " 首 · 可排序", kind: "fav" }, S.fav.slice(), true);
+    });
+    $("#favEdit").addEventListener("click", () => {
+      favEditing = !favEditing;
+      renderFavList();
+      toast(favEditing ? "编辑：↑↓ 调顺序，✕ 移出" : "已保存顺序");
+    });
+    $("#xsMore").addEventListener("click", () => showView("xsp"));
+    $("#toXsp").addEventListener("click", () => showView("xsp"));
+    $$("#xspSeg .seg").forEach(b => b.addEventListener("click", () => switchXspSeg(b.dataset.seg)));
     $("#plLinkGo").addEventListener("click", openExternalPlaylist);
     $("#plLink").addEventListener("keydown", e => { if (e.key === "Enter") openExternalPlaylist(); });
     $("#xsSong").addEventListener("click", () => {
@@ -1480,12 +1610,7 @@
       syncQuality();
     });
 
-    $("#openLyric").addEventListener("click", () => {
-      $("#lyricFull").hidden = false;
-      S.lyricAt = -1;
-      setTimeout(() => syncLyric(true), 260);
-      setTimeout(() => syncLyric(true), 700);
-    });
+    $("#openLyric").addEventListener("click", openLyricFull);
     $("#lfDown").addEventListener("click", () => { $("#lyricFull").hidden = true; });
 
     const seek = $("#seek");
@@ -1580,6 +1705,13 @@
     syncLyric(true);
     updateSeekNow();
   }
+  function openLyricFull() {
+    $("#lyricFull").hidden = false;
+    S.lyricAt = -1;
+    syncLyric(true);
+    setTimeout(() => syncLyric(true), 260);
+    setTimeout(() => syncLyric(true), 700);
+  }
   function closePlayer() { $("#player").hidden = true; }
   function updateSeekNow() {
     if (!audio.duration) return;
@@ -1662,3 +1794,4 @@
   document.addEventListener("DOMContentLoaded", init);
   if (document.readyState !== "loading") init();
 })();
+
