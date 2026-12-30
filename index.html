@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>音乐坞 · 随身版</title>
-<meta name="description" content="音乐坞随身版 2.0：打开就能听，手机流量也能用。">
+<meta name="description" content="音乐坞随身版 4.0：万首曲库、有声书场、离线下载，手机流量也能用。">
 <meta name="theme-color" content="#0f1013" id="themeColor">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -41,6 +41,10 @@
   <symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M9.5 7V5.4h5V7M7 7l.9 12.1h8.2L17 7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 4v11M8.4 7.6 12 4l3.6 3.6M5.5 13v6.5h13V13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-ear" viewBox="0 0 24 24"><path d="M7 18c0-3 1-4 2.5-5.5S12 10 12 8a3 3 0 0 1 6 0c0 2.4-1.6 3.4-2.6 4.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 4v10M8.2 10.4 12 14.2l3.8-3.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 16.5v2.6a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="M5 19h3l10.5-10.5a1.8 1.8 0 0 0 0-2.5l-.5-.5a1.8 1.8 0 0 0-2.5 0L5 16v3z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+  <symbol id="i-fire" viewBox="0 0 24 24"><path d="M12 3c3 4 5.5 6 5.5 9.5A5.5 5.5 0 0 1 12 18a5.5 5.5 0 0 1-5.5-5.5C6.5 10 8 8.5 9 7c.6 1.6 1.6 2.4 2 2 .6-2 .6-4 1-6z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
 </defs></svg>
 
 <header class="topbar" id="topbar">
@@ -48,8 +52,10 @@
     <span class="brand-dot"><svg><use href="#i-list"/></svg></span>
     <span class="brand-txt"><strong>音乐坞</strong><em id="brandSub">随身版</em></span>
   </button>
+  <button class="tb-search" id="searchBtn" type="button">
+    <svg><use href="#i-search"/></svg><span>搜索歌曲、歌手、歌单</span>
+  </button>
   <div class="tb-right">
-    <button class="round-btn" id="searchBtn" type="button" aria-label="搜索"><svg><use href="#i-search"/></svg></button>
     <button class="round-btn" id="skinBtn" type="button" aria-label="换肤"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.6a8.4 8.4 0 0 0 0 16.8z" fill="currentColor"/></svg></button>
   </div>
 </header>
@@ -58,9 +64,12 @@
 
   <!-- 发现 -->
   <section class="view" id="view-home">
-    <div class="banner-row" id="bannerRow"></div>
+    <div class="daily-new" id="dailyNew">
+      <div class="dn-head"><strong>每日新歌</strong><em id="dnDate">今天</em><button class="link-btn" id="dnPlay" type="button">播放全部</button></div>
+      <div class="dn-row" id="dnRow"></div>
+    </div>
 
-    <div class="cat-row" id="catRow"></div>
+    <div class="banner-row" id="bannerRow"></div>
 
     <div class="hero-duo">
       <button class="daily-bar" id="heroCard" type="button">
@@ -80,20 +89,63 @@
       </button>
     </div>
 
+    <div class="sec-head"><h2>排行榜</h2><button class="link-btn" id="rankMore" type="button">全部</button></div>
+    <div class="hscroll" id="rankRow"></div>
+
+    <div class="cat-row" id="catRow"></div>
+
     <div class="sec-head" id="recentHead" hidden><h2>最近播放</h2><span class="sec-tip">点一下接着听</span></div>
     <div class="recent-row" id="recentRow" hidden></div>
 
-    <div class="sec-head"><h2>推荐歌单</h2><span class="sec-tip" id="libTip">曲库准备中…</span></div>
+    <div class="sec-head"><h2>歌单广场</h2><span class="sec-tip" id="libTip">曲库准备中…</span><button class="link-btn" id="squareMore" type="button">全部</button></div>
     <div class="grid2" id="plGrid"></div>
 
     <div class="sec-head"><h2>热门歌手</h2><button class="link-btn" id="moreArtist" type="button">全部</button></div>
     <div class="artist-row" id="artistRow"></div>
 
-    <div class="sec-head"><h2>排行榜</h2><span class="sec-tip">实时</span></div>
-    <div class="hscroll" id="rankRow"></div>
-
     <div class="sec-head"><h2>有声书场</h2><button class="link-btn" id="xsMore" type="button">全部</button></div>
     <div class="hscroll" id="xsRow"></div>
+  </section>
+
+  <!-- 榜单 -->
+  <section class="view" id="view-rank" hidden>
+    <div class="page-head">
+      <button class="back-btn" id="rankBack" type="button" aria-label="返回"><svg><use href="#i-back"/></svg></button>
+      <h1>排行榜</h1>
+      <p class="page-sub" id="rankSub">按热度与更新频次排</p>
+    </div>
+    <div class="rank-list" id="rankList"></div>
+  </section>
+
+  <!-- 歌单广场 -->
+  <section class="view" id="view-square" hidden>
+    <div class="page-head">
+      <button class="back-btn" id="squareBack" type="button" aria-label="返回"><svg><use href="#i-back"/></svg></button>
+      <h1>歌单广场</h1>
+      <p class="page-sub" id="squareSub">按分类挑，按热度排</p>
+    </div>
+    <div class="filter-row" id="squareCats"></div>
+    <div class="filter-row sort-row" id="squareSort">
+      <button class="chip is-on" data-sort="hot" type="button">最热</button>
+      <button class="chip" data-sort="new" type="button">最新</button>
+      <span class="sq-count" id="squareCount">—</span>
+    </div>
+    <div class="grid2" id="squareGrid"></div>
+  </section>
+
+  <!-- 下载管理 -->
+  <section class="view" id="view-dl" hidden>
+    <div class="page-head">
+      <button class="back-btn" id="dlBack" type="button" aria-label="返回"><svg><use href="#i-back"/></svg></button>
+      <h1>下载管理</h1>
+      <p class="page-sub" id="dlSub">已存的歌可以离线听</p>
+    </div>
+    <div class="dl-stat">
+      <div class="ds-item"><b id="dlCount">0</b><em>首</em></div>
+      <div class="ds-item"><b id="dlSize">0</b><em>MB</em></div>
+      <button class="ghost-btn" id="dlClear" type="button">清空记录</button>
+    </div>
+    <div class="track-list" id="dlList"></div>
   </section>
 
   <!-- 歌手列表 -->
@@ -121,6 +173,7 @@
       <button class="pill-btn solid" id="listPlayAll" type="button"><svg><use href="#i-play"/></svg>播放全部</button>
       <button class="ghost-btn" id="listShuffle" type="button"><svg><use href="#i-shuffle"/></svg>随机</button>
       <button class="ghost-btn" id="listFav" type="button"><svg><use href="#i-heart"/></svg>收藏</button>
+      <button class="ghost-btn" id="listDl" type="button"><svg><use href="#i-dl"/></svg>下载全部</button>
     </div>
     <div class="track-list" id="listTracks"></div>
   </section>
@@ -154,7 +207,19 @@
 
     <button class="mine-row" id="plFavEntry" type="button">
       <span class="mine-ico"><svg><use href="#i-list"/></svg></span>
-      <div class="mine-txt"><strong>我的歌单</strong><span id="plFavTip">0 个已收藏</span></div>
+      <div class="mine-txt"><strong>收藏的歌单</strong><span id="plFavTip">0 个已收藏</span></div>
+      <span class="mine-go"><svg><use href="#i-back"/></svg></span>
+    </button>
+
+    <button class="mine-row" id="myPlEntry" type="button">
+      <span class="mine-ico"><svg><use href="#i-pen"/></svg></span>
+      <div class="mine-txt"><strong>我创建的歌单</strong><span id="myPlTip">0 个</span></div>
+      <span class="mine-go"><svg><use href="#i-back"/></svg></span>
+    </button>
+
+    <button class="mine-row" id="dlEntry" type="button">
+      <span class="mine-ico"><svg><use href="#i-dl"/></svg></span>
+      <div class="mine-txt"><strong>下载管理</strong><span id="dlTip">0 首已存</span></div>
       <span class="mine-go"><svg><use href="#i-back"/></svg></span>
     </button>
 
@@ -164,11 +229,22 @@
     <div class="track-list" id="favList"></div>
   </section>
 
+  <!-- 我创建的歌单 -->
+  <section class="view" id="view-minepl" hidden>
+    <div class="page-head">
+      <button class="back-btn" id="myPlBack" type="button" aria-label="返回"><svg><use href="#i-back"/></svg></button>
+      <h1>我创建的歌单</h1>
+      <p class="page-sub" id="myPlSub">自己攒的歌，随时能改</p>
+    </div>
+    <button class="new-pl-bar" id="newPlBtn" type="button"><svg><use href="#i-plus"/></svg>新建歌单</button>
+    <div class="grid2" id="myPlGrid"></div>
+  </section>
+
   <!-- 我的歌单 -->
   <section class="view" id="view-pls" hidden>
     <div class="page-head">
       <button class="back-btn" id="plsBack" type="button" aria-label="返回"><svg><use href="#i-back"/></svg></button>
-      <h1>我的歌单</h1>
+      <h1>收藏的歌单</h1>
       <p class="page-sub" id="plsSub">收藏过的歌单都在这里</p>
     </div>
     <div class="grid2" id="plsGrid"></div>
@@ -249,6 +325,7 @@
       <h3>播放</h3>
       <div class="row-line"><span>播放模式</span><button class="link-btn" id="modeBtn" type="button">顺序播放</button></div>
       <div class="row-line"><span>播放速度</span><button class="link-btn" id="speedBtn" type="button">1.0×</button></div>
+      <div class="row-line"><span>下载音质</span><button class="link-btn" id="dlQualityBtn" type="button">320K</button></div>
       <div class="row-line"><span>上次听到</span><button class="link-btn" id="resumeBtn" type="button">继续上次</button></div>
       <div class="row-line"><span>自动接下一首</span><span class="muted">始终开启</span></div>
       <div class="row-line"><span>缓存</span><button class="link-btn" id="clearCache" type="button">清空歌单缓存</button></div>
@@ -256,10 +333,10 @@
 
     <div class="set-block">
       <h3>关于</h3>
-      <div class="row-line"><span>版本</span><span class="muted" id="verTxt">3.3</span></div>
+      <div class="row-line"><span>版本</span><span class="muted" id="verTxt">4.0</span></div>
       <div class="row-line"><span>离线外壳</span><button class="link-btn" id="checkUpdate" type="button">检查更新</button></div>
       <div class="row-line"><span>强制刷新</span><button class="link-btn" id="hardReload" type="button">清缓存并重载</button></div>
-      <p class="about">音乐坞 · 随身版 3.3<br>播放资源来自公开音乐镜像，仅供个人试听。喜欢的歌请支持正版。</p>
+      <p class="about">音乐坞 · 随身版 4.0<br>播放资源来自公开音乐镜像，仅供个人试听。喜欢的歌请支持正版。</p>
     </div>
   </section>
 
@@ -278,9 +355,58 @@
   </header>
   <div class="act-body">
     <button class="opt-line" id="actFav" type="button">收藏这首歌</button>
+    <button class="opt-line" id="actAddPl" type="button">加到我的歌单</button>
+    <button class="opt-line" id="actDl" type="button">下载这首</button>
     <button class="opt-line" id="actQueue" type="button">加到播放队列</button>
     <button class="opt-line" id="actArtist" type="button">查看这位歌手的歌</button>
     <button class="opt-line" id="actPlay" type="button">立即播放</button>
+  </div>
+</div>
+
+<!-- 新建歌单 -->
+<div class="sheet mini-sheet" id="newPlSheet" hidden>
+  <div class="sheet-bg"></div>
+  <header class="sheet-head">
+    <button class="icon-btn" id="newPlDown" type="button" aria-label="收起"><svg><use href="#i-down"/></svg></button>
+    <div class="sheet-head-txt"><strong>新建歌单</strong><span>起个名字，之后随时往里加歌</span></div>
+    <span></span>
+  </header>
+  <div class="ms-body">
+    <input id="newPlName" type="text" placeholder="比如：开车路上听的" maxlength="18" autocomplete="off">
+    <button class="pill-btn solid wide" id="newPlOk" type="button">创建</button>
+  </div>
+</div>
+
+<!-- 选歌单 -->
+<div class="sheet mini-sheet" id="pickPlSheet" hidden>
+  <div class="sheet-bg"></div>
+  <header class="sheet-head">
+    <button class="icon-btn" id="pickPlDown" type="button" aria-label="收起"><svg><use href="#i-down"/></svg></button>
+    <div class="sheet-head-txt"><strong>加到哪个歌单</strong><span id="pickPlSub">—</span></div>
+    <span></span>
+  </header>
+  <div class="ms-body">
+    <div class="opt-stack" id="pickPlList"></div>
+    <button class="ghost-btn wide" id="pickPlNew" type="button"><svg><use href="#i-plus"/></svg>新建一个歌单</button>
+  </div>
+</div>
+
+<!-- 下载队列 -->
+<div class="sheet mini-sheet" id="dlSheet" hidden>
+  <div class="sheet-bg"></div>
+  <header class="sheet-head">
+    <button class="icon-btn" id="dlDown" type="button" aria-label="收起"><svg><use href="#i-down"/></svg></button>
+    <div class="sheet-head-txt"><strong>下载队列</strong><span id="dlQueueSub">—</span></div>
+    <button class="link-btn" id="dlQueueAll" type="button">全部</button>
+  </header>
+  <div class="ms-body">
+    <div class="dl-progress"><i id="dlProgBar"></i></div>
+    <div class="dl-current"><strong id="dlCurName">等待开始</strong><em id="dlCurState">—</em></div>
+    <div class="track-list" id="dlQueueList"></div>
+    <div class="dl-acts">
+      <button class="ghost-btn" id="dlPause" type="button">暂停</button>
+      <button class="ghost-btn" id="dlStop" type="button">取消剩余</button>
+    </div>
   </div>
 </div>
 
@@ -299,6 +425,7 @@
 <!-- 底部导航 -->
 <nav class="tabbar" id="tabbar">
   <button class="tab is-on" data-view="home" type="button"><svg><use href="#i-home"/></svg><span>发现</span></button>
+  <button class="tab" data-view="rank" type="button"><svg><use href="#i-fire"/></svg><span>榜单</span></button>
   <button class="tab" data-view="xsp" type="button"><svg><use href="#i-mic"/></svg><span>有声</span></button>
   <button class="tab" data-view="mine" type="button"><svg><use href="#i-user"/></svg><span>我的</span></button>
   <button class="tab" data-view="set" type="button"><svg><use href="#i-set"/></svg><span>设置</span></button>
@@ -342,6 +469,7 @@
 
     <div class="pv-actions">
       <button class="pa-item" id="pvFav" type="button"><svg><use href="#i-heart"/></svg><span>收藏</span></button>
+      <button class="pa-item" id="pvDownload" type="button"><svg><use href="#i-dl"/></svg><span>下载</span></button>
       <button class="pa-item" id="pvQuality" type="button"><svg><use href="#i-music"/></svg><span id="pvBrTxt">320K</span></button>
       <button class="pa-item" id="pvSleep" type="button"><svg><use href="#i-clock"/></svg><span id="pvSleepTxt">定时</span></button>
       <button class="pa-item" id="pvList" type="button"><svg><use href="#i-ear"/></svg><span>歌单</span></button>
@@ -410,4 +538,5 @@
 <script src="app.js"></script>
 </body>
 </html>
+
 
