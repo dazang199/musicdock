@@ -8,7 +8,7 @@
     "https://api.injahow.cn/meting/"
   ];
 
-  const VERSION = "4.3";
+  const VERSION = "4.4";
 
   const ALL = [
     /* ---- 榜单：进轻索引，首屏必拉 ---- */
