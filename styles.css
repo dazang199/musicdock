@@ -986,3 +986,16 @@ html[data-skin="paper"] .sheet-bg { filter: blur(64px) brightness(1.05) saturate
   .bn-name { font-size: 17px; }
   .bn-sub { font-size: 11px; }
 }
+/* 桌面：迷你播放条与底部导航同宽居中，不再拉满整屏 */
+@media (min-width: 720px) {
+  .mini {
+    left: 50%; right: auto; transform: translateX(-50%);
+    width: 620px; max-width: calc(100% - 32px);
+    bottom: calc(var(--tab-h) + 14px);
+  }
+}
+/* 每日新歌名字最多两行，长名字也能读全 */
+.dn-name {
+  white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  line-height: 1.25; max-height: 2.5em;
+}
