@@ -999,3 +999,56 @@ html[data-skin="paper"] .sheet-bg { filter: blur(64px) brightness(1.05) saturate
   white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
   line-height: 1.25; max-height: 2.5em;
 }
+
+/* ==================== 4.5：歌单内搜索、搜索分组 ==================== */
+.list-tools { display: flex; gap: 8px; align-items: center; margin: 2px 0 10px; }
+.list-tools input {
+  flex: 1; min-width: 0; height: 38px; border-radius: 12px;
+  background: var(--card); border: 1px solid var(--line-2); color: var(--text);
+  padding: 0 12px; font-size: 13px; outline: none;
+}
+.list-tools input:focus { border-color: var(--accent); }
+.list-tools .ghost-btn { flex: none; height: 38px; padding: 0 12px; font-size: 12.5px; }
+.list-tools .ghost-btn svg { width: 15px; height: 15px; }
+#searchTabs { margin: 2px 0 10px; }
+#searchPls { margin-bottom: 8px; }
+#searchTabs .seg { font-size: 12.5px; padding: 6px 14px; }
+
+#searchPls { display: flex; flex-direction: column; gap: 8px; }
+.pl-result {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  padding: 8px; border-radius: 14px; text-align: left;
+  background: var(--card); border: 1px solid var(--line-2);
+}
+.pl-result:active { transform: scale(.99); }
+.plr-cover {
+  flex: none; width: 44px; height: 44px; border-radius: 11px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; color: var(--muted); letter-spacing: .04em;
+  background: linear-gradient(135deg, rgba(255,255,255,.07), rgba(255,255,255,.02));
+  border: 1px solid var(--line-2);
+}
+.plr-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.plr-main strong { font-size: 14px; font-weight: 600; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.plr-main em { font-style: normal; font-size: 11.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.plr-go { flex: none; width: 18px; height: 18px; color: var(--muted); transform: rotate(180deg); opacity: .55; }
+.plr-go svg { width: 18px; height: 18px; }
+
+/* 播放全部按钮不换行 */
+.detail-acts .pill-btn { white-space: nowrap; }
+.detail-acts { overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.detail-acts::-webkit-scrollbar { display: none; }
+
+/* 搜索无曲目时给相关歌单 */
+.hint-pl { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+.hp-tip { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+
+/* 手机端歌单动作区：播放全部占一整行，其余三个平分第二行 */
+@media (max-width: 719px) {
+  .detail-acts {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px; flex-wrap: nowrap; overflow: visible;
+  }
+  .detail-acts .pill-btn { grid-column: 1 / -1; flex: none; width: 100%; justify-content: center; }
+  .detail-acts .ghost-btn { width: 100%; min-height: 40px; justify-content: center; padding: 0 8px; font-size: 12.5px; }
+}
