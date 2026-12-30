@@ -92,7 +92,7 @@
     <div class="sec-head"><h2>排行榜</h2><span class="sec-tip">实时</span></div>
     <div class="hscroll" id="rankRow"></div>
 
-    <div class="sec-head"><h2>相声评书</h2><span class="sec-tip" id="xsTip">郭德纲 · 助眠</span></div>
+    <div class="sec-head"><h2>有声书场</h2><button class="link-btn" id="xsMore" type="button">全部</button></div>
     <div class="hscroll" id="xsRow"></div>
   </section>
 
@@ -125,16 +125,21 @@
     <div class="track-list" id="listTracks"></div>
   </section>
 
-  <!-- 相声 -->
+  <!-- 有声：相声 / 评书 / 听书 -->
   <section class="view" id="view-xsp" hidden>
-    <div class="page-head"><h1>相声评书</h1><p class="page-sub" id="xsSub">郭德纲 · 于谦 · 单口与对口</p></div>
+    <div class="page-head"><h1>有声书场</h1><p class="page-sub" id="xsSub">相声 · 评书 · 听书</p></div>
     <div class="sleep-banner" id="sleepBanner">
       <div class="sb-txt"><strong>听着睡着</strong><span id="sleepTip">睡前定时关闭，到点自动停</span></div>
       <button class="ghost-btn" id="xsSong" type="button"><svg><use href="#i-clock"/></svg>播完本曲</button>
       <button class="pill-btn" id="xsSleep" type="button"><svg><use href="#i-clock"/></svg>定时</button>
     </div>
+    <div class="seg-row" id="xspSeg">
+      <button class="seg is-on" data-seg="xs" type="button">相声</button>
+      <button class="seg" data-seg="ps" type="button">评书</button>
+      <button class="seg" data-seg="book" type="button">听书</button>
+    </div>
     <div class="grid2" id="xsGrid"></div>
-    <div class="sec-head"><h2>全部段子</h2><span class="sec-tip" id="xsCount">—</span></div>
+    <div class="sec-head"><h2 id="xsAllHead">全部段子</h2><span class="sec-tip" id="xsCount">—</span></div>
     <div class="track-list" id="xsTracks"></div>
   </section>
 
@@ -143,7 +148,7 @@
     <div class="page-head"><h1>我的</h1><p class="page-sub">收藏、最近听过的东西都在这</p></div>
     <div class="mine-row" id="mineFav">
       <span class="mine-ico"><svg><use href="#i-heart-fill"/></svg></span>
-      <div class="mine-txt"><strong>我喜欢的音乐</strong><span id="favCount">0 首</span></div>
+      <button class="mine-txt mine-tap" id="favOpen" type="button"><strong>我喜欢的音乐</strong><span id="favCount">0 首</span></button>
       <button class="round-btn" id="favPlay" type="button" aria-label="播放收藏"><svg><use href="#i-play"/></svg></button>
     </div>
 
@@ -155,7 +160,7 @@
 
     <div class="sec-head"><h2>最近播放</h2><button class="link-btn" id="clearRecent" type="button">清空</button></div>
     <div class="track-list" id="recentList"></div>
-    <div class="sec-head"><h2>我收藏的曲目</h2></div>
+    <div class="sec-head"><h2>我收藏的曲目</h2><button class="link-btn" id="favEdit" type="button">编辑</button></div>
     <div class="track-list" id="favList"></div>
   </section>
 
@@ -185,6 +190,11 @@
     </div>
     <div class="sec-head" id="hisHead"><h2>搜索历史</h2><button class="link-btn" id="clearHis" type="button">清空</button></div>
     <div class="chips" id="hisChips"></div>
+    <button class="xsp-entry" id="toXsp" type="button">
+      <span class="xe-ico"><svg><use href="#i-mic"/></svg></span>
+      <span class="xe-txt"><strong>有声书场</strong><em>相声 · 评书 · 听书</em></span>
+      <span class="mine-go"><svg><use href="#i-back"/></svg></span>
+    </button>
     <div class="sec-head"><h2>热门搜索</h2></div>
     <div class="chips" id="chips"></div>
     <div class="search-tip" id="searchTip">输入关键词，在已收录曲库里找</div>
@@ -246,10 +256,10 @@
 
     <div class="set-block">
       <h3>关于</h3>
-      <div class="row-line"><span>版本</span><span class="muted" id="verTxt">3.2</span></div>
+      <div class="row-line"><span>版本</span><span class="muted" id="verTxt">3.3</span></div>
       <div class="row-line"><span>离线外壳</span><button class="link-btn" id="checkUpdate" type="button">检查更新</button></div>
       <div class="row-line"><span>强制刷新</span><button class="link-btn" id="hardReload" type="button">清缓存并重载</button></div>
-      <p class="about">音乐坞 · 随身版 3.2<br>播放资源来自公开音乐镜像，仅供个人试听。喜欢的歌请支持正版。</p>
+      <p class="about">音乐坞 · 随身版 3.3<br>播放资源来自公开音乐镜像，仅供个人试听。喜欢的歌请支持正版。</p>
     </div>
   </section>
 
@@ -289,7 +299,7 @@
 <!-- 底部导航 -->
 <nav class="tabbar" id="tabbar">
   <button class="tab is-on" data-view="home" type="button"><svg><use href="#i-home"/></svg><span>发现</span></button>
-  <button class="tab" data-view="xsp" type="button"><svg><use href="#i-mic"/></svg><span>相声</span></button>
+  <button class="tab" data-view="xsp" type="button"><svg><use href="#i-mic"/></svg><span>有声</span></button>
   <button class="tab" data-view="mine" type="button"><svg><use href="#i-user"/></svg><span>我的</span></button>
   <button class="tab" data-view="set" type="button"><svg><use href="#i-set"/></svg><span>设置</span></button>
 </nav>
