@@ -1,6 +1,6 @@
 /* 音乐坞随身版 Service Worker
    外壳离线可开；歌单 JSON 缓存兜底；音频直连不缓存。 */
-const VERSION = "musicdock-poke-v16";
+const VERSION = "musicdock-poke-v17";
 const SHELL = [
   "./",
   "index.html",
@@ -34,12 +34,19 @@ function isApi(url) {
   return url.hostname.includes("qijieya") || url.hostname.includes("injahow") || url.pathname.startsWith("/api/");
 }
 
+/* 播放直链：接口 302 到 CDN 音频流，路径不带 .mp3，必须整条放行，
+   一旦被 respondWith 接管（clone/cache.put），媒体流会卡住不再前进 */
+function isStream(url) {
+  return url.searchParams.get("type") === "url";
+}
+
 self.addEventListener("fetch", event => {
   const req = event.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
 
   // 音频流：完全放行，绝不缓存
+  if (isStream(url)) return;
   if (/\.(mp3|flac|m4a|aac|wav|ogg)(\?|$)/i.test(url.pathname) || req.headers.get("range")) return;
 
   // 音源接口：网络优先，失败回缓存
