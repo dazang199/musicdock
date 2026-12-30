@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>音乐坞 · 随身版</title>
-<meta name="description" content="音乐坞随身版 4.5：万首曲库、有声书场、离线下载，手机流量也能用。">
+<meta name="description" content="音乐坞随身版 4.6：万首曲库、有声书场、离线下载，手机流量也能用。">
 <meta name="theme-color" content="#0f1013" id="themeColor">
 <link rel="preconnect" href="https://api.qijieya.cn" crossorigin>
 <link rel="dns-prefetch" href="https://api.qijieya.cn">
@@ -347,10 +347,10 @@
 
     <div class="set-block">
       <h3>关于</h3>
-      <div class="row-line"><span>版本</span><span class="muted" id="verTxt">4.5</span></div>
+      <div class="row-line"><span>版本</span><span class="muted" id="verTxt">4.6</span></div>
       <div class="row-line"><span>离线外壳</span><button class="link-btn" id="checkUpdate" type="button">检查更新</button></div>
       <div class="row-line"><span>强制刷新</span><button class="link-btn" id="hardReload" type="button">清缓存并重载</button></div>
-      <p class="about">音乐坞 · 随身版 4.5<br>播放资源来自公开音乐镜像，仅供个人试听。喜欢的歌请支持正版。</p>
+      <p class="about">音乐坞 · 随身版 4.6<br>播放资源来自公开音乐镜像，仅供个人试听。喜欢的歌请支持正版。</p>
     </div>
   </section>
 
@@ -488,6 +488,7 @@
       <button class="pa-item" id="pvQuality" type="button"><svg><use href="#i-music"/></svg><span id="pvBrTxt">320K</span></button>
       <button class="pa-item" id="pvSleep" type="button"><svg><use href="#i-clock"/></svg><span id="pvSleepTxt">定时</span></button>
       <button class="pa-item" id="pvList" type="button"><svg><use href="#i-ear"/></svg><span>歌单</span></button>
+      <button class="pa-item" id="pvSimBtn" type="button"><svg><use href="#i-search"/></svg><span>相似</span></button>
     </div>
   </div>
 </div>
@@ -523,6 +524,17 @@
     <button class="link-btn" id="queueClear" type="button">清空</button>
   </header>
   <div class="track-list" id="queueList"></div>
+</div>
+
+<!-- 相似歌曲 -->
+<div class="sheet queue" id="simSheet" hidden>
+  <div class="sheet-bg"></div>
+  <header class="sheet-head">
+    <button class="icon-btn" id="simDown" type="button" aria-label="收起"><svg><use href="#i-down"/></svg></button>
+    <div class="sheet-head-txt"><strong>相似歌曲</strong><span id="simSub">—</span></div>
+    <button class="link-btn" id="simPlayAll" type="button">全部播放</button>
+  </header>
+  <div class="track-list" id="simList"></div>
 </div>
 
 <!-- 定时 -->
