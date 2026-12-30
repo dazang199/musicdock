@@ -1129,3 +1129,130 @@ html[data-skin="paper"] .sheet-bg { filter: blur(64px) brightness(1.05) saturate
   width: 3px; height: 20px; border-radius: 3px; background: var(--accent);
   box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 65%, transparent);
 }
+
+/* ==================== 4.14 酷白 · 简洁浅色（对标主流音乐 App） ==================== */
+html[data-skin="kuwo"] {
+  --bg: #f6f7f9; --bg-2: #eef0f3; --card: #ffffff; --card-2: #f3f4f6;
+  --text: #17181b; --text-2: #5b6068; --text-3: #9aa0a8; --muted: #9aa0a8;
+  --accent: #ff7a1a; --accent-2: #ffa23d;
+  --line: rgba(20,24,31,.06); --line-2: rgba(20,24,31,.12);
+  --shadow: 0 8px 24px rgba(22,26,33,.06);
+}
+html[data-skin="kuwo"] body { background: #f6f7f9; -webkit-font-smoothing: antialiased; }
+
+/* 顶栏 */
+html[data-skin="kuwo"] .topbar { background: rgba(255,255,255,.86); border-bottom-color: transparent; }
+html[data-skin="kuwo"] .brand-dot {
+  background: linear-gradient(145deg, #ffa23d, #ff7a1a); color: #fff;
+  box-shadow: 0 6px 14px rgba(255,122,26,.32);
+}
+html[data-skin="kuwo"] .tb-search { background: #eef0f3; border-color: transparent; color: #9aa0a8; }
+html[data-skin="kuwo"] .round-btn { background: #fff; border-color: var(--line); box-shadow: 0 2px 8px rgba(22,26,33,.04); }
+
+/* 区块标题 */
+html[data-skin="kuwo"] .sec-head { margin: 20px 2px 11px; }
+html[data-skin="kuwo"] .sec-head h2 { font-size: 17px; font-weight: 800; letter-spacing: -.2px; }
+html[data-skin="kuwo"] .link-btn { color: #9aa0a8; }
+
+/* 每日新歌：去掉大色块 */
+html[data-skin="kuwo"] .daily-new { background: transparent; border: 0; box-shadow: none; padding: 0; margin-bottom: 6px; }
+html[data-skin="kuwo"] .dn-head { padding: 0 2px 9px; }
+html[data-skin="kuwo"] .dn-head strong { font-size: 16px; font-weight: 800; }
+html[data-skin="kuwo"] .dn-cover { border-radius: 11px; box-shadow: 0 4px 12px rgba(22,26,33,.10); }
+
+/* 轮播 */
+html[data-skin="kuwo"] .banner-card { border-radius: 18px; box-shadow: 0 10px 26px rgba(22,26,33,.10); }
+
+/* 每日推荐 / 随机漫游 */
+html[data-skin="kuwo"] .daily-bar {
+  background: #fff; border: 0; box-shadow: 0 6px 18px rgba(22,26,33,.05); border-radius: 16px;
+}
+html[data-skin="kuwo"] .daily-bar.roam { background: #fff; }
+html[data-skin="kuwo"] .db-date { background: #fff1e6; color: #ff7a1a; }
+html[data-skin="kuwo"] .db-ico { background: #fff1e6; color: #ff7a1a; }
+html[data-skin="kuwo"] .db-go {
+  background: linear-gradient(145deg, #ffa23d, #ff7a1a); color: #fff;
+  box-shadow: 0 5px 12px rgba(255,122,26,.30);
+}
+
+/* 场景电台 */
+html[data-skin="kuwo"] .scene-card {
+  background: #fff; border: 0; box-shadow: 0 6px 18px rgba(22,26,33,.05); border-radius: 15px;
+}
+html[data-skin="kuwo"] .scn-ico { background: #fff1e6; color: #ff7a1a; }
+html[data-skin="kuwo"] .scn-txt em { color: #9aa0a8; }
+
+/* 榜单 / 歌单 / 有声封面与标题 */
+html[data-skin="kuwo"] .rank-cover,
+html[data-skin="kuwo"] .xs-cover,
+html[data-skin="kuwo"] .pl-cover { border-radius: 13px; box-shadow: 0 6px 16px rgba(22,26,33,.10); }
+html[data-skin="kuwo"] .rank-name,
+html[data-skin="kuwo"] .xs-name,
+html[data-skin="kuwo"] .pl-name { font-weight: 600; color: #23262b; }
+html[data-skin="kuwo"] .rank-tip,
+html[data-skin="kuwo"] .xs-tip,
+html[data-skin="kuwo"] .pl-desc { color: #9aa0a8; }
+
+/* 分类 / 筛选 chips */
+html[data-skin="kuwo"] .chip,
+html[data-skin="kuwo"] .cat-row button { background: #fff; border-color: var(--line); color: #5b6068; }
+html[data-skin="kuwo"] .chip.is-on,
+html[data-skin="kuwo"] .cat-row button.is-on {
+  background: linear-gradient(145deg, #ffa23d, #ff7a1a); color: #fff; border-color: transparent;
+  box-shadow: 0 5px 12px rgba(255,122,26,.28);
+}
+
+/* 歌曲列表 */
+html[data-skin="kuwo"] .track-row { padding: 11px 2px; border-bottom-color: #f0f1f3; }
+html[data-skin="kuwo"] .tr-name { color: #23262b; }
+html[data-skin="kuwo"] .tr-sub { color: #9aa0a8; }
+html[data-skin="kuwo"] .track-row.is-playing .tr-name { color: #ff7a1a; }
+html[data-skin="kuwo"] .track-row.is-playing::before { background: #ff7a1a; box-shadow: 0 0 10px rgba(255,122,26,.5); }
+
+/* 迷你播放条 */
+html[data-skin="kuwo"] .mini {
+  background: rgba(255,255,255,.95); border: 0;
+  box-shadow: 0 10px 30px rgba(22,26,33,.14);
+}
+html[data-skin="kuwo"] .mini-cover { border-radius: 9px; }
+html[data-skin="kuwo"] .mini-prog { background: #f0f1f3; }
+
+/* 底部导航 */
+html[data-skin="kuwo"] .tabbar { background: rgba(255,255,255,.95); border-top-color: #eef0f3; }
+html[data-skin="kuwo"] .tab { color: #a8adb5; }
+html[data-skin="kuwo"] .tab.is-on { color: #ff7a1a; }
+
+/* 我的 / 设置类卡片 */
+html[data-skin="kuwo"] .mine-row,
+html[data-skin="kuwo"] .st-cell,
+html[data-skin="kuwo"] .opt-line,
+html[data-skin="kuwo"] .skin-dot,
+html[data-skin="kuwo"] .opt { border-color: #eef0f3; box-shadow: 0 4px 14px rgba(22,26,33,.04); }
+html[data-skin="kuwo"] .skin-dot.is-on { border-color: #ff7a1a; color: #ff7a1a; }
+html[data-skin="kuwo"] .opt.is-on { background: linear-gradient(145deg, #ffa23d, #ff7a1a); color: #fff; }
+html[data-skin="kuwo"] .back-btn {
+  background: #fff; border: 1px solid #eef0f3; box-shadow: 0 4px 12px rgba(22,26,33,.06);
+}
+
+/* 播放页：浅色暖调 + 黑胶（.sheet.player 提高特异性，盖过通用 .sheet） */
+html[data-skin="kuwo"] .sheet.player {
+  background: linear-gradient(180deg, #fff3e8 0%, #f7f8fa 38%, #f6f7f9 100%);
+}
+html[data-skin="kuwo"] .sheet-bg { opacity: .20; filter: blur(70px) saturate(1.1); }
+html[data-skin="kuwo"] .pv-lyric-line { color: #8a8f98; }
+html[data-skin="kuwo"] .pv-lyric-line.now { color: #23262b; }
+html[data-skin="kuwo"] .pv-lyric-line.dim { color: #b6bac1; }
+html[data-skin="kuwo"] .pv-seek input[type="range"] { background: #e6e8ec; }
+html[data-skin="kuwo"] .play-btn {
+  background: linear-gradient(145deg, #ffa23d, #ff7a1a); color: #fff;
+  box-shadow: 0 12px 26px rgba(255,122,26,.36);
+}
+html[data-skin="kuwo"] .pa-item.is-on { color: #ff7a1a; }
+html[data-skin="kuwo"] .pv-times { color: #a8adb5; }
+
+/* 抽屉 */
+html[data-skin="kuwo"] .sheet { background: #f6f7f9; }
+
+/* 主动作文字按钮保持橙色 */
+html[data-skin="kuwo"] .dn-head .link-btn,
+html[data-skin="kuwo"] #recentPlayAll { color: #ff7a1a; font-weight: 600; }

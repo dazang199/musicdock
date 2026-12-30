@@ -8,7 +8,7 @@
     "https://api.injahow.cn/meting/"
   ];
 
-  const VERSION = "4.13";
+  const VERSION = "4.14";
 
   const ALL = [
     /* ---- 榜单：进轻索引，首屏必拉 ---- */
@@ -197,9 +197,18 @@
     return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
   };
 
+  /* 4.14：默认换成简洁浅色「酷白」；老用户的深色默认选择一次性升级，
+     手动选过暖纸/跟随系统的保持不变；设置里随时可切回旧皮肤。 */
+  let initialSkin = store.get(LS.skin, "kuwo");
+  if (!store.get("mdv3_skin_v14", false)) {
+    if (["ink", "navy", "jade", "sakura"].indexOf(initialSkin) >= 0) initialSkin = "kuwo";
+    try { store.set(LS.skin, initialSkin); } catch (e) {}
+    try { store.set("mdv3_skin_v14", true); } catch (e) {}
+  }
+
   const S = {
     br: store.get(LS.br, 320),
-    skin: store.get(LS.skin, "ink"),
+    skin: initialSkin,
     fav: store.get(LS.fav, []),
     recent: store.get(LS.recent, []),
     stat: store.get(LS.stat, { songs: {}, artists: {}, sec: 0, plays: 0, days: {} }),
@@ -415,17 +424,17 @@
   }
 
   /* ---------------- 皮肤 ---------------- */
-  const SKINS = ["ink", "navy", "jade", "paper", "sakura", "auto"];
-  const SKIN_NAME = { ink: "墨铜", navy: "深空", jade: "青瓷", paper: "暖纸", sakura: "樱雾" };
+  const SKINS = ["kuwo", "ink", "navy", "jade", "paper", "sakura", "auto"];
+  const SKIN_NAME = { kuwo: "酷白", ink: "墨铜", navy: "深空", jade: "青瓷", paper: "暖纸", sakura: "樱雾" };
 
   function effectiveSkin() {
     if (S.skin !== "auto") return S.skin;
-    return matchMedia("(prefers-color-scheme: light)").matches ? "paper" : "ink";
+    return matchMedia("(prefers-color-scheme: light)").matches ? "kuwo" : "ink";
   }
   function applySkin() {
     const eff = effectiveSkin();
     document.documentElement.dataset.skin = eff;
-    const tc = eff === "paper" ? "#f5efe4" : (eff === "navy" ? "#0d1420" : eff === "jade" ? "#0b1512" : eff === "sakura" ? "#1a1218" : "#0f1013");
+    const tc = eff === "kuwo" ? "#f6f7f9" : eff === "paper" ? "#f5efe4" : (eff === "navy" ? "#0d1420" : eff === "jade" ? "#0b1512" : eff === "sakura" ? "#1a1218" : "#0f1013");
     const meta = $("#themeColor");
     if (meta) meta.content = tc;
     $$("#skinRow .skin-dot").forEach(b => b.classList.toggle("is-on", b.dataset.skin === S.skin));
