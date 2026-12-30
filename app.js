@@ -8,7 +8,7 @@
     "https://api.injahow.cn/meting/"
   ];
 
-  const VERSION = "4.11";
+  const VERSION = "4.12";
 
   const ALL = [
     /* ---- 榜单：进轻索引，首屏必拉 ---- */
@@ -1907,11 +1907,17 @@
     let url = api(MIRRORS[0], "url", t.server, t.id, "br=" + S.br);
     audio.playbackRate = S.speed;
     audio.src = url;
-    try { await audio.play(); } catch (e) {
-      // 换镜像再试一次
+    /* 注意：不 await play()。线路不通时这个 promise 会一直悬着，
+       等到它会连带把后面的兜底和歌词一起卡死。 */
+    audio.play().catch(() => {
+      if (!S.track || S.track.id !== t.id) return;
       audio.src = api(MIRRORS[1], "url", t.server, t.id, "br=" + S.br);
-      try { await audio.play(); } catch { toast("这首暂时播不了，已跳到下一首"); setTimeout(next, 600); return; }
-    }
+      audio.play().catch(() => {
+        if (!S.track || S.track.id !== t.id) return;
+        toast("这首暂时播不了，已跳到下一首");
+        setTimeout(() => next(true), 700);
+      });
+    });
     loadLyric(t);
     renderQueue();
     syncPlayUI();
