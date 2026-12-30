@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>音乐坞 · 随身版</title>
-<meta name="description" content="音乐坞随身版 4.6：万首曲库、有声书场、离线下载，手机流量也能用。">
+<meta name="description" content="音乐坞随身版 4.7：万首曲库、有声书场、离线下载，手机流量也能用。">
 <meta name="theme-color" content="#0f1013" id="themeColor">
 <link rel="preconnect" href="https://api.qijieya.cn" crossorigin>
 <link rel="dns-prefetch" href="https://api.qijieya.cn">
@@ -91,6 +91,9 @@
         </span>
       </button>
     </div>
+
+    <div class="sec-head"><h2>场景电台</h2><span class="sec-tip">按场合挑歌</span></div>
+    <div class="hscroll" id="sceneRow"></div>
 
     <div class="sec-head"><h2>排行榜</h2><button class="link-btn" id="rankMore" type="button">全部</button></div>
     <div class="hscroll" id="rankRow"></div>
@@ -230,10 +233,34 @@
       <span class="mine-go"><svg><use href="#i-back"/></svg></span>
     </button>
 
+    <button class="mine-row" id="statEntry" type="button">
+      <span class="mine-ico"><svg><use href="#i-clock"/></svg></span>
+      <div class="mine-txt"><strong>听歌统计</strong><span id="statTip">还没开始记</span></div>
+      <span class="mine-go"><svg><use href="#i-back"/></svg></span>
+    </button>
+
     <div class="sec-head"><h2>最近播放</h2><button class="link-btn" id="clearRecent" type="button">清空</button></div>
     <div class="track-list" id="recentList"></div>
     <div class="sec-head"><h2>我收藏的曲目</h2><button class="link-btn" id="favEdit" type="button">编辑</button></div>
     <div class="track-list" id="favList"></div>
+  </section>
+
+  <!-- 听歌统计 -->
+  <section class="view" id="view-stat" hidden>
+    <div class="page-head">
+      <button class="back-btn" id="statBack" type="button" aria-label="返回"><svg><use href="#i-back"/></svg></button>
+      <h1>听歌统计</h1>
+      <p class="page-sub">只记在这台设备上，不上传</p>
+    </div>
+    <div class="stat-hero">
+      <div class="st-cell"><b id="stPlays">0 次</b><span>累计播放</span></div>
+      <div class="st-cell"><b id="stTime">0 分</b><span>累计时长</span></div>
+      <div class="st-cell"><b id="stToday">0 分</b><span>今日时长</span></div>
+    </div>
+    <div class="sec-head"><h2>最常听的歌</h2><button class="link-btn" id="statClear" type="button">清空统计</button></div>
+    <div class="track-list" id="stSongs"></div>
+    <div class="sec-head"><h2>最常听的歌手</h2></div>
+    <div class="chips" id="stArtists"></div>
   </section>
 
   <!-- 我创建的歌单 -->
@@ -347,10 +374,10 @@
 
     <div class="set-block">
       <h3>关于</h3>
-      <div class="row-line"><span>版本</span><span class="muted" id="verTxt">4.6</span></div>
+      <div class="row-line"><span>版本</span><span class="muted" id="verTxt">4.7</span></div>
       <div class="row-line"><span>离线外壳</span><button class="link-btn" id="checkUpdate" type="button">检查更新</button></div>
       <div class="row-line"><span>强制刷新</span><button class="link-btn" id="hardReload" type="button">清缓存并重载</button></div>
-      <p class="about">音乐坞 · 随身版 4.6<br>播放资源来自公开音乐镜像，仅供个人试听。喜欢的歌请支持正版。</p>
+      <p class="about">音乐坞 · 随身版 4.7<br>播放资源来自公开音乐镜像，仅供个人试听。喜欢的歌请支持正版。</p>
     </div>
   </section>
 
