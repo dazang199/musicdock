@@ -8,7 +8,7 @@
     "https://api.injahow.cn/meting/"
   ];
 
-  const VERSION = "4.9";
+  const VERSION = "4.10";
 
   const ALL = [
     /* ---- 榜单：进轻索引，首屏必拉 ---- */
@@ -757,11 +757,22 @@
     rankRow.innerHTML = "";
     const picks = ALL.filter(x => x.kind === "rank" && x.tier !== "shard");
     picks.forEach((_, i) => rankRow.appendChild(skNode("rank-card", i)));
+    const seenCover = new Set();
     await Promise.all(picks.map(async pl => {
       const list = (await safeLoad(pl)) || [];
       const card = el("button", "rank-card");
       card.type = "button";
-      const cover = coverImg(list[0], "rank-cover", pl.mark, true);
+      /* 同一首主打歌会出现在多个榜单，重复封面改成主题色字卡，避免一排长得一样 */
+      const ckey = (list[0] && (list[0].name + "|" + list[0].artist)) || pl.name;
+      let cover;
+      if (seenCover.has(ckey)) {
+        cover = el("div", "rank-cover rank-alt");
+        cover.textContent = (pl.name || "榜").slice(0, 2);
+        cover.setAttribute("aria-hidden", "true");
+      } else {
+        seenCover.add(ckey);
+        cover = coverImg(list[0], "rank-cover", pl.mark, true);
+      }
       card.appendChild(cover);
       card.appendChild(el("p", "rank-name", pl.name));
       card.appendChild(el("p", "rank-tip", list.slice(0, 2).map(t => t.name).join(" / ") || pl.desc));
