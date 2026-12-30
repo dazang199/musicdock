@@ -630,6 +630,21 @@
     node.addEventListener("contextmenu", e => { e.preventDefault(); togglePlFav(pl); });
   }
 
+  function openExternalPlaylist() {
+    const box = $("#plLink");
+    const raw = (box && box.value || "").trim();
+    if (!raw) { toast("先粘一个歌单链接或 ID"); return; }
+    const m = raw.match(/(?:playlist[\/?].*?id=|\/playlist\/)(\d{5,})/) || raw.match(/^(\d{5,})$/);
+    const id = m && m[1];
+    if (!id) { toast("没认出歌单 ID，检查一下链接"); return; }
+    box.value = "";
+    openList({
+      key: "ext_" + id, name: "外部歌单 #" + id.slice(-6), id,
+      server: "netease", kind: "pl", desc: "从链接打开 · 可收藏"
+    });
+    toast("正在打开歌单…");
+  }
+
   function renderPls() {
     const grid = $("#plsGrid");
     if (!grid) return;
@@ -1382,6 +1397,8 @@
 
     $("#plFavEntry").addEventListener("click", () => showView("pls"));
     $("#plsBack").addEventListener("click", () => showView("mine"));
+    $("#plLinkGo").addEventListener("click", openExternalPlaylist);
+    $("#plLink").addEventListener("keydown", e => { if (e.key === "Enter") openExternalPlaylist(); });
     $("#xsSong").addEventListener("click", () => {
       if (S.sleepMin === -1) { setSleep(0); }
       else { setSleep("song"); }
