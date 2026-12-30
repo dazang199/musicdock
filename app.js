@@ -30,6 +30,18 @@
   };
   const TTL = 6 * 3600 * 1000;
 
+  // 1.0 → 2.0 一次性迁移（旧前缀 mdv2_* 的皮肤、收藏、最近、循环模式）
+  try {
+    if (localStorage.getItem("mdv3_migrated") !== "1") {
+      [["mdv2_skin", "mdv3_skin"], ["mdv2_fav", "mdv3_fav"], ["mdv2_recent", "mdv3_recent"],
+       ["mdv2_mode", "mdv3_mode"], ["mdv2_br", "mdv3_br"]].forEach(([o, n]) => {
+        const v = localStorage.getItem(o);
+        if (v != null && localStorage.getItem(n) == null) localStorage.setItem(n, v);
+      });
+      localStorage.setItem("mdv3_migrated", "1");
+    }
+  } catch {}
+
   const $ = s => document.querySelector(s);
   const $$ = s => Array.from(document.querySelectorAll(s));
   const el = (tag, cls, txt) => {
