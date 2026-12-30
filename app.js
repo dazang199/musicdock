@@ -8,7 +8,7 @@
     "https://api.injahow.cn/meting/"
   ];
 
-  const VERSION = "4.8";
+  const VERSION = "4.9";
 
   const ALL = [
     /* ---- 榜单：进轻索引，首屏必拉 ---- */
@@ -3016,7 +3016,7 @@
     updateSleepUI();
     bind();
     showView("home");
-    /* 每 5 秒给正在播放的歌记时长；离开页面时立刻落盘 */
+    /* 每 1 秒给正在播放的歌记时长（只在真的走带时计数）；离开页面时立刻落盘 */
   setInterval(() => {
     if (!audio.paused && !audio.ended && audio.currentTime > 0) statAddSec(1);
   }, 1000);
