@@ -8,7 +8,7 @@
     "https://api.injahow.cn/meting/"
   ];
 
-  const VERSION = "4.2";
+  const VERSION = "4.3";
 
   const ALL = [
     /* ---- 榜单：进轻索引，首屏必拉 ---- */
@@ -1770,10 +1770,24 @@
       }
       const content = line.replace(re, "").trim();
       if (!content || !stamps.length) return;
+      if (isCreditLine(content)) return;
       stamps.forEach(t => out.push({ t, text: content }));
     });
     out.sort((a, b) => a.t - b.t);
+    // 整首都是制作名单（纯音乐常见）时当作没有歌词，界面上会显示「纯音乐，请欣赏」
+    if (out.length < 3) return [];
     return out;
+  }
+
+  /* 制作名单：作词 : 张三、混音&母带 : 李四 这类行不该出现在歌词里 */
+  const CREDIT_WORD = /作词|作曲|编曲|制作人|监制|出品|发行|录音|混音|母带|和声|和音|伴唱|吉他|贝斯|贝司|弦乐|键盘|口琴|小提琴|大提琴|二胡|琵琶|古筝|笛子|箫|统筹|企划|策划|宣传|推广|导演|摄影|设计|插画|原文|原唱|翻唱|演唱|演奏|人声|配唱|后期|项目组|年度报告|出品人|总监|制作|宣发|经纪|版权|策划|母带师|混音师|master|producer|mixed|recorded|engineer|arranger|composer|lyricist|lyrics|studio|vocal|chorus|guitar|bass|drum|piano|strings|op\b|sp\b/i;
+  function isCreditLine(s) {
+    const m = s.match(/^([^:：]{1,14})\s*[:：]\s*(.+)$/);
+    if (!m) return false;
+    if (CREDIT_WORD.test(m[1])) return true;
+    // 「顾可：符湘林」这种短标签人名行，正文歌词一般不会这样写
+    if (m[1].length <= 5 && m[2].length <= 22 && !/[，。？！…、,?!]/.test(s)) return true;
+    return false;
   }
 
   async function loadLyric(t) {
@@ -1841,7 +1855,7 @@
     const box = $("#lfInner");
     box.innerHTML = "";
     if (!S.lyrics.length) {
-      box.innerHTML = '<p class="empty">这首歌暂时没有歌词</p>';
+      box.innerHTML = '<p class="empty">纯音乐或暂无歌词</p>';
       return;
     }
     S.lyrics.forEach((l, i) => {
