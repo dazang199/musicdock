@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>音乐坞 · 随身版</title>
-<meta name="description" content="音乐坞随身版 4.4：万首曲库、有声书场、离线下载，手机流量也能用。">
+<meta name="description" content="音乐坞随身版 4.5：万首曲库、有声书场、离线下载，手机流量也能用。">
 <meta name="theme-color" content="#0f1013" id="themeColor">
 <link rel="preconnect" href="https://api.qijieya.cn" crossorigin>
 <link rel="dns-prefetch" href="https://api.qijieya.cn">
@@ -79,7 +79,7 @@
         <span class="db-date"><b id="heroDay">30</b><em id="heroMon">12月</em></span>
         <span class="db-txt">
           <strong>每日推荐</strong>
-          <em id="heroSub">今天换了一批 · 30 首</em>
+          <em id="heroSub">按时段换 · 30 首</em>
         </span>
         <span class="db-go"><svg><use href="#i-play"/></svg></span>
       </button>
@@ -177,6 +177,10 @@
       <button class="ghost-btn" id="listShuffle" type="button"><svg><use href="#i-shuffle"/></svg>随机</button>
       <button class="ghost-btn" id="listFav" type="button"><svg><use href="#i-heart"/></svg>收藏</button>
       <button class="ghost-btn" id="listDl" type="button"><svg><use href="#i-dl"/></svg>下载全部</button>
+    </div>
+    <div class="list-tools">
+      <input id="listFilter" type="search" placeholder="在这个歌单里找歌" autocomplete="off">
+      <button class="ghost-btn" id="listSort" type="button"><svg><use href="#i-list"/></svg>排序</button>
     </div>
     <div class="track-list" id="listTracks"></div>
   </section>
@@ -276,7 +280,13 @@
     </button>
     <div class="sec-head"><h2>热门搜索</h2></div>
     <div class="chips" id="chips"></div>
+    <div class="seg-row" id="searchTabs">
+      <button class="seg is-on" data-tab="song" type="button">歌曲</button>
+      <button class="seg" data-tab="pl" type="button">歌单</button>
+      <button class="seg" data-tab="artist" type="button">歌手</button>
+    </div>
     <div class="search-tip" id="searchTip">输入关键词，在已收录曲库里找</div>
+    <div class="grid2" id="searchPls"></div>
     <div class="artist-row" id="searchArtists"></div>
     <div class="track-list" id="searchList"></div>
   </section>
@@ -337,10 +347,10 @@
 
     <div class="set-block">
       <h3>关于</h3>
-      <div class="row-line"><span>版本</span><span class="muted" id="verTxt">4.4</span></div>
+      <div class="row-line"><span>版本</span><span class="muted" id="verTxt">4.5</span></div>
       <div class="row-line"><span>离线外壳</span><button class="link-btn" id="checkUpdate" type="button">检查更新</button></div>
       <div class="row-line"><span>强制刷新</span><button class="link-btn" id="hardReload" type="button">清缓存并重载</button></div>
-      <p class="about">音乐坞 · 随身版 4.4<br>播放资源来自公开音乐镜像，仅供个人试听。喜欢的歌请支持正版。</p>
+      <p class="about">音乐坞 · 随身版 4.5<br>播放资源来自公开音乐镜像，仅供个人试听。喜欢的歌请支持正版。</p>
     </div>
   </section>
 
@@ -361,7 +371,8 @@
     <button class="opt-line" id="actFav" type="button">收藏这首歌</button>
     <button class="opt-line" id="actAddPl" type="button">加到我的歌单</button>
     <button class="opt-line" id="actDl" type="button">下载这首</button>
-    <button class="opt-line" id="actQueue" type="button">加到播放队列</button>
+    <button class="opt-line" id="actQueue" type="button">下一首播放</button>
+    <button class="opt-line" id="actTail" type="button">加到队列末尾</button>
     <button class="opt-line" id="actArtist" type="button">查看这位歌手的歌</button>
     <button class="opt-line" id="actPlay" type="button">立即播放</button>
   </div>
