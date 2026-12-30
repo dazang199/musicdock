@@ -803,10 +803,10 @@
     $("#sleepDown").addEventListener("click", () => { $("#sleepSheet").hidden = true; });
     $("#pvList").addEventListener("click", () => { $("#queue").hidden = false; renderQueue(); });
     $("#pvQuality").addEventListener("click", () => {
-      const order = [128, 192, 320, 999];
+      const order = [128, 192, 320, 740, 999];
       S.br = order[(order.indexOf(S.br) + 1) % order.length];
       store.set(LS.br, S.br);
-      $("#pvBrTxt").textContent = S.br === 999 ? "无损" : S.br + "K";
+      $("#pvBrTxt").textContent = brLabel(S.br);
       toast("音质：" + ($("#pvBrTxt").textContent));
       if (S.track) { const t = S.track; const pos = audio.currentTime; audio.src = api(MIRRORS[0], "url", t.server, t.id, "br=" + S.br); audio.currentTime = pos; audio.play().catch(() => {}); }
       syncQuality();
@@ -881,10 +881,14 @@
     });
   }
 
+  function brLabel(br) {
+    return br === 999 ? "高解析" : br === 740 ? "无损" : br + "K";
+  }
+
   function syncQuality() {
     $$("#qualityRow .opt").forEach(b => b.classList.toggle("is-on", +b.dataset.br === S.br));
     const t = $("#pvBrTxt");
-    if (t) t.textContent = S.br === 999 ? "无损" : S.br + "K";
+    if (t) t.textContent = brLabel(S.br);
   }
 
   const MODE_NAME = { list: "列表循环", one: "单曲循环", shuffle: "随机播放" };
