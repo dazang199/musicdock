@@ -8,7 +8,7 @@
     "https://api.injahow.cn/meting/"
   ];
 
-  const VERSION = "4.14";
+  const VERSION = "4.15";
 
   const ALL = [
     /* ---- 榜单：进轻索引，首屏必拉 ---- */
@@ -98,7 +98,43 @@
     { key: "bk4",     name: "盗墓笔记·藏海花", mark: "墓", server: "netease", id: "2235376725", desc: "256 集 · 悬疑", kind: "book", tier: "shard" },
     { key: "bk5",     name: "金庸古龙有声小说", mark: "侠", server: "netease", id: "2235423289", desc: "1000 集 · 武侠", kind: "book", tier: "shard" },
     { key: "bk6",     name: "儿童睡前故事",    mark: "童", server: "netease", id: "7526284628", desc: "317 集 · 亲子", kind: "book", tier: "shard" },
-    { key: "bk7",     name: "中国史·听书",     mark: "中", server: "netease", id: "157531587",  desc: "121 讲 · 通史", kind: "book", tier: "shard" }
+    { key: "bk7",     name: "中国史·听书",     mark: "中", server: "netease", id: "157531587",  desc: "121 讲 · 通史", kind: "book", tier: "shard" },
+    /* ---- 4.15 华语经典与歌手扩充（曲目已核对） ---- */
+    { key: "c415s0", name: "华语经典老歌·金曲500首", mark: "华", server: "netease", id: "144510597", desc: "约 522 首", kind: "cat", cat: "怀旧", tier: "shard" },
+    { key: "c415s1", name: "708090年代经典老歌", mark: "旧", server: "netease", id: "6724358661", desc: "约 1000 首", kind: "cat", cat: "怀旧", tier: "shard" },
+    { key: "c415s2", name: "8090后经典老歌", mark: "国", server: "netease", id: "3121597940", desc: "约 659 首", kind: "cat", cat: "怀旧", tier: "shard" },
+    { key: "c415s3", name: "程琳·甜歌经典", mark: "琳", server: "netease", id: "7432470", desc: "约 513 首", kind: "cat", cat: "怀旧", tier: "shard" },
+    { key: "c415s4", name: "朱崇懋·老歌经典", mark: "懋", server: "netease", id: "7438647", desc: "约 377 首", kind: "cat", cat: "怀旧", tier: "shard" },
+    { key: "c415s5", name: "500首粤语经典老歌", mark: "粤", server: "netease", id: "12760321741", desc: "约 997 首", kind: "cat", cat: "粤语", tier: "shard" },
+    { key: "c415s6", name: "张学友经典歌曲150首", mark: "张", server: "netease", id: "474809738", desc: "约 149 首", kind: "cat", cat: "怀旧", tier: "shard" },
+    { key: "c415s7", name: "刘德华歌曲全集", mark: "刘", server: "netease", id: "6816050963", desc: "约 514 首", kind: "cat", cat: "怀旧", tier: "shard" },
+    { key: "c415s8", name: "周杰伦最全歌曲集", mark: "周", server: "netease", id: "11860849", desc: "约 383 首", kind: "cat", cat: "怀旧", tier: "shard" },
+    { key: "c415s9", name: "陈奕迅正曲全收录", mark: "陈", server: "netease", id: "2198084305", desc: "约 601 首", kind: "cat", cat: "怀旧", tier: "shard" },
+    { key: "c415s10", name: "王菲歌曲全集", mark: "王", server: "netease", id: "507918573", desc: "约 258 首", kind: "cat", cat: "怀旧", tier: "shard" },
+    { key: "c415s11", name: "邓丽君经典歌曲", mark: "邓", server: "netease", id: "8191396210", desc: "约 356 首", kind: "cat", cat: "怀旧", tier: "shard" },
+    { key: "c415s12", name: "周华健经典金曲100首", mark: "周", server: "netease", id: "7393755808", desc: "约 102 首", kind: "cat", cat: "怀旧", tier: "shard" },
+    { key: "c415s13", name: "张信哲经典老歌", mark: "张", server: "netease", id: "2065137180", desc: "约 162 首", kind: "cat", cat: "怀旧", tier: "shard" },
+    { key: "c415s14", name: "林俊杰全部歌曲", mark: "林", server: "netease", id: "6627049290", desc: "约 380 首", kind: "cat", cat: "怀旧", tier: "shard" },
+    { key: "c415s15", name: "李宗盛写的歌·原唱", mark: "李", server: "netease", id: "2730292381", desc: "约 138 首", kind: "cat", cat: "怀旧", tier: "shard" },
+
+    /* ---- 4.15 相声 / 郭德纲单口扩充 ---- */
+    { key: "c415x0", name: "相声大师经典大全·侯宝林等", mark: "师", server: "netease", id: "6847146735", desc: "约 557 段 · 相声", kind: "xs", tier: "shard" },
+    { key: "c415x1", name: "德云社相声小集", mark: "社", server: "netease", id: "2512179117", desc: "约 351 段 · 相声", kind: "xs", tier: "shard" },
+    { key: "c415x2", name: "德云社郭德纲相声全收录", mark: "集", server: "netease", id: "2662853395", desc: "约 478 段 · 相声", kind: "xs", tier: "shard" },
+    { key: "c415x3", name: "郭德纲相声专场", mark: "专", server: "netease", id: "950162032", desc: "约 165 段 · 相声", kind: "xs", tier: "shard" },
+    { key: "c415x4", name: "郭德纲单口·解学士", mark: "口", server: "netease", id: "2836793502", desc: "约 72 段 · 相声", kind: "xs", tier: "shard" },
+    { key: "c415x5", name: "郭德纲于谦助眠相声", mark: "眠", server: "netease", id: "14258020657", desc: "约 55 段 · 相声", kind: "xs", tier: "shard" },
+    { key: "c415x6", name: "郭德纲于谦经典对口", mark: "于", server: "netease", id: "787009964", desc: "约 45 段 · 相声", kind: "xs", tier: "shard" },
+    { key: "c415x7", name: "郭德纲单口相声精选", mark: "选", server: "netease", id: "8890655930", desc: "约 20 段 · 相声", kind: "xs", tier: "shard" },
+
+    /* ---- 4.15 评书扩充 ---- */
+    { key: "c415p0", name: "三国演义·张悦楷（完整版）", mark: "粤", server: "netease", id: "109724238", desc: "约 158 回 · 评书", kind: "ps", tier: "shard" },
+    { key: "c415p1", name: "王玥波·三盗九龙杯", mark: "玥", server: "netease", id: "20799860", desc: "约 67 回 · 评书", kind: "ps", tier: "shard" },
+
+    /* ---- 4.15 讲史听书扩充 ---- */
+    { key: "c415b0", name: "纪连海·正说清朝二十四臣", mark: "清", server: "netease", id: "2038833869", desc: "约 301 讲 · 听书", kind: "book", tier: "shard" },
+    { key: "c415b1", name: "易中天品三国", mark: "三", server: "netease", id: "2430420749", desc: "约 75 讲 · 听书", kind: "book", tier: "shard" },
+    { key: "c415b2", name: "老梁说神话奇闻", mark: "梁", server: "netease", id: "2243637106", desc: "约 196 讲 · 听书", kind: "book", tier: "shard" },
   ];
 
   /* 歌单广场分类的固定顺序 */
@@ -3017,25 +3053,76 @@
     $("#simSheet").hidden = false;
   }
 
-  /* 迷你条与黑胶：左右滑动切歌 */
-  (function bindSwipeCut() {
-    const bind = (elm, goNext, goPrev) => {
-      if (!elm) return;
-      let sx = 0, sy = 0, st = 0;
-      elm.addEventListener("touchstart", e => {
-        const p = e.touches[0]; sx = p.clientX; sy = p.clientY; st = Date.now();
-      }, { passive: true });
-      elm.addEventListener("touchend", e => {
-        const p = e.changedTouches[0];
-        const dx = p.clientX - sx, dy = p.clientY - sy;
-        if (Date.now() - st > 900) return;
-        if (Math.abs(dx) < 55 || Math.abs(dy) > 48) return;
-        S.swipeAt = Date.now();
-        if (dx < 0) goNext(); else goPrev();
-      }, { passive: true });
+  /* 迷你条：左右滑动切歌、上滑展开播放页 */
+  (function bindMiniGestures() {
+    const elm = $("#miniBar");
+    if (!elm) return;
+    let sx = 0, sy = 0, st = 0;
+    const buzz = ms => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (_) {} };
+    elm.addEventListener("touchstart", e => {
+      const p = e.touches[0]; sx = p.clientX; sy = p.clientY; st = Date.now();
+    }, { passive: true });
+    elm.addEventListener("touchend", e => {
+      const p = e.changedTouches[0];
+      const dx = p.clientX - sx, dy = p.clientY - sy, dt = Date.now() - st;
+      if (dt > 900) return;
+      const ax = Math.abs(dx), ay = Math.abs(dy);
+      if (ax >= 55 && ax > ay * 1.15) {
+        S.swipeAt = Date.now(); buzz(8);
+        if (dx < 0) next(true); else prev();
+      } else if (dy <= -64 && ay > ax * 1.15) {
+        S.swipeAt = Date.now(); buzz(8);
+        openPlayer();
+      }
+    }, { passive: true });
+  })();
+
+  /* 唱片：仅处理水平切歌；垂直拖拽交给播放页统一手势（下滑收起/上滑歌词） */
+  (function bindDiscSwipe() {
+    const elm = $("#pvDisc");
+    if (!elm) return;
+    let sx = 0, sy = 0, st = 0;
+    const buzz = ms => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (_) {} };
+    elm.addEventListener("touchstart", e => {
+      const p = e.touches[0]; sx = p.clientX; sy = p.clientY; st = Date.now();
+    }, { passive: true });
+    elm.addEventListener("touchend", e => {
+      const p = e.changedTouches[0];
+      const dx = p.clientX - sx, dy = p.clientY - sy;
+      if (Date.now() - st > 900) return;
+      if (Math.abs(dx) < 55 || Math.abs(dy) > 48) return;
+      S.swipeAt = Date.now(); buzz(8);
+      if (dx < 0) next(true); else prev();
+    }, { passive: true });
+  })();
+
+  /* 左边缘右滑：返回当前子页面 */
+  (function bindEdgeBack() {
+    const EDGE = 26, MIN = 72;
+    let sx = 0, sy = 0, st = 0, armed = false;
+    const buzz = ms => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (_) {} };
+    const overlayOpen = () => {
+      if ($("#player") && !$("#player").hidden) return true;
+      if ($("#queue") && !$("#queue").hidden) return true;
+      if ($("#lyricFull") && !$("#lyricFull").hidden) return true;
+      return !!document.querySelector('[id$="Sheet"]:not([hidden])');
     };
-    bind($("#miniBar"), () => next(true), () => prev());
-    bind($("#pvDisc"), () => next(true), () => prev());
+    document.addEventListener("touchstart", e => {
+      const p = e.touches[0];
+      armed = p.clientX <= EDGE && !overlayOpen();
+      if (armed) { sx = p.clientX; sy = p.clientY; st = Date.now(); }
+    }, { passive: true });
+    document.addEventListener("touchend", e => {
+      if (!armed) return;
+      armed = false;
+      const p = e.changedTouches[0];
+      const dx = p.clientX - sx, dy = p.clientY - sy;
+      if (Date.now() - st > 700) return;
+      if (dx < MIN || Math.abs(dy) > 55 || dx <= Math.abs(dy)) return;
+      const view = Array.from(document.querySelectorAll('[id^="view-"]')).find(v => !v.hidden);
+      const btn = view && view.querySelector(".back-btn");
+      if (btn) { buzz(8); btn.click(); }
+    }, { passive: true });
   })();
 
   function openPlayer() {
@@ -3043,6 +3130,7 @@
     S.lyricAt = -1;
     syncLyric(true);
     updateSeekNow();
+    maybeGestureHint();
   }
   function openLyricFull() {
     $("#lyricFull").hidden = false;
@@ -3052,6 +3140,15 @@
     setTimeout(() => syncLyric(true), 700);
   }
   function closePlayer() { $("#player").hidden = true; }
+
+  function maybeGestureHint() {
+    try {
+      if (!localStorage.getItem("mdv3_gesture_v15")) {
+        localStorage.setItem("mdv3_gesture_v15", "1");
+        setTimeout(() => toast("左右滑切歌 · 迷你条上滑展开 · 左缘右滑返回"), 420);
+      }
+    } catch (e) {}
+  }
   function updateSeekNow() {
     if (!audio.duration) return;
     $("#seek").value = String(Math.round(audio.currentTime / audio.duration * 1000));
