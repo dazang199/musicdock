@@ -1052,3 +1052,9 @@ html[data-skin="paper"] .sheet-bg { filter: blur(64px) brightness(1.05) saturate
   .detail-acts .pill-btn { grid-column: 1 / -1; flex: none; width: 100%; justify-content: center; }
   .detail-acts .ghost-btn { width: 100%; min-height: 40px; justify-content: center; padding: 0 8px; font-size: 12.5px; }
 }
+
+/* 4.6：动作条 6 个图标适配 */
+.pv-actions { gap: 4px; }
+.pv-actions .pa-item { flex: 1 1 0; min-width: 0; font-size: 10px; }
+.pv-actions .pa-item span { white-space: nowrap; }
+#simList { padding-bottom: 24px; }
