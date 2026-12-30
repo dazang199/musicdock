@@ -8,7 +8,7 @@
     "https://api.injahow.cn/meting/"
   ];
 
-  const VERSION = "4.0";
+  const VERSION = "4.1";
 
   const ALL = [
     /* ---- 榜单：进轻索引，首屏必拉 ---- */
@@ -397,7 +397,7 @@
     const sub = $("#heroSub");
     if (sub) sub.textContent = "按日期换 · 30 首";
     const roam = $("#roamSub");
-    if (roam) roam.textContent = (S.index ? S.index.length : 0) + " 首随便滑";
+    if (roam) roam.textContent = (S.index && S.index.length > 1000) ? (S.index.length + " 首随便滑") : "全库随便滑";
   }
 
   /* 首屏画完以后，静默把分片补齐 */
@@ -434,11 +434,12 @@
   });
 
   /* ---------------- 渲染：首页 ---------------- */
-  function coverImg(track, cls, mark) {
+  function coverImg(track, cls, mark, eager) {
     const d = el("div", cls || "pl-cover");
     if (track && track.pic) {
       const img = el("img");
-      img.loading = "lazy";
+      img.loading = eager ? "eager" : "lazy";
+      img.decoding = "async";
       img.src = track.pic;
       img.alt = "";
       d.appendChild(img);
@@ -452,14 +453,16 @@
     box.innerHTML = "";
     for (let i = 0; i < n; i++) box.appendChild(skNode(cls));
   }
-  function skNode(cls) {
+  function skNode(cls, slot) {
     const d = el("div", "sk-card " + (cls || ""));
+    if (slot !== undefined) d.dataset.slot = slot;
     d.innerHTML = '<span class="sk-cover"></span><span class="sk-l1"></span><span class="sk-l2"></span>';
     return d;
   }
-  /* 骨架占位，数据到了就把最前面一个骨架换成真卡片（顺序不乱） */
-  function placeCard(box, card) {
-    const sk = box.querySelector(".sk-card");
+  /* 骨架按槽位占位：每张卡固定一个位置，谁先加载完都不会插队 */
+  function placeCard(box, card, slot) {
+    const sk = slot === undefined ? box.querySelector(".sk-card")
+      : box.querySelector('.sk-card[data-slot="' + slot + '"]');
     if (sk) sk.replaceWith(card); else box.appendChild(card);
   }
 
@@ -500,7 +503,7 @@
       const item = el("button", "dn-item");
       item.type = "button";
       const cov = el("span", "dn-cover");
-      cov.innerHTML = t.pic ? `<img src="${t.pic}" alt="" loading="lazy">` : "";
+      cov.innerHTML = t.pic ? `<img src="${t.pic}" alt="" loading="eager" decoding="async">` : "";
       item.appendChild(cov);
       item.appendChild(el("span", "dn-name", t.name));
       item.addEventListener("click", () => {
@@ -546,7 +549,9 @@
     if (!row.children.length) return;
     row.scrollLeft = 0;
     clearInterval(bannerTimer);
-    bannerTimer = setInterval(() => {
+    // 宽屏是并排网格，不需要自动轮播；只有手机上才自动滑
+    const wide = window.matchMedia("(min-width: 720px)").matches;
+    if (!wide) bannerTimer = setInterval(() => {
       if ($("#view-home").hidden) return;
       const w = row.clientWidth * 0.92;
       const max = row.scrollWidth - row.clientWidth;
@@ -598,7 +603,7 @@
     const sub = $("#heroSub");
     if (sub) sub.textContent = "按日期换 · 30 首";
     const roam = $("#roamSub");
-    if (roam) roam.textContent = (S.index ? S.index.length : 0) + " 首随便滑";
+    if (roam) roam.textContent = (S.index && S.index.length > 1000) ? (S.index.length + " 首随便滑") : "全库随便滑";
   }
 
   /* 按天固定的伪随机：同一天进来看到的是同一批 */
@@ -620,13 +625,13 @@
   async function renderPlGrid() {
     const grid = $("#plGrid");
     grid.innerHTML = "";
-    const picks = ["hot", "hxy", "light", "folk", "eucl", "piano"].map(byKey).filter(Boolean);
-    picks.forEach(() => grid.appendChild(skNode("pl-card")));
+    const picks = ["hxy", "light", "folk", "eucl", "piano", "jp"].map(byKey).filter(Boolean);
+    picks.forEach((_, i) => grid.appendChild(skNode("pl-card", i)));
     await Promise.all(picks.map(async pl => {
       const list = (await safeLoad(pl)) || [];
       const card = el("button", "pl-card");
       card.type = "button";
-      const cover = coverImg(list[0], "pl-cover", pl.mark);
+      const cover = coverImg(list[0], "pl-cover", pl.mark, true);
       const mask = el("span", "pl-mask");
       cover.appendChild(mask);
       const cnt = el("span", "pl-count");
@@ -637,7 +642,7 @@
       card.appendChild(el("p", "pl-name", pl.name));
       card.appendChild(el("p", "pl-desc", pl.desc));
       card.addEventListener("click", () => openList(pl));
-      placeCard(grid, card);
+      placeCard(grid, card, picks.indexOf(pl));
     }));
   }
 
@@ -645,17 +650,17 @@
     const rankRow = $("#rankRow");
     rankRow.innerHTML = "";
     const picks = ALL.filter(x => x.kind === "rank" && x.tier !== "shard");
-    picks.forEach(() => rankRow.appendChild(skNode("rank-card")));
+    picks.forEach((_, i) => rankRow.appendChild(skNode("rank-card", i)));
     await Promise.all(picks.map(async pl => {
       const list = (await safeLoad(pl)) || [];
       const card = el("button", "rank-card");
       card.type = "button";
-      const cover = coverImg(list[0], "rank-cover", pl.mark);
+      const cover = coverImg(list[0], "rank-cover", pl.mark, true);
       card.appendChild(cover);
       card.appendChild(el("p", "rank-name", pl.name));
       card.appendChild(el("p", "rank-tip", list.slice(0, 2).map(t => t.name).join(" / ") || pl.desc));
       card.addEventListener("click", () => openList(pl));
-      placeCard(rankRow, card);
+      placeCard(rankRow, card, picks.indexOf(pl));
     }));
   }
 
@@ -744,7 +749,7 @@
     list.forEach(pl => {
       const card = el("button", "pl-card");
       card.type = "button";
-      const cover = coverImg(null, "pl-cover", pl.mark);
+      const cover = coverImg(null, "pl-cover", pl.mark, true);
       card.appendChild(cover);
       card.appendChild(el("p", "pl-name", pl.name));
       card.appendChild(el("p", "pl-desc", (pl.cat || "") + " · " + pl.desc));
@@ -774,18 +779,18 @@
     const xsRow = $("#xsRow");
     xsRow.innerHTML = "";
     const picks = ["xs1", "ps1", "bk1", "bk3", "bk4"].map(byKey).filter(Boolean);
-    picks.forEach(() => xsRow.appendChild(skNode("xs-card")));
+    picks.forEach((_, i) => xsRow.appendChild(skNode("xs-card", i)));
     await Promise.all(picks.map(async pl => {
       const list = (await safeLoad(pl)) || [];
       const card = el("button", "xs-card");
       card.type = "button";
-      const cover = coverImg(list[0], "xs-cover", pl.mark);
+      const cover = coverImg(list[0], "xs-cover", pl.mark, true);
       card.appendChild(cover);
       card.appendChild(el("p", "xs-name", pl.name.replace("·", " · ")));
       const unit = pl.kind === "book" ? " 集" : pl.kind === "ps" ? " 回" : " 段";
       card.appendChild(el("p", "xs-tip", list.length + unit));
       card.addEventListener("click", () => openList(pl));
-      placeCard(xsRow, card);
+      placeCard(xsRow, card, picks.indexOf(pl));
     }));
   }
 
@@ -957,7 +962,7 @@
     const refs = list.map(pl => {
       const card = el("button", "pl-card");
       card.type = "button";
-      const cover = coverImg(null, "pl-cover", pl.mark);
+      const cover = coverImg(null, "pl-cover", pl.mark, true);
       card.appendChild(cover);
       card.appendChild(el("p", "pl-name", pl.name));
       card.appendChild(el("p", "pl-desc", pl.desc));
