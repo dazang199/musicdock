@@ -8,7 +8,7 @@
     "https://api.injahow.cn/meting/"
   ];
 
-  const VERSION = "3.1";
+  const VERSION = "3.2";
 
   const ALL = [
     { key: "hot",     name: "热歌榜",     mark: "热", server: "netease", id: "3778678",    desc: "当下最热",   kind: "rank" },
@@ -246,6 +246,7 @@
     await renderXsRow();
     renderArtists($("#artistRow"), 14);
     ensureIndex().then(() => {
+      renderDaily();
       renderArtists($("#artistRow"), 14);
       if (!$("#view-artist").hidden) renderArtists($("#artistGrid"), 60, true);
     }).catch(() => {});
@@ -325,7 +326,29 @@
 
   function renderDaily() {
     const now = new Date();
-    $("#heroSub").textContent = (now.getMonth() + 1) + " 月 " + now.getDate() + " 日 · 随机 30 首";
+    const d = $("#heroDay"), m = $("#heroMon");
+    if (d) d.textContent = String(now.getDate()).padStart(2, "0");
+    if (m) m.textContent = (now.getMonth() + 1) + " 月";
+    const sub = $("#heroSub");
+    if (sub) sub.textContent = "按日期换 · 30 首";
+    const roam = $("#roamSub");
+    if (roam) roam.textContent = (S.index ? S.index.length : 0) + " 首随便滑";
+  }
+
+  /* 按天固定的伪随机：同一天进来看到的是同一批 */
+  function daySeed() {
+    const d = new Date();
+    return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+  }
+  function seededPick(list, n, seed) {
+    const arr = list.slice();
+    let s = (seed >>> 0) || 1;
+    const rnd = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(rnd() * (i + 1));
+      const tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+    }
+    return arr.slice(0, n);
   }
 
   async function renderPlGrid() {
@@ -554,7 +577,9 @@
     renderTracks($("#favList"), S.fav, { name: "我喜欢" });
     if (!S.recent.length) $("#recentList").innerHTML = '<p class="empty">还没有播放记录</p>';
     if (!S.fav.length) $("#favList").innerHTML = '<p class="empty">点曲目右侧的心，就能收进来</p>';
-    renderPlFav();
+    const tip = $("#plFavTip");
+    if (tip) tip.textContent = S.plfav.length + " 个已收藏";
+    renderPls();
   }
 
   const isPlFav = pl => !!pl && S.plfav.some(x => x.key === pl.key);
@@ -569,7 +594,7 @@
     }
     store.set(LS.plfav, S.plfav);
     syncPlFavBtn(S.curList);
-    if (!$("#view-mine").hidden) renderPlFav();
+    renderPls();
   }
 
   function syncPlFavBtn(pl) {
@@ -581,28 +606,63 @@
     b.lastChild.textContent = on ? "已收藏" : "收藏";
   }
 
-  function renderPlFav() {
-    const row = $("#plFavRow");
-    row.innerHTML = "";
-    $("#plFavTip").textContent = S.plfav.length + " 个";
-    if (!S.plfav.length) {
-      row.innerHTML = '<p class="empty">进歌单页点「收藏」，就会出现在这</p>';
+  function attachPlLongPress(node, pl) {
+    let timer = null, moved = false, sx = 0, sy = 0;
+    const start = e => {
+      if (e.touches && e.touches.length > 1) return;
+      moved = false;
+      const p = e.touches ? e.touches[0] : e;
+      sx = p.clientX; sy = p.clientY;
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        if (!moved) { try { if (navigator.vibrate) navigator.vibrate(12); } catch {} togglePlFav(pl); }
+      }, 460);
+    };
+    const move = e => {
+      const p = e.touches ? e.touches[0] : e;
+      if (Math.abs(p.clientX - sx) > 10 || Math.abs(p.clientY - sy) > 10) { moved = true; clearTimeout(timer); }
+    };
+    const end = () => clearTimeout(timer);
+    node.addEventListener("touchstart", start, { passive: true });
+    node.addEventListener("touchmove", move, { passive: true });
+    node.addEventListener("touchend", end);
+    node.addEventListener("touchcancel", end);
+    node.addEventListener("contextmenu", e => { e.preventDefault(); togglePlFav(pl); });
+  }
+
+  function renderPls() {
+    const grid = $("#plsGrid");
+    if (!grid) return;
+    const n = S.plfav.length;
+    const tip = $("#plFavTip");
+    if (tip) tip.textContent = n + " 个已收藏";
+    const sub = $("#plsSub");
+    if (sub) sub.textContent = n ? n + " 个歌单 · 点开即听，长按可移出" : "收藏过的歌单都在这里";
+    grid.innerHTML = "";
+    if (!n) {
+      grid.innerHTML = '<p class="empty">进任意歌单页，点「收藏」就会收进这里</p>';
       return;
     }
     S.plfav.forEach(pl => {
-      const card = el("button", "xs-card");
+      const card = el("button", "pl-card");
       card.type = "button";
-      const cover = el("div", "xs-cover");
-      if (pl.cover) { const img = el("img"); img.loading = "lazy"; img.src = pl.cover; img.alt = ""; cover.appendChild(img); }
-      else cover.appendChild(el("span", "pl-mark", (pl.name || "歌").slice(0, 1)));
+      const cover = el("div", "pl-cover");
+      if (pl.cover) {
+        const img = el("img"); img.loading = "lazy"; img.src = pl.cover; img.alt = "";
+        cover.appendChild(img);
+      } else cover.appendChild(el("span", "pl-mark", (pl.name || "歌").slice(0, 1)));
+      const cnt = el("span", "pl-count");
+      cnt.appendChild(document.createTextNode(pl.kind === "artist" ? "歌手" : "歌单"));
+      cover.appendChild(cnt);
       card.appendChild(cover);
-      card.appendChild(el("p", "xs-name", pl.name));
-      card.appendChild(el("p", "xs-tip", pl.kind === "artist" ? "歌手" : "歌单"));
+      card.appendChild(el("p", "pl-name", pl.name));
+      card.appendChild(el("p", "pl-desc", pl.desc || "已收藏"));
       card.addEventListener("click", () => {
         if (pl.kind === "artist") openArtist(pl.name);
         else openList({ key: pl.key, name: pl.name, id: pl.id, server: pl.server, desc: pl.desc, kind: pl.kind || "pl" });
       });
-      row.appendChild(card);
+      attachPlLongPress(card, pl);
+      grid.appendChild(card);
     });
   }
 
@@ -1083,6 +1143,12 @@
     if (pt) pt.textContent = isSong ? "本曲后停" : (left ? left.replace(" 后停", "") : "定时");
     const pvSleep = $("#pvSleep");
     if (pvSleep) pvSleep.classList.toggle("is-on", isSong || !!left);
+    const xsSong = $("#xsSong");
+    if (xsSong) {
+      xsSong.classList.toggle("is-on", isSong);
+      const tail = xsSong.lastChild;
+      if (tail && tail.nodeType === 3) tail.textContent = isSong ? "本曲停·已开" : "播完本曲";
+    }
     const tip = $("#sleepTip");
     if (tip) tip.textContent = isSong ? "听完这一曲自动停" : (left ? left : "睡前定时关闭，到点自动停");
     const hint = $("#sleepHint");
@@ -1094,7 +1160,7 @@
   }
 
   /* ---------------- 视图 ---------------- */
-  const VIEWS = ["home", "list", "xsp", "mine", "search", "set", "artist"];
+  const VIEWS = ["home", "list", "xsp", "mine", "search", "set", "artist", "pls"];
   function showView(name) {
     VIEWS.forEach(v => {
       const n = $("#view-" + v);
@@ -1109,6 +1175,7 @@
       $("#artistSub").textContent = S.index ? "曲库 " + S.index.length + " 首里排出来的" : "榜单加载中…";
       renderArtists($("#artistGrid"), 60, true);
     }
+    if (name === "pls") renderPls();
   }
 
   /* ---------------- 搜索 ---------------- */
@@ -1298,9 +1365,26 @@
       toast("正在准备曲库…");
       const idx = await ensureIndex();
       if (!idx.length) { toast("曲库没拉到，稍后再试"); return; }
-      const shuffled = idx.slice().sort(() => Math.random() - 0.5).slice(0, 30);
-      playQueue(shuffled, 0, "每日推荐");
+      const picked = seededPick(idx, 30, daySeed());
+      playQueue(picked, 0, "每日推荐");
       openPlayer();
+    });
+
+    $("#roamBtn").addEventListener("click", async () => {
+      toast("正在准备曲库…");
+      const idx = await ensureIndex();
+      if (!idx.length) { toast("曲库没拉到，稍后再试"); return; }
+      const picked = seededPick(idx, 60, Date.now() % 100000000);
+      playQueue(picked, 0, "随机漫游");
+      openPlayer();
+      toast("随机漫游：" + picked.length + " 首");
+    });
+
+    $("#plFavEntry").addEventListener("click", () => showView("pls"));
+    $("#plsBack").addEventListener("click", () => showView("mine"));
+    $("#xsSong").addEventListener("click", () => {
+      if (S.sleepMin === -1) { setSleep(0); }
+      else { setSleep("song"); }
     });
 
     $("#moreArtist").addEventListener("click", () => showView("artist"));
