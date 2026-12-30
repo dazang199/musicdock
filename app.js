@@ -8,7 +8,7 @@
     "https://api.injahow.cn/meting/"
   ];
 
-  const VERSION = "4.7";
+  const VERSION = "4.8";
 
   const ALL = [
     /* ---- 榜单：进轻索引，首屏必拉 ---- */
@@ -2644,6 +2644,13 @@
 
     $("#listBack").addEventListener("click", () => showView("home"));
     $("#statEntry").addEventListener("click", () => showView("stat"));
+    $("#recentPlayAll").addEventListener("click", () => {
+      const list = (S.recent || []).slice();
+      if (!list.length) { toast("还没有播放记录"); return; }
+      playQueue(list, 0, "最近播放");
+      openPlayer();
+      toast("最近播放：" + list.length + " 首");
+    });
     $("#statBack").addEventListener("click", () => showView("mine"));
     $("#statClear").addEventListener("click", () => {
       S.stat = { songs: {}, artists: {}, sec: 0, plays: 0, days: {} };
@@ -3011,8 +3018,8 @@
     showView("home");
     /* 每 5 秒给正在播放的歌记时长；离开页面时立刻落盘 */
   setInterval(() => {
-    if (!audio.paused && !audio.ended && audio.currentTime > 0) statAddSec(5);
-  }, 5000);
+    if (!audio.paused && !audio.ended && audio.currentTime > 0) statAddSec(1);
+  }, 1000);
   window.addEventListener("pagehide", () => saveStat(true));
   document.addEventListener("visibilitychange", () => { if (document.hidden) saveStat(true); });
 
