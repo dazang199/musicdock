@@ -8,7 +8,7 @@
     "https://api.injahow.cn/meting/"
   ];
 
-  const VERSION = "4.4";
+  const VERSION = "4.5";
 
   const ALL = [
     /* ---- 榜单：进轻索引，首屏必拉 ---- */
@@ -379,7 +379,7 @@
       const chunks = await loadShards(shardPlan(), (done, pl) => {
         if (onProgress) onProgress(done, total, pl);
         if (tipEl && done < total) tipEl.textContent = "曲库整理中 " + done + "/" + total;
-      }, 0, 2);
+      }, 0, 3);
       dedupeInto(out, chunks, seen);
       S.full = out;
       S.artists = null;
@@ -395,8 +395,9 @@
 
   /* 全库补齐后，把首页上跟曲库规模有关的文案刷新一遍 */
   function renderRevenuePl() {
+    const slot = currentSlot();
     const sub = $("#heroSub");
-    if (sub) sub.textContent = "按日期换 · 30 首";
+    if (sub) sub.textContent = slot.label + " · " + slot.tag + " · 30 首";
     const roam = $("#roamSub");
     if (roam) roam.textContent = (S.index && S.index.length > 1000) ? (S.index.length + " 首随便滑") : "全库随便滑";
   }
@@ -409,7 +410,7 @@
     setTimeout(() => {
       if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 4000 });
       else go();
-    }, 9000);
+    }, 6000);
   }
 
   /* ---------------- 皮肤 ---------------- */
@@ -468,6 +469,7 @@
   }
 
   function renderHome() {
+    startDailyTimer();
     $("#libTip").textContent = "曲库整理中…";
     renderCats();
     renderDaily();
@@ -596,13 +598,67 @@
     $("#catSheet").hidden = false;
   }
 
+  const DAY_SLOTS = [
+    { h: 5,  label: "清晨", tag: "轻一点，别吵醒耳朵", cats: ["轻音乐", "钢琴", "纯音乐"] },
+    { h: 9,  label: "上午", tag: "专注不犯困",       cats: ["纯音乐", "钢琴", "爵士"] },
+    { h: 12, label: "午间", tag: "吃饭歇一会儿",     cats: ["流行", "粤语", "怀旧"] },
+    { h: 14, label: "下午", tag: "提提神",           cats: ["抖音", "电子", "流行"] },
+    { h: 18, label: "傍晚", tag: "下班路上",         cats: ["华语", "怀旧", "民谣"] },
+    { h: 21, label: "夜里", tag: "安静下来",         cats: ["民谣", "纯音乐", "轻音乐"] }
+  ];
+  function currentSlot() {
+    const h = new Date().getHours();
+    let pick = DAY_SLOTS[DAY_SLOTS.length - 1];
+    DAY_SLOTS.forEach(x => { if (h >= x.h) pick = x; });
+    if (h < DAY_SLOTS[0].h) pick = DAY_SLOTS[DAY_SLOTS.length - 1];
+    return pick;
+  }
+  /* 时段专属池：取对应曲风歌单的曲目并集，不够再拿全库补 */
+  async function slotPool(slot) {
+    const pools = ALL.filter(p => (p.kind === "cat") && slot.cats.indexOf(p.cat) >= 0).slice(0, 8);
+    let out = [], seen = new Set();
+    if (pools.length) {
+      const lists = await Promise.all(pools.map(pl => safeLoad(pl).catch(() => [])));
+      lists.forEach(l => (l || []).forEach(t => {
+        const k = (t.server || "") + ":" + (t.id || t.name);
+        if (!seen.has(k)) { seen.add(k); out.push(t); }
+      }));
+    }
+    return out;
+  }
+  async function playSlotDaily() {
+    const slot = currentSlot();
+    toast(slot.label + "歌单准备中…");
+    let base = await slotPool(slot);
+    if (base.length < 30) {
+      const idx = await ensureIndex();
+      base = base.concat(idx || []);
+    }
+    if (!base.length) { toast("曲库没拉到，稍后再试"); return; }
+    const picked = seededPick(base, 30, daySeed() + slot.label.length * 13);
+    playQueue(picked, 0, "每日推荐 · " + slot.label);
+    openPlayer();
+    toast(slot.label + "推荐：" + picked.length + " 首");
+  }
+
+  let dailyTimer = null;
+  function startDailyTimer() {
+    if (dailyTimer) return;
+    let lastHour = new Date().getHours();
+    dailyTimer = setInterval(() => {
+      const h = new Date().getHours();
+      if (h !== lastHour) { lastHour = h; renderDaily(); }
+    }, 60000);
+  }
+
   function renderDaily() {
     const now = new Date();
     const d = $("#heroDay"), m = $("#heroMon");
     if (d) d.textContent = String(now.getDate()).padStart(2, "0");
     if (m) m.textContent = (now.getMonth() + 1) + " 月";
+    const slot = currentSlot();
     const sub = $("#heroSub");
-    if (sub) sub.textContent = "按日期换 · 30 首";
+    if (sub) sub.textContent = slot.label + " · " + slot.tag + " · 30 首";
     const roam = $("#roamSub");
     if (roam) roam.textContent = (S.index && S.index.length > 1000) ? (S.index.length + " 首随便滑") : "全库随便滑";
   }
@@ -842,10 +898,37 @@
   }
 
   /* ---------------- 歌单详情 ---------------- */
+  function resetListTools() {
+    S.listFilt = "";
+    S.listSortKey = "def";
+    const fi = $("#listFilter");
+    if (fi) fi.value = "";
+  }
+
+  function paintList() {
+    const pl = S.curList || { name: "歌单" };
+    const all = S.listAll || [];
+    const q = (S.listFilt || "").trim().toLowerCase();
+    const dir = S.listSortKey || "def";
+    let view = all.slice();
+    if (q) view = view.filter(t => (t.name || "").toLowerCase().includes(q) || (t.artist || "").toLowerCase().includes(q));
+    if (dir === "name") view.sort((a, b) => String(a.name || "").localeCompare(String(b.name || ""), "zh"));
+    if (dir === "artist") view.sort((a, b) => String(a.artist || "").localeCompare(String(b.artist || ""), "zh"));
+    S.listView = view;
+    const meta = $("#listMeta");
+    const bits = ["共 " + all.length + " 首"];
+    if (q) bits.push("命中 " + view.length);
+    if (dir === "name") bits.push("按歌名");
+    if (dir === "artist") bits.push("按歌手");
+    if (meta) meta.textContent = bits.join(" · ");
+    renderTracks($("#listTracks"), view, pl);
+  }
+
   async function openList(pl) {
     if (pl.kind === "artist") { openArtist(pl.name); return; }
     showView("list");
     S.curList = pl;
+    resetListTools();
     $("#listName").textContent = pl.name;
     $("#listMeta").textContent = "加载中…";
     $("#listCover").innerHTML = "";
@@ -861,15 +944,20 @@
     cover.style.cssText = "width:100%;height:100%";
     $("#listCover").appendChild(cover);
     S.listCache = list;
-    renderTracks($("#listTracks"), list, pl);
-    $("#listMeta").textContent = "共 " + list.length + " 首 · " + pl.desc;
-    $("#listPlayAll").onclick = () => playQueue(list, 0, pl.name);
-    $("#listShuffle").onclick = () => playQueue(list, Math.floor(Math.random() * list.length), pl.name);
+    S.listAll = list.slice();
+    S.listView = list.slice();
+    paintList();
+    $("#listPlayAll").onclick = () => playQueue(S.listView && S.listView.length ? S.listView : list, 0, pl.name);
+    $("#listShuffle").onclick = () => {
+      const src = S.listView && S.listView.length ? S.listView : list;
+      playQueue(src, Math.floor(Math.random() * src.length), pl.name);
+    };
   }
 
   function openListData(pl, list) {
     showView("list");
     S.curList = pl;
+    resetListTools();
     $("#listName").textContent = pl.name;
     $("#listMeta").textContent = "共 " + list.length + " 首";
     $("#listCover").innerHTML = "";
@@ -877,12 +965,16 @@
     cover.style.cssText = "width:100%;height:100%";
     $("#listCover").appendChild(cover);
     S.listCache = list;
-    renderTracks($("#listTracks"), list, pl);
-    $("#listPlayAll").onclick = () => playQueue(list, 0, pl.name);
-    $("#listShuffle").onclick = () => playQueue(list, Math.floor(Math.random() * list.length), pl.name);
+    S.listAll = list.slice();
+    S.listView = list.slice();
+    paintList();
+    $("#listPlayAll").onclick = () => playQueue(S.listView && S.listView.length ? S.listView : list, 0, pl.name);
+    $("#listShuffle").onclick = () => {
+      const src = S.listView && S.listView.length ? S.listView : list;
+      playQueue(src, Math.floor(Math.random() * src.length), pl.name);
+    };
     syncPlFavBtn(pl);
   }
-
 
   async function safeLoad(pl) {
     try { return await loadPlaylist(pl); } catch { return []; }
@@ -2035,6 +2127,7 @@
     $$("#tabbar .tab").forEach(t => t.classList.toggle("is-on", t.dataset.view === name));
     window.scrollTo({ top: 0 });
     if (name === "mine") renderMine();
+    if (name === "search") applySearchTab();
     if (name === "xsp" && !$("#xsTracks").children.length) renderXsp();
     if (name === "set") updateSleepUI();
     if (name === "artist") {
@@ -2071,14 +2164,48 @@
 
   let hisTimer = null;
   let searchToken = 0;
+  function applySearchTab() {
+    const t = S.searchTab || "song";
+    $$("#searchTabs .seg").forEach(b => b.classList.toggle("is-on", b.dataset.tab === t));
+    const songBox = $("#searchList"), arBox = $("#searchArtists"), plBox = $("#searchPls");
+    if (songBox) songBox.hidden = t !== "song";
+    if (arBox) arBox.hidden = t !== "artist";
+    if (plBox) plBox.hidden = t !== "pl";
+    if (t === "pl") { if (arBox) arBox.classList.remove("is-grid"); }
+  }
+
+  function makePlResult(pl) {
+    const card = el("button", "pl-result");
+    card.type = "button";
+    card.appendChild(el("span", "plr-cover", pl.mark || "歌单"));
+    const main = el("span", "plr-main");
+    main.appendChild(el("strong", null, pl.name));
+    main.appendChild(el("em", null, (pl.desc || (pl.kind === "rank" ? "榜单" : "歌单"))));
+    card.appendChild(main);
+    const go = el("span", "plr-go");
+    go.innerHTML = '<svg><use href="#i-back"/></svg>';
+    card.appendChild(go);
+    card.addEventListener("click", () => openList(pl));
+    return card;
+  }
+
+  function renderSearchPls(box, hits) {
+    if (!box) return;
+    box.innerHTML = "";
+    hits.forEach(pl => box.appendChild(makePlResult(pl)));
+    if (!hits.length) box.innerHTML = '<p class="empty">没有名字匹配的歌单，换个词试试</p>';
+  }
+
   async function doSearch(q) {
     const tip = $("#searchTip");
     const box = $("#searchList");
     const arBox = $("#searchArtists");
+    const plBox = $("#searchPls");
     const k = (q || "").trim();
     if (!k) {
       box.innerHTML = "";
       arBox.innerHTML = "";
+      if (plBox) plBox.innerHTML = "";
       tip.textContent = "输入关键词，在全库曲目里找";
       return;
     }
@@ -2088,6 +2215,12 @@
     arBox.innerHTML = "";
     const low = k.toLowerCase();
 
+    const plHits = ALL.filter(p => p.tier !== "shard" && (
+      (p.name || "").toLowerCase().includes(low) || (p.desc || "").toLowerCase().includes(low)
+    )).slice(0, 12);
+    renderSearchPls(plBox, plHits);
+
+    let lastHits = 0;
     const paint = (idx, note) => {
       if (token !== searchToken) return;
       const hits = idx.filter(t =>
@@ -2112,10 +2245,19 @@
         });
       } else arBox.classList.remove("is-grid");
 
-      tip.textContent = hits.length ? "找到 " + hits.length + " 首" + (note || "") : "没找到，换个词试试";
+      lastHits = hits.length;
+      const extra = plHits.length ? " · 歌单 " + plHits.length + " 个" : "";
+      tip.textContent = hits.length ? ("找到 " + hits.length + " 首" + (note || "") + extra) : ("曲目里没找到" + extra + "，换个词试试");
       box.innerHTML = "";
       if (hits.length) renderTracks(box, hits, { name: "搜索：" + k });
       else box.innerHTML = '<p class="empty">曲库里没找到这首歌，多半是版权方没放开。<br>换个歌手名或曲风试试，也可以去「有声」听相声评书。</p>';
+      if (hits.length <= 2 && plHits.length) {
+        const wrap = el("div", "hint-pl");
+        wrap.appendChild(el("p", "hp-tip", hits.length ? "曲目就这些，相关歌单里更多：" : "按这个曲风找歌单："));
+        plHits.slice(0, 3).forEach(pl => wrap.appendChild(makePlResult(pl)));
+        box.insertBefore(wrap, box.firstChild);
+      }
+      applySearchTab();
     };
 
     const quick = S.full || S.index || await ensureIndex();
@@ -2124,7 +2266,7 @@
     if (!S.full) {
       ensureFull((done, total) => {
         if (token !== searchToken) return;
-        tip.textContent = "全库检索中 " + done + "/" + total + " …";
+        tip.textContent = "已找到 " + lastHits + " 首 · 全库检索中 " + done + "/" + total;
       }).then(full => paint(full, " · 全库")).catch(() => {});
     }
 
@@ -2259,14 +2401,7 @@
       toast("皮肤：" + (S.skin === "auto" ? "跟随系统" : SKIN_NAME[S.skin]));
     });
 
-    $("#heroCard").addEventListener("click", async () => {
-      toast("正在准备曲库…");
-      const idx = await ensureIndex();
-      if (!idx.length) { toast("曲库没拉到，稍后再试"); return; }
-      const picked = seededPick(idx, 30, daySeed());
-      playQueue(picked, 0, "每日推荐");
-      openPlayer();
-    });
+    $("#heroCard").addEventListener("click", () => { playSlotDaily(); });
 
     $("#roamBtn").addEventListener("click", async () => {
       toast("正在准备曲库…");
@@ -2319,6 +2454,15 @@
       }
       $("#actSheet").hidden = true;
     });
+    $("#actTail").addEventListener("click", () => {
+      const t = S.actTrack;
+      $("#actSheet").hidden = true;
+      if (!t) return;
+      if (!S.queue.length) { playQueue([t], 0, "单曲"); toast("队列是空的，直接放这首"); return; }
+      S.queue.push(t);
+      renderQueue();
+      toast("已加到队列末尾");
+    });
     $("#actArtist").addEventListener("click", () => {
       const t = S.actTrack;
       $("#actSheet").hidden = true;
@@ -2333,6 +2477,18 @@
     });
 
     $("#listBack").addEventListener("click", () => showView("home"));
+    $("#listFilter").addEventListener("input", e => { S.listFilt = e.target.value; paintList(); });
+    $("#listSort").addEventListener("click", () => {
+      const order = ["def", "name", "artist"];
+      const i = order.indexOf(S.listSortKey || "def");
+      S.listSortKey = order[(i + 1) % order.length];
+      paintList();
+      toast(S.listSortKey === "def" ? "恢复歌单原顺序" : S.listSortKey === "name" ? "按歌名排序" : "按歌手排序");
+    });
+    $$("#searchTabs .seg").forEach(b => b.addEventListener("click", () => {
+      S.searchTab = b.dataset.tab;
+      applySearchTab();
+    }));
 
     $("#miniOpen").addEventListener("click", openPlayer);
     $("#miniPlay").addEventListener("click", togglePlay);
