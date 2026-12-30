@@ -8,7 +8,7 @@
     "https://api.injahow.cn/meting/"
   ];
 
-  const VERSION = "4.1";
+  const VERSION = "4.2";
 
   const ALL = [
     /* ---- 榜单：进轻索引，首屏必拉 ---- */
@@ -112,7 +112,7 @@
     skin: "mdv3_skin", br: "mdv3_br", fav: "mdv3_fav", recent: "mdv3_recent",
     mode: "mdv3_mode", sleep: "mdv3_sleep", pl: k => "mdv3_pl_" + k,
     his: "mdv3_his", plfav: "mdv3_plfav",
-    last: "mdv3_last", speed: "mdv3_speed", lfz: "mdv3_lfz",
+    last: "mdv3_last", speed: "mdv3_speed", lfz: "mdv3_lfz", lrc: "mdv3_lrc",
     mine: "mdv4_mine", dl: "mdv4_dl", dlbr: "mdv4_dlbr"
   };
   /* 歌单缓存 30 天；分片索引走 IndexedDB，容量比 localStorage 大得多 */
@@ -205,6 +205,7 @@
     mode: store.get(LS.mode, "list"),
     speed: store.get(LS.speed, 1),
     lfz: store.get(LS.lfz, 1),
+    lrcAuto: store.get(LS.lrc, true) !== false,
     last: store.get(LS.last, null),
     queue: [],
     qIndex: -1,
@@ -1603,6 +1604,18 @@
     toast("播放速度 " + speedText(S.speed));
   }
 
+  function applyLrcAuto() {
+    const b = $("#lrcScrollBtn");
+    if (b) b.textContent = S.lrcAuto ? "跟随滚动" : "固定不动";
+  }
+  function toggleLrcAuto() {
+    S.lrcAuto = !S.lrcAuto;
+    store.set(LS.lrc, S.lrcAuto);
+    applyLrcAuto();
+    toast(S.lrcAuto ? "全屏歌词会跟着唱" : "全屏歌词停在当前位置");
+    if (S.lrcAuto) { syncLyric(true); }
+  }
+
   function playQueue(list, i, from) {
     S.queue = list.slice();
     S.curList = from || null;
@@ -1813,7 +1826,7 @@
     if (n2) n2.textContent = at(idx + 2);
     const lines = $$("#lfInner .lf-line");
     lines.forEach((n, i) => n.classList.toggle("active", i === idx));
-    if (idx >= 0 && lines[idx] && !$("#lyricFull").hidden) {
+    if (S.lrcAuto && idx >= 0 && lines[idx] && !$("#lyricFull").hidden) {
       const box = $("#lfScroll");
       const line = lines[idx];
       if (box && line) {
@@ -2390,6 +2403,7 @@
     $("#modeBtn").addEventListener("click", cycleMode);
     $("#modeBtn2").addEventListener("click", cycleMode);
     $("#speedBtn").addEventListener("click", cycleSpeed);
+    $("#lrcScrollBtn").addEventListener("click", toggleLrcAuto);
     $("#resumeBtn").addEventListener("click", resumeLast);
     $("#lfMinus").addEventListener("click", () => stepLfz(-1));
     $("#lfPlus").addEventListener("click", () => stepLfz(1));
@@ -2573,6 +2587,7 @@
     if (b) b.querySelector("svg use").setAttribute("href", S.mode === "shuffle" ? "#i-shuffle" : S.mode === "one" ? "#i-one" : "#i-repeat");
     applySpeed();
     applyLfz();
+    applyLrcAuto();
     syncResumeBtn();
     const savedSleep = store.get(LS.sleep, 0);
     if (savedSleep === "song") { S.sleepMin = -1; }
