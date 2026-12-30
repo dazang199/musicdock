@@ -8,7 +8,7 @@
     "https://api.injahow.cn/meting/"
   ];
 
-  const VERSION = "4.10";
+  const VERSION = "4.11";
 
   const ALL = [
     /* ---- 榜单：进轻索引，首屏必拉 ---- */
@@ -1894,6 +1894,7 @@
   async function playCurrent() {
     const t = S.queue[S.qIndex];
     if (!t) return;
+    clearStallGuard();
     S.track = t;
     S.lyricAt = -1;
     S.lyrics = [];
@@ -1914,6 +1915,49 @@
     loadLyric(t);
     renderQueue();
     syncPlayUI();
+    armStallGuard(t);
+  }
+
+  /* ---------------- 线路兜底 ----------------
+     少数线路把媒体流交给 CDN 后迟迟不吐数据，audio 会永远停在 0 秒。
+     这里盯 4.5 秒：还没开始走带就直接把文件抓下来本地放，用户端只会"稍慢一拍"。 */
+  let stallTimer = null;
+  let stallBusy = false;
+  let blobUrl = null;
+  function clearStallGuard() {
+    if (stallTimer) { clearTimeout(stallTimer); stallTimer = null; }
+  }
+  async function blobFallback(t, pos) {
+    if (stallBusy) return false;
+    stallBusy = true;
+    try {
+      const src = api(MIRRORS[0], "url", t.server, t.id, "br=" + S.br);
+      const r = await fetch(src, { mode: "cors", cache: "no-store" });
+      if (!r.ok && r.status !== 206) throw new Error("http " + r.status);
+      const buf = await r.arrayBuffer();
+      if (!buf || buf.byteLength < 40960) throw new Error("too small");
+      if (blobUrl) { try { URL.revokeObjectURL(blobUrl); } catch {} }
+      blobUrl = URL.createObjectURL(new Blob([buf], { type: "audio/mpeg" }));
+      audio.src = blobUrl;
+      if (pos) { try { audio.currentTime = pos; } catch {} }
+      try { audio.playbackRate = S.speed; } catch {}
+      await audio.play();
+      return true;
+    } catch (e) {
+      return false;
+    } finally {
+      stallBusy = false;
+    }
+  }
+  function armStallGuard(t) {
+    clearStallGuard();
+    stallTimer = setTimeout(async () => {
+      stallTimer = null;
+      if (!S.track || S.track.id !== t.id) return;
+      if (audio.currentTime > 0.4 || audio.readyState >= 2) return;
+      const ok = await blobFallback(t, 0);
+      if (!ok) { toast("这首线路不通，已跳过"); setTimeout(() => next(true), 700); }
+    }, 4500);
   }
 
   function next(auto) {
