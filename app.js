@@ -8,7 +8,7 @@
     "https://api.injahow.cn/meting/"
   ];
 
-  const VERSION = "4.6";
+  const VERSION = "4.7";
 
   const ALL = [
     /* ---- 榜单：进轻索引，首屏必拉 ---- */
@@ -113,7 +113,7 @@
     mode: "mdv3_mode", sleep: "mdv3_sleep", pl: k => "mdv3_pl_" + k,
     his: "mdv3_his", plfav: "mdv3_plfav",
     last: "mdv3_last", speed: "mdv3_speed", lfz: "mdv3_lfz", lrc: "mdv3_lrc",
-    mine: "mdv4_mine", dl: "mdv4_dl", dlbr: "mdv4_dlbr"
+    mine: "mdv4_mine", dl: "mdv4_dl", dlbr: "mdv4_dlbr", stat: "mdv3_stat"
   };
   /* 歌单缓存 30 天；分片索引走 IndexedDB，容量比 localStorage 大得多 */
   const TTL = 30 * 24 * 3600 * 1000;
@@ -202,6 +202,7 @@
     skin: store.get(LS.skin, "ink"),
     fav: store.get(LS.fav, []),
     recent: store.get(LS.recent, []),
+    stat: store.get(LS.stat, { songs: {}, artists: {}, sec: 0, plays: 0, days: {} }),
     mode: store.get(LS.mode, "list"),
     speed: store.get(LS.speed, 1),
     lfz: store.get(LS.lfz, 1),
@@ -410,7 +411,7 @@
     setTimeout(() => {
       if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 4000 });
       else go();
-    }, 6000);
+    }, 1500);
   }
 
   /* ---------------- 皮肤 ---------------- */
@@ -476,6 +477,7 @@
     renderRecentRow();
     $("#artistRow").innerHTML = "";
     // 每个区块各自加载各自填充，谁快谁先出，互不等待
+    renderSceneRow();
     renderDailyNew();
     renderBanner();
     renderPlGrid();
@@ -486,7 +488,54 @@
       renderArtists($("#artistRow"), 14);
       if (!$("#view-artist").hidden) renderArtists($("#artistGrid"), 60, true);
     }).catch(() => {});
-    setTimeout(warmUp, 9000); // 首屏画完后再悄悄预热全库
+    setTimeout(warmUp, 3000); // 首屏画完后再悄悄预热全库
+  }
+
+  /* ---------------- 场景电台 ---------------- */
+  const SCENES = [
+    { key: "commute", name: "通勤路上", sub: "华语 · 流行 · 粤语", cats: ["华语", "流行", "粤语"], icon: "#i-fire" },
+    { key: "focus", name: "专注办公", sub: "纯音乐 · 钢琴 · 爵士", cats: ["纯音乐", "钢琴", "爵士"], icon: "#i-pen" },
+    { key: "sleep", name: "睡前放松", sub: "轻音乐 · 纯音乐 · 民谣", cats: ["轻音乐", "纯音乐", "民谣"], icon: "#i-clock" },
+    { key: "workout", name: "运动燃脂", sub: "电子 · 抖音 · 说唱", cats: ["电子", "抖音", "说唱"], icon: "#i-play" },
+    { key: "drive", name: "开车兜风", sub: "流行 · 怀旧 · 欧美", cats: ["流行", "怀旧", "欧美"], icon: "#i-ear" }
+  ];
+
+  function renderSceneRow() {
+    const row = $("#sceneRow");
+    if (!row) return;
+    row.innerHTML = "";
+    SCENES.forEach(sc => {
+      const card = el("button", "scene-card");
+      card.type = "button";
+      const ic = el("span", "scn-ico");
+      ic.innerHTML = '<svg><use href="' + sc.icon + '"/></svg>';
+      card.appendChild(ic);
+      const tx = el("span", "scn-txt");
+      tx.appendChild(el("strong", null, sc.name));
+      tx.appendChild(el("em", null, sc.sub));
+      card.appendChild(tx);
+      card.addEventListener("click", async () => {
+        toast(sc.name + " 准备中…");
+        const list = await buildScene(sc);
+        if (!list.length) { toast("这个场景暂时拿不到曲目"); return; }
+        openListData({ key: "scene:" + sc.key, name: sc.name, desc: sc.sub + " · 场景电台", kind: "scene", mark: "场景" }, list);
+      });
+      row.appendChild(card);
+    });
+  }
+
+  async function buildScene(sc) {
+    const pools = ALL.filter(p => p.kind === "cat" && sc.cats.indexOf(p.cat) >= 0);
+    const seen = new Set();
+    const out = [];
+    const lists = await Promise.all(pools.map(pl => safeLoad(pl).catch(() => [])));
+    lists.forEach(l => (l || []).forEach(t => {
+      const k = (t.server || "") + ":" + t.id;
+      if (seen.has(k)) return;
+      seen.add(k);
+      out.push(t);
+    }));
+    return seededPick(out, 120, 20261231 + sc.key.length * 7);
   }
 
   /* 每日新歌条：取新歌榜按天切片，和每日推荐同一套日历种子 */
@@ -893,11 +942,30 @@
 
   function openArtist(name) {
     const list = artistTracks(name);
-    const pl = { key: "artist:" + name, name, desc: list.length + " 首歌", kind: "artist", server: "netease", id: "" };
+    const a = buildArtists().find(x => x.name === name) || { pic: "" };
+    const pl = { key: "artist:" + name, name, desc: "歌手 · " + list.length + " 首", kind: "artist", server: "netease", id: "", pic: a.pic, round: true };
     openListData(pl, list);
   }
 
   /* ---------------- 歌单详情 ---------------- */
+  function paintListCover(pl, list) {
+    const box = $("#listCover");
+    if (!box) return;
+    box.innerHTML = "";
+    box.classList.toggle("is-round", !!pl.round);
+    if (pl.pic) {
+      const img = el("img");
+      img.src = pl.pic;
+      img.alt = "";
+      img.style.cssText = "width:100%;height:100%;object-fit:cover";
+      box.appendChild(img);
+    } else {
+      const cover = coverImg(list[0], "", pl.mark);
+      cover.style.cssText = "width:100%;height:100%";
+      box.appendChild(cover);
+    }
+  }
+
   function resetListTools() {
     S.listFilt = "";
     S.listSortKey = "def";
@@ -940,9 +1008,7 @@
       $("#listTracks").innerHTML = '<p class="empty">这个歌单暂时拉不到，回上一页再试一次。</p>';
       return;
     }
-    const cover = coverImg(list[0], "", pl.mark);
-    cover.style.cssText = "width:100%;height:100%";
-    $("#listCover").appendChild(cover);
+    paintListCover(pl, list);
     S.listCache = list;
     S.listAll = list.slice();
     S.listView = list.slice();
@@ -961,9 +1027,7 @@
     $("#listName").textContent = pl.name;
     $("#listMeta").textContent = "共 " + list.length + " 首";
     $("#listCover").innerHTML = "";
-    const cover = coverImg(list[0], "", pl.mark);
-    cover.style.cssText = "width:100%;height:100%";
-    $("#listCover").appendChild(cover);
+    paintListCover(pl, list);
     S.listCache = list;
     S.listAll = list.slice();
     S.listView = list.slice();
@@ -1489,6 +1553,11 @@
     const mt = $("#myPlTip");
     if (mt) mt.textContent = S.mine.length + " 个";
     renderDlEntry();
+    const stTip = $("#statTip");
+    if (stTip) {
+      const st = S.stat || {};
+      stTip.textContent = (st.plays ? (st.plays + " 次 · " + fmtLong(st.sec)) : "还没开始记");
+    }
     renderPls();
     renderMinePl();
   }
@@ -1615,6 +1684,101 @@
     renderRecentRow();
   }
 
+  /* ---------------- 听歌统计（只存在本机） ---------------- */
+  let statSaveAt = 0;
+  function saveStat(force) {
+    const now = Date.now();
+    if (!force && now - statSaveAt < 20000) return;
+    statSaveAt = now;
+    store.set(LS.stat, S.stat);
+  }
+
+  function dayKey(d) {
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+
+  function statPlay(t) {
+    if (!t) return;
+    const st = S.stat;
+    const key = (t.server || "") + ":" + t.id;
+    const rec = st.songs[key] || { name: t.name, artist: t.artist, pic: t.pic || "", n: 0 };
+    rec.n = (rec.n || 0) + 1;
+    rec.name = t.name;
+    rec.artist = t.artist;
+    if (t.pic) rec.pic = t.pic;
+    st.songs[key] = rec;
+    const ar = String(t.artist || "").split(/[\/&,、]/)[0].trim() || "未知歌手";
+    st.artists = st.artists || {};
+    st.artists[ar] = (st.artists[ar] || 0) + 1;
+    st.plays = (st.plays || 0) + 1;
+    const keys = Object.keys(st.songs);
+    if (keys.length > 400) {
+      keys.sort((a, b) => (st.songs[a].n || 0) - (st.songs[b].n || 0));
+      keys.slice(0, 120).forEach(k => { delete st.songs[k]; });
+    }
+    saveStat(false);
+  }
+
+  function statAddSec(n) {
+    const st = S.stat;
+    st.sec = (st.sec || 0) + n;
+    st.days = st.days || {};
+    const k = dayKey(new Date());
+    st.days[k] = (st.days[k] || 0) + n;
+    const all = Object.keys(st.days);
+    if (all.length > 120) {
+      all.sort();
+      all.slice(0, all.length - 120).forEach(x => { delete st.days[x]; });
+    }
+    saveStat(false);
+  }
+
+  function fmtLong(sec) {
+    sec = Math.max(0, Math.round(sec || 0));
+    if (sec < 60) return sec + " 秒";
+    const m = Math.floor(sec / 60);
+    if (m < 60) return m + " 分";
+    const h = Math.floor(m / 60);
+    return h + " 小时 " + (m % 60) + " 分";
+  }
+
+  function renderStat() {
+    const st = S.stat || {};
+    const plays = st.plays || 0, sec = st.sec || 0;
+    const today = (st.days || {})[dayKey(new Date())] || 0;
+    const ep = $("#stPlays"), et = $("#stTime"), ed = $("#stToday");
+    if (ep) ep.textContent = plays + " 次";
+    if (et) et.textContent = fmtLong(sec);
+    if (ed) ed.textContent = fmtLong(today);
+
+    const songs = Object.keys(st.songs || {}).map(key => {
+      const v = st.songs[key] || {};
+      const parts = key.split(":");
+      return { key, server: parts[0], id: parts.slice(1).join(":"), name: v.name, artist: v.artist, pic: v.pic, n: v.n || 0 };
+    }).sort((a, b) => b.n - a.n).slice(0, 12);
+
+    const box = $("#stSongs");
+    if (box) {
+      if (songs.length) renderTracks(box, songs, { name: "最常听" });
+      else box.innerHTML = '<p class="empty">还没有记录，随便放几首就有了</p>';
+    }
+
+    const ars = Object.keys(st.artists || {}).map(n => ({ name: n, n: st.artists[n] || 0 }))
+      .sort((a, b) => b.n - a.n).slice(0, 12);
+    const ab = $("#stArtists");
+    if (ab) {
+      ab.innerHTML = "";
+      if (!ars.length) ab.innerHTML = '<span class="empty">还没有记录</span>';
+      ars.forEach(a => {
+        const chip = el("button", "chip");
+        chip.type = "button";
+        chip.textContent = a.name + " · " + a.n;
+        chip.addEventListener("click", () => openArtist(a.name));
+        ab.appendChild(chip);
+      });
+    }
+  }
+
   function renderRecentRow() {
     const box = $("#recentRow"), head = $("#recentHead");
     if (!box || !head) return;
@@ -1725,6 +1889,7 @@
     updateNowPlaying();
     showMini();
     pushRecent(t);
+    statPlay(t);
     saveLast(true);
 
     let url = api(MIRRORS[0], "url", t.server, t.id, "br=" + S.br);
@@ -2118,7 +2283,7 @@
   }
 
   /* ---------------- 视图 ---------------- */
-  const VIEWS = ["home", "list", "xsp", "mine", "search", "set", "artist", "pls", "rank", "square", "dl", "minepl"];
+  const VIEWS = ["home", "list", "xsp", "mine", "search", "set", "artist", "pls", "rank", "square", "dl", "minepl", "stat"];
   function showView(name) {
     VIEWS.forEach(v => {
       const n = $("#view-" + v);
@@ -2128,6 +2293,7 @@
     window.scrollTo({ top: 0 });
     if (name === "mine") renderMine();
     if (name === "search") applySearchTab();
+    if (name === "stat") renderStat();
     if (name === "xsp" && !$("#xsTracks").children.length) renderXsp();
     if (name === "set") updateSleepUI();
     if (name === "artist") {
@@ -2477,6 +2643,15 @@
     });
 
     $("#listBack").addEventListener("click", () => showView("home"));
+    $("#statEntry").addEventListener("click", () => showView("stat"));
+    $("#statBack").addEventListener("click", () => showView("mine"));
+    $("#statClear").addEventListener("click", () => {
+      S.stat = { songs: {}, artists: {}, sec: 0, plays: 0, days: {} };
+      saveStat(true);
+      renderStat();
+      renderMine();
+      toast("听歌统计已清空");
+    });
     $("#listFilter").addEventListener("input", e => { S.listFilt = e.target.value; paintList(); });
     $("#listSort").addEventListener("click", () => {
       const order = ["def", "name", "artist"];
@@ -2834,7 +3009,14 @@
     updateSleepUI();
     bind();
     showView("home");
-    renderHome();
+    /* 每 5 秒给正在播放的歌记时长；离开页面时立刻落盘 */
+  setInterval(() => {
+    if (!audio.paused && !audio.ended && audio.currentTime > 0) statAddSec(5);
+  }, 5000);
+  window.addEventListener("pagehide", () => saveStat(true));
+  document.addEventListener("visibilitychange", () => { if (document.hidden) saveStat(true); });
+
+  renderHome();
     ensureIndex().catch(() => {});
     renderMine();
     loop();
