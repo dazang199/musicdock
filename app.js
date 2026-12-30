@@ -8,7 +8,7 @@
     "https://api.injahow.cn/meting/"
   ];
 
-  const VERSION = "4.5";
+  const VERSION = "4.6";
 
   const ALL = [
     /* ---- 榜单：进轻索引，首屏必拉 ---- */
@@ -2490,12 +2490,26 @@
       applySearchTab();
     }));
 
-    $("#miniOpen").addEventListener("click", openPlayer);
+    $("#miniOpen").addEventListener("click", () => {
+      if (Date.now() - (S.swipeAt || 0) < 500) return;
+      openPlayer();
+    });
     $("#miniPlay").addEventListener("click", togglePlay);
     $("#miniNext").addEventListener("click", () => next(true));
     $("#miniQueue").addEventListener("click", () => { $("#queue").hidden = false; renderQueue(); });
 
     $("#pvDown").addEventListener("click", closePlayer);
+    $("#pvSimBtn").addEventListener("click", openSim);
+    $("#simDown").addEventListener("click", () => { $("#simSheet").hidden = true; });
+    $("#simSheet").addEventListener("click", e => { if (e.target.id === "simSheet") $("#simSheet").hidden = true; });
+    $("#simPlayAll").addEventListener("click", () => {
+      const list = S.simList || [];
+      if (!list.length) { toast("没有可播的相似歌曲"); return; }
+      $("#simSheet").hidden = true;
+      playQueue(list, 0, "相似歌曲");
+      openPlayer();
+      toast("相似歌曲：" + list.length + " 首");
+    });
     $("#pvPlay").addEventListener("click", togglePlay);
     $("#pvPrev").addEventListener("click", prev);
     $("#pvNext").addEventListener("click", () => next(true));
@@ -2714,6 +2728,61 @@
     b.querySelector("svg use").setAttribute("href", S.mode === "shuffle" ? "#i-shuffle" : S.mode === "one" ? "#i-one" : "#i-repeat");
     toast(MODE_NAME[S.mode]);
   }
+
+  function similarTracks(t) {
+    const idx = S.full || S.index || [];
+    const ar0 = String(t.artist || "").split(/[\/&,、]/)[0].trim();
+    const seen = new Set([(t.server || "") + ":" + t.id]);
+    const out = [];
+    if (ar0) {
+      idx.forEach(x => {
+        if (out.length >= 20) return;
+        const k = (x.server || "") + ":" + x.id;
+        if (seen.has(k)) return;
+        if (String(x.artist || "").includes(ar0) && x.name !== t.name) { seen.add(k); out.push(x); }
+      });
+    }
+    (S.queue || []).forEach(x => {
+      if (out.length >= 30) return;
+      const k = (x.server || "") + ":" + x.id;
+      if (seen.has(k)) return;
+      seen.add(k); out.push(x);
+    });
+    return out.slice(0, 30);
+  }
+
+  function openSim() {
+    const t = S.track;
+    if (!t) { toast("还没有在放的歌"); return; }
+    const ar0 = String(t.artist || "").split(/[\/&,、]/)[0].trim();
+    const list = similarTracks(t);
+    S.simList = list;
+    const sub = $("#simSub");
+    if (sub) sub.textContent = list.length ? ("按 " + (ar0 || t.name) + " 找的 · " + list.length + " 首") : "暂时没找到相近的";
+    renderTracks($("#simList"), list, { name: "相似歌曲" });
+    $("#simSheet").hidden = false;
+  }
+
+  /* 迷你条与黑胶：左右滑动切歌 */
+  (function bindSwipeCut() {
+    const bind = (elm, goNext, goPrev) => {
+      if (!elm) return;
+      let sx = 0, sy = 0, st = 0;
+      elm.addEventListener("touchstart", e => {
+        const p = e.touches[0]; sx = p.clientX; sy = p.clientY; st = Date.now();
+      }, { passive: true });
+      elm.addEventListener("touchend", e => {
+        const p = e.changedTouches[0];
+        const dx = p.clientX - sx, dy = p.clientY - sy;
+        if (Date.now() - st > 900) return;
+        if (Math.abs(dx) < 55 || Math.abs(dy) > 48) return;
+        S.swipeAt = Date.now();
+        if (dx < 0) goNext(); else goPrev();
+      }, { passive: true });
+    };
+    bind($("#miniBar"), () => next(true), () => prev());
+    bind($("#pvDisc"), () => next(true), () => prev());
+  })();
 
   function openPlayer() {
     $("#player").hidden = false;
