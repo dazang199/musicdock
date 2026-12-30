@@ -58,18 +58,27 @@
 
   <!-- 发现 -->
   <section class="view" id="view-home">
-    <div class="hero-card" id="heroCard">
-      <div class="hero-bg" id="heroBg"></div>
-      <div class="hero-in">
-        <div class="hero-date" id="heroDate">12 / 30</div>
-        <h1 class="hero-title">每日推荐</h1>
-        <p class="hero-sub" id="heroSub">按你的曲库随机 30 首，越听越对味</p>
-        <button class="pill-btn" id="heroPlay" type="button"><svg><use href="#i-play"/></svg>播放</button>
-      </div>
-    </div>
+    <div class="banner-row" id="bannerRow"></div>
 
-    <div class="sec-head"><h2>推荐歌单</h2><span class="sec-tip" id="libTip">曲库 745 首</span></div>
+    <div class="cat-row" id="catRow"></div>
+
+    <button class="daily-bar" id="heroCard" type="button">
+      <span class="db-ico"><svg><use href="#i-clock"/></svg></span>
+      <span class="db-txt">
+        <strong>每日推荐</strong>
+        <em id="heroSub">按你的曲库随机 30 首，越听越对味</em>
+      </span>
+      <span class="db-go"><svg><use href="#i-play"/></svg></span>
+    </button>
+
+    <div class="sec-head" id="recentHead" hidden><h2>最近播放</h2><span class="sec-tip">点一下接着听</span></div>
+    <div class="recent-row" id="recentRow" hidden></div>
+
+    <div class="sec-head"><h2>推荐歌单</h2><span class="sec-tip" id="libTip">曲库准备中…</span></div>
     <div class="grid2" id="plGrid"></div>
+
+    <div class="sec-head"><h2>热门歌手</h2><button class="link-btn" id="moreArtist" type="button">全部</button></div>
+    <div class="artist-row" id="artistRow"></div>
 
     <div class="sec-head"><h2>排行榜</h2><span class="sec-tip">实时</span></div>
     <div class="hscroll" id="rankRow"></div>
@@ -77,6 +86,17 @@
     <div class="sec-head"><h2>相声评书</h2><span class="sec-tip" id="xsTip">郭德纲 · 助眠</span></div>
     <div class="hscroll" id="xsRow"></div>
   </section>
+
+  <!-- 歌手列表 -->
+  <section class="view" id="view-artist" hidden>
+    <div class="page-head">
+      <button class="back-btn" id="artistBack" type="button" aria-label="返回"><svg><use href="#i-back"/></svg></button>
+      <h1>热门歌手</h1>
+      <p class="page-sub" id="artistSub">按曲库收录数量排</p>
+    </div>
+    <div class="artist-grid" id="artistGrid"></div>
+  </section>
+
 
   <!-- 歌单详情 -->
   <section class="view" id="view-list" hidden>
@@ -91,6 +111,7 @@
     <div class="detail-acts">
       <button class="pill-btn solid" id="listPlayAll" type="button"><svg><use href="#i-play"/></svg>播放全部</button>
       <button class="ghost-btn" id="listShuffle" type="button"><svg><use href="#i-shuffle"/></svg>随机</button>
+      <button class="ghost-btn" id="listFav" type="button"><svg><use href="#i-heart"/></svg>收藏</button>
     </div>
     <div class="track-list" id="listTracks"></div>
   </section>
@@ -115,6 +136,10 @@
       <div class="mine-txt"><strong>我喜欢的音乐</strong><span id="favCount">0 首</span></div>
       <button class="round-btn" id="favPlay" type="button" aria-label="播放收藏"><svg><use href="#i-play"/></svg></button>
     </div>
+
+    <div class="sec-head"><h2>收藏的歌单</h2><span class="sec-tip" id="plFavTip">0 个</span></div>
+    <div class="hscroll" id="plFavRow"></div>
+
     <div class="sec-head"><h2>最近播放</h2><button class="link-btn" id="clearRecent" type="button">清空</button></div>
     <div class="track-list" id="recentList"></div>
     <div class="sec-head"><h2>我收藏的曲目</h2></div>
@@ -128,8 +153,12 @@
       <input id="searchInput" type="search" placeholder="搜索曲名、歌手" autocomplete="off">
       <button class="clear-btn" id="searchClear" type="button" aria-label="清空"><svg><use href="#i-close"/></svg></button>
     </div>
+    <div class="sec-head" id="hisHead"><h2>搜索历史</h2><button class="link-btn" id="clearHis" type="button">清空</button></div>
+    <div class="chips" id="hisChips"></div>
+    <div class="sec-head"><h2>热门搜索</h2></div>
     <div class="chips" id="chips"></div>
     <div class="search-tip" id="searchTip">输入关键词，在已收录曲库里找</div>
+    <div class="artist-row" id="searchArtists"></div>
     <div class="track-list" id="searchList"></div>
   </section>
 
@@ -171,6 +200,7 @@
         <button class="opt" data-min="45" type="button">45 分钟</button>
         <button class="opt" data-min="60" type="button">60 分钟</button>
         <button class="opt" data-min="90" type="button">90 分钟</button>
+        <button class="opt" data-min="song" type="button">播完本曲</button>
       </div>
       <p class="hint" id="sleepHint">到点自动暂停，再点一下继续。</p>
     </div>
@@ -178,17 +208,41 @@
     <div class="set-block">
       <h3>播放</h3>
       <div class="row-line"><span>播放模式</span><button class="link-btn" id="modeBtn" type="button">顺序播放</button></div>
+      <div class="row-line"><span>播放速度</span><button class="link-btn" id="speedBtn" type="button">1.0×</button></div>
+      <div class="row-line"><span>上次听到</span><button class="link-btn" id="resumeBtn" type="button">继续上次</button></div>
       <div class="row-line"><span>自动接下一首</span><span class="muted">始终开启</span></div>
       <div class="row-line"><span>缓存</span><button class="link-btn" id="clearCache" type="button">清空歌单缓存</button></div>
     </div>
 
     <div class="set-block">
       <h3>关于</h3>
-      <p class="about">音乐坞 · 随身版 2.0<br>播放资源来自公开音乐镜像，仅供个人试听。喜欢的歌请支持正版。</p>
+      <div class="row-line"><span>版本</span><span class="muted" id="verTxt">3.1</span></div>
+      <div class="row-line"><span>离线外壳</span><button class="link-btn" id="checkUpdate" type="button">检查更新</button></div>
+      <div class="row-line"><span>强制刷新</span><button class="link-btn" id="hardReload" type="button">清缓存并重载</button></div>
+      <p class="about">音乐坞 · 随身版 3.1<br>播放资源来自公开音乐镜像，仅供个人试听。喜欢的歌请支持正版。</p>
     </div>
   </section>
 
 </main>
+
+<!-- 更新提示 -->
+<button class="update-bar" id="updateBar" type="button" hidden>有新版本，点这里刷新</button>
+
+<!-- 曲目操作菜单 -->
+<div class="sheet action-sheet" id="actSheet" hidden>
+  <div class="sheet-bg"></div>
+  <header class="sheet-head">
+    <button class="icon-btn" id="actDown" type="button" aria-label="收起"><svg><use href="#i-down"/></svg></button>
+    <div class="sheet-head-txt"><strong id="actTitle">操作</strong><span id="actSub">—</span></div>
+    <span></span>
+  </header>
+  <div class="act-body">
+    <button class="opt-line" id="actFav" type="button">收藏这首歌</button>
+    <button class="opt-line" id="actQueue" type="button">加到播放队列</button>
+    <button class="opt-line" id="actArtist" type="button">查看这位歌手的歌</button>
+    <button class="opt-line" id="actPlay" type="button">立即播放</button>
+  </div>
+</div>
 
 <!-- 迷你播放条 -->
 <div class="mini" id="miniBar" hidden>
@@ -226,8 +280,11 @@
     </div>
 
     <button class="pv-lyric-box" id="openLyric" type="button">
-      <span class="pv-lyric-line" id="pvLyricNow">纯音乐，请欣赏</span>
-      <span class="pv-lyric-next" id="pvLyricNext"></span>
+      <span class="pv-lyric-line dim" id="pvLyricP2"></span>
+      <span class="pv-lyric-line dim" id="pvLyricP1"></span>
+      <span class="pv-lyric-line now" id="pvLyricNow">纯音乐，请欣赏</span>
+      <span class="pv-lyric-line" id="pvLyricNext"></span>
+      <span class="pv-lyric-line dim" id="pvLyricN2"></span>
     </button>
 
     <div class="pv-seek">
@@ -258,9 +315,20 @@
   <header class="sheet-head">
     <button class="icon-btn" id="lfDown" type="button" aria-label="收起"><svg><use href="#i-down"/></svg></button>
     <div class="sheet-head-txt"><strong>歌词</strong><span id="lfSub">—</span></div>
-    <span></span>
+    <div class="lf-zoom"><button class="icon-btn lf-z" id="lfMinus" type="button" aria-label="缩小">A−</button><button class="icon-btn lf-z" id="lfPlus" type="button" aria-label="放大">A+</button></div>
   </header>
   <div class="lf-scroll" id="lfScroll"><div class="lf-inner" id="lfInner"></div></div>
+</div>
+
+<!-- 全部分类 -->
+<div class="sheet cat-sheet" id="catSheet" hidden>
+  <div class="sheet-bg"></div>
+  <header class="sheet-head">
+    <button class="icon-btn" id="catDown" type="button" aria-label="收起"><svg><use href="#i-down"/></svg></button>
+    <div class="sheet-head-txt"><strong>全部分类</strong><span>挑一个风格开始听</span></div>
+    <span></span>
+  </header>
+  <div class="cat-grid" id="catGrid"></div>
 </div>
 
 <!-- 队列 -->
@@ -292,6 +360,7 @@
       <button class="opt-line" data-min="60" type="button">60 分钟</button>
       <button class="opt-line" data-min="90" type="button">90 分钟</button>
       <button class="opt-line" data-min="120" type="button">120 分钟</button>
+      <button class="opt-line" data-min="song" type="button">播完本曲就停（听相声入睡）</button>
     </div>
   </div>
 </div>
