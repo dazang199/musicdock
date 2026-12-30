@@ -1095,3 +1095,37 @@ html[data-skin="paper"] .sheet-bg { filter: blur(64px) brightness(1.05) saturate
 
 /* 4.8：小节标题里并排两个文字按钮 */
 .sec-head .link-btn + .link-btn { margin-left: 14px; }
+
+/* ==================== 4.10 视觉精修 ==================== */
+/* 唱片封面必须正圆（部分专辑图自带方角白边，会把圆盘切成方块） */
+#pvCover { border-radius: 50%; clip-path: circle(50% at 50% 50%); }
+/* 黑胶外沿加一层高光，别再像一块黑板 */
+.pv-disc::after {
+  content: ""; position: absolute; inset: -1px; border-radius: 50%; pointer-events: none; z-index: 3;
+  background: radial-gradient(circle at 32% 24%, rgba(255,255,255,.16) 0%, rgba(255,255,255,.03) 26%, transparent 46%),
+              radial-gradient(circle at 50% 50%, transparent 62%, rgba(0,0,0,.42) 100%);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.08);
+}
+/* 播放页留白收紧：唱片大一点，歌词区多给两行 */
+.pv-disc { width: min(80vw, 40vh, 350px); margin-top: 0; }
+.pv-lyric-box { max-height: 38vh; margin-top: 4px; }
+.pv-seek { margin-top: auto; }
+@media (min-width: 720px) { .pv-disc { width: 260px; } }
+
+/* 榜单缺图时的主题色字卡 */
+.rank-cover.rank-alt {
+  display: grid; place-items: center; font-size: 22px; font-weight: 800; letter-spacing: 1px;
+  color: color-mix(in srgb, var(--accent) 78%, #fff);
+  background:
+    radial-gradient(circle at 70% 18%, color-mix(in srgb, var(--accent) 34%, transparent), transparent 58%),
+    linear-gradient(155deg, var(--card-2), var(--card));
+  border: 1px solid color-mix(in srgb, var(--accent) 26%, var(--line));
+}
+
+/* 正在播放的行：左侧亮条 + 序号变音波 */
+.track-row { position: relative; }
+.track-row.is-playing::before {
+  content: ""; position: absolute; left: -10px; top: 50%; transform: translateY(-50%);
+  width: 3px; height: 20px; border-radius: 3px; background: var(--accent);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 65%, transparent);
+}
