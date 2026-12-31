@@ -1256,3 +1256,19 @@ html[data-skin="kuwo"] .sheet { background: #f6f7f9; }
 /* 主动作文字按钮保持橙色 */
 html[data-skin="kuwo"] .dn-head .link-btn,
 html[data-skin="kuwo"] #recentPlayAll { color: #ff7a1a; font-weight: 600; }
+
+/* ===== 4.16 听书续播条 / 倒序选集 / 专辑进度 ===== */
+.resume-bar {
+  display: flex; align-items: center; gap: 8px; width: 100%;
+  margin: 2px 0 12px; padding: 12px 14px; border: 0; border-radius: 12px;
+  cursor: pointer; text-align: left; font-size: 13px; font-weight: 700;
+  color: var(--accent);
+  background: linear-gradient(90deg, rgba(255,122,26,.15), rgba(255,122,26,.05));
+}
+.resume-bar[hidden] { display: none !important; }
+.resume-bar:active { transform: scale(.995); }
+.pl-prog {
+  display: block; margin-top: 5px; font-size: 11px; line-height: 1.3;
+  color: var(--accent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+#listReverse.is-on { color: var(--accent); border-color: var(--accent); }

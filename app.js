@@ -8,7 +8,7 @@
     "https://api.injahow.cn/meting/"
   ];
 
-  const VERSION = "4.15";
+  const VERSION = "4.16";
 
   const ALL = [
     /* ---- 榜单：进轻索引，首屏必拉 ---- */
@@ -149,7 +149,8 @@
     mode: "mdv3_mode", sleep: "mdv3_sleep", pl: k => "mdv3_pl_" + k,
     his: "mdv3_his", plfav: "mdv3_plfav",
     last: "mdv3_last", speed: "mdv3_speed", lfz: "mdv3_lfz", lrc: "mdv3_lrc",
-    mine: "mdv4_mine", dl: "mdv4_dl", dlbr: "mdv4_dlbr", stat: "mdv3_stat"
+    mine: "mdv4_mine", dl: "mdv4_dl", dlbr: "mdv4_dlbr", stat: "mdv3_stat",
+    prog: "mdv3_prog_v16"
   };
   /* 歌单缓存 30 天；分片索引走 IndexedDB，容量比 localStorage 大得多 */
   const TTL = 30 * 24 * 3600 * 1000;
@@ -279,7 +280,11 @@
     squareSort: "hot",
     dlQueue: [],
     dlBusy: false,
-    dlPause: false
+    dlPause: false,
+    prog: store.get(LS.prog, {}),
+    ctxKey: "",
+    listReverse: false,
+    hlTid: ""
   };
 
   /* ---------------- 接口层 ---------------- */
@@ -1025,8 +1030,11 @@
   function resetListTools() {
     S.listFilt = "";
     S.listSortKey = "def";
+    S.listReverse = false;
     const fi = $("#listFilter");
     if (fi) fi.value = "";
+    const rb0 = $("#listReverse");
+    if (rb0) { rb0.classList.remove("is-on"); rb0.textContent = "倒序"; }
   }
 
   function paintList() {
@@ -1038,14 +1046,19 @@
     if (q) view = view.filter(t => (t.name || "").toLowerCase().includes(q) || (t.artist || "").toLowerCase().includes(q));
     if (dir === "name") view.sort((a, b) => String(a.name || "").localeCompare(String(b.name || ""), "zh"));
     if (dir === "artist") view.sort((a, b) => String(a.artist || "").localeCompare(String(b.artist || ""), "zh"));
+    if (S.listReverse) view.reverse();
     S.listView = view;
     const meta = $("#listMeta");
     const bits = ["共 " + all.length + " 首"];
     if (q) bits.push("命中 " + view.length);
     if (dir === "name") bits.push("按歌名");
     if (dir === "artist") bits.push("按歌手");
+    if (S.listReverse) bits.push("倒序");
     if (meta) meta.textContent = bits.join(" · ");
-    renderTracks($("#listTracks"), view, pl);
+    const noById = new Map(all.map((t, i) => [String(t.id), i + 1]));
+    renderTracks($("#listTracks"), view, pl, null,
+      (t, i) => noById.get(String(t.id)) || (i + 1));
+    renderListResume(pl, all);
   }
 
   async function openList(pl) {
@@ -1069,10 +1082,10 @@
     S.listAll = list.slice();
     S.listView = list.slice();
     paintList();
-    $("#listPlayAll").onclick = () => playQueue(S.listView && S.listView.length ? S.listView : list, 0, pl.name);
+    $("#listPlayAll").onclick = () => playQueue(S.listView && S.listView.length ? S.listView : list, 0, pl.name, ctxKeyOf(pl));
     $("#listShuffle").onclick = () => {
       const src = S.listView && S.listView.length ? S.listView : list;
-      playQueue(src, Math.floor(Math.random() * src.length), pl.name);
+      playQueue(src, Math.floor(Math.random() * src.length), pl.name, ctxKeyOf(pl));
     };
   }
 
@@ -1088,10 +1101,10 @@
     S.listAll = list.slice();
     S.listView = list.slice();
     paintList();
-    $("#listPlayAll").onclick = () => playQueue(S.listView && S.listView.length ? S.listView : list, 0, pl.name);
+    $("#listPlayAll").onclick = () => playQueue(S.listView && S.listView.length ? S.listView : list, 0, pl.name, ctxKeyOf(pl));
     $("#listShuffle").onclick = () => {
       const src = S.listView && S.listView.length ? S.listView : list;
-      playQueue(src, Math.floor(Math.random() * src.length), pl.name);
+      playQueue(src, Math.floor(Math.random() * src.length), pl.name, ctxKeyOf(pl));
     };
     syncPlFavBtn(pl);
   }
@@ -1100,12 +1113,16 @@
     try { return await loadPlaylist(pl); } catch { return []; }
   }
 
-  function renderTracks(box, list, pl, opts) {
+  function renderTracks(box, list, pl, opts, seqFn) {
     box.innerHTML = "";
     list.forEach((t, i) => {
       const row = el("div", "track-row");
       row.dataset.i = i;
-      const idx = el("span", "tr-index", String(i + 1).padStart(2, "0"));
+      if (t.id != null) row.dataset.tid = String(t.id);
+      const isCur = !!(S.track && t.id != null && String(S.track.id) === String(t.id));
+      if (isCur) row.classList.add("is-playing");
+      const seqNo = seqFn ? seqFn(t, i) : (i + 1);
+      const idx = el("span", "tr-index" + (isCur ? " is-on" : ""), String(seqNo).padStart(2, "0"));
       row.appendChild(idx);
       const main = el("button", "tr-main");
       main.type = "button";
@@ -1113,7 +1130,7 @@
       main.appendChild(el("span", "tr-sub", t.artist));
       main.addEventListener("click", () => {
         if (Date.now() - (S.actOpenAt || 0) < 700) return;
-        playQueue(list, i, pl ? pl.name : "当前列表");
+        playQueue(list, i, pl ? pl.name : "当前列表", ctxKeyOf(pl));
         openPlayer();
       });
       attachLongPress(main, t);
@@ -1179,6 +1196,11 @@
       card.appendChild(cover);
       card.appendChild(el("p", "pl-name", pl.name));
       card.appendChild(el("p", "pl-desc", pl.desc));
+      const pk = ctxKeyOf(pl);
+      const pp = pk && S.prog ? S.prog[pk] : null;
+      if (pp && pp.pos > 5 && !(pp.dur > 30 && pp.pos > pp.dur - 8)) {
+        card.appendChild(el("span", "pl-prog", "继续 · " + (pp.name || "上一回")));
+      }
       card.addEventListener("click", () => openList(pl));
       grid.appendChild(card);
       return { pl, cover };
@@ -1301,8 +1323,8 @@
       openMyPl(id);
       toast("已从歌单移出");
     } });
-    $("#listPlayAll").onclick = () => { if (pl.tracks.length) playQueue(pl.tracks, 0, pl.name); else toast("这个歌单还是空的"); };
-    $("#listShuffle").onclick = () => { if (pl.tracks.length) playQueue(pl.tracks, Math.floor(Math.random() * pl.tracks.length), pl.name); };
+    $("#listPlayAll").onclick = () => { if (pl.tracks.length) playQueue(pl.tracks, 0, pl.name, ctxKeyOf(pl)); else toast("这个歌单还是空的"); };
+    $("#listShuffle").onclick = () => { if (pl.tracks.length) playQueue(pl.tracks, Math.floor(Math.random() * pl.tracks.length), pl.name, ctxKeyOf(pl)); };
     syncPlFavBtn(null);
   }
 
@@ -1870,6 +1892,71 @@
     syncResumeBtn();
   }
 
+  /* 4.16：按专辑/歌单分别记忆回目进度，评书相声听到哪下次一键续上 */
+  function ctxKeyOf(pl) {
+    if (!pl || typeof pl !== "object") return "";
+    if (pl.key) return String(pl.key);
+    if (pl.id) return "id:" + pl.id;
+    return "";
+  }
+  let progSaveAt = 0;
+  function saveProg(force) {
+    const key = S.ctxKey;
+    const t = S.track;
+    if (!key || !t || S.qIndex < 0) return;
+    if (audio.dataset.tid && audio.dataset.tid !== String(t.id)) return;
+    if (!isFinite(audio.currentTime) || audio.currentTime < 2) return;
+    const now = Date.now();
+    if (!force && now - progSaveAt < 4000) return;
+    progSaveAt = now;
+    const pos = Math.floor(audio.currentTime);
+    const dur = isFinite(audio.duration) && audio.duration > 0 ? Math.floor(audio.duration) : 0;
+    S.prog[key] = { id: t.id, name: t.name, artist: t.artist || "", i: S.qIndex, pos, dur, at: now };
+    store.set(LS.prog, S.prog);
+  }
+  function renderListResume(pl, list) {
+    const btn = $("#listResume");
+    if (!btn) return;
+    const key = ctxKeyOf(pl);
+    const p = key && S.prog ? S.prog[key] : null;
+    let idx = -1;
+    if (p && p.id && list && list.length) {
+      idx = list.findIndex(t => String(t.id) === String(p.id));
+    }
+    const finished = p && p.dur > 30 && p.pos > p.dur - 8;
+    if (!p || idx < 0 || !(p.pos > 5) || finished) {
+      btn.hidden = true;
+      btn.onclick = null;
+      return;
+    }
+    btn.hidden = false;
+    btn.textContent = "继续收听 · " + (p.name || "上一回") + "　" + fmt(p.pos);
+    btn.onclick = () => {
+      playQueue(list, idx, pl.name, key);
+      const seek = () => {
+        try {
+          if (audio.duration && isFinite(audio.duration) && p.pos < audio.duration - 3) {
+            audio.currentTime = p.pos;
+          }
+        } catch {}
+      };
+      audio.addEventListener("loadedmetadata", seek, { once: true });
+      setTimeout(seek, 1500);
+      openPlayer();
+    };
+  }
+  function syncRowHighlight() {
+    const tid = S.track ? String(S.track.id) : "";
+    if (S.hlTid === tid) return;
+    S.hlTid = tid;
+    document.querySelectorAll(".track-row[data-tid]").forEach(r => {
+      const on = r.dataset.tid === tid;
+      r.classList.toggle("is-playing", on);
+      const ix = r.querySelector(".tr-index");
+      if (ix) ix.classList.toggle("is-on", on);
+    });
+  }
+
   function syncResumeBtn() {
     const b = $("#resumeBtn");
     if (!b) return;
@@ -1928,9 +2015,10 @@
     if (S.lrcAuto) { syncLyric(true); }
   }
 
-  function playQueue(list, i, from) {
+  function playQueue(list, i, from, ctxKey) {
     S.queue = list.slice();
     S.curList = from || null;
+    S.ctxKey = ctxKey != null ? ctxKey : ctxKeyOf(from);
     S.qIndex = i;
     playCurrent();
     renderQueue();
@@ -1951,6 +2039,7 @@
 
     let url = api(MIRRORS[0], "url", t.server, t.id, "br=" + S.br);
     audio.playbackRate = S.speed;
+    audio.dataset.tid = String(t.id);
     audio.src = url;
     /* 注意：不 await play()。线路不通时这个 promise 会一直悬着，
        等到它会连带把后面的兜底和歌词一起卡死。 */
@@ -2014,6 +2103,7 @@
   }
 
   function next(auto) {
+    saveProg(true);
     if (!S.queue.length) return;
     if (S.mode === "shuffle" && S.queue.length > 1) {
       let n = S.qIndex;
@@ -2025,6 +2115,7 @@
     playCurrent();
   }
   function prev() {
+    saveProg(true);
     if (!S.queue.length) return;
     if (audio.currentTime > 4) { audio.currentTime = 0; return; }
     S.qIndex = (S.qIndex - 1 + S.queue.length) % S.queue.length;
@@ -2061,11 +2152,12 @@
     audio.play().catch(() => {});
   });
   audio.addEventListener("play", syncPlayUI);
-  audio.addEventListener("pause", syncPlayUI);
+  audio.addEventListener("pause", () => { syncPlayUI(); saveProg(true); });
   audio.addEventListener("timeupdate", () => {
     syncPlayUI();
     syncLyric();
     saveLast(false);
+    saveProg(false);
   });
   audio.addEventListener("loadedmetadata", () => {
     $("#tDur").textContent = fmt(audio.duration);
@@ -2083,6 +2175,7 @@
     });
     const disc = $("#pvDisc");
     if (disc) disc.classList.toggle("is-playing", playing);
+    syncRowHighlight();
   }
 
   function updateNowPlaying() {
@@ -2775,6 +2868,14 @@
       paintList();
       toast(S.listSortKey === "def" ? "恢复歌单原顺序" : S.listSortKey === "name" ? "按歌名排序" : "按歌手排序");
     });
+    const rb = $("#listReverse");
+    if (rb) rb.addEventListener("click", () => {
+      S.listReverse = !S.listReverse;
+      rb.classList.toggle("is-on", S.listReverse);
+      rb.textContent = S.listReverse ? "正序" : "倒序";
+      paintList();
+      toast(S.listReverse ? "已倒序，从最新一回开始" : "已恢复正序");
+    });
     $$("#searchTabs .seg").forEach(b => b.addEventListener("click", () => {
       S.searchTab = b.dataset.tab;
       applySearchTab();
@@ -3189,7 +3290,7 @@
   setInterval(() => {
     if (!audio.paused && !audio.ended && audio.currentTime > 0) statAddSec(1);
   }, 1000);
-  window.addEventListener("pagehide", () => saveStat(true));
+  window.addEventListener("pagehide", () => { saveStat(true); saveProg(true); });
   document.addEventListener("visibilitychange", () => { if (document.hidden) saveStat(true); });
 
   renderHome();
