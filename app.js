@@ -8,7 +8,7 @@
     "https://api.injahow.cn/meting/"
   ];
 
-  const VERSION = "4.17";
+  const VERSION = "4.18";
 
   const ALL = [
     /* ---- 榜单：进轻索引，首屏必拉 ---- */
@@ -149,6 +149,12 @@
     { key: "c417c2", name: "马云创业演讲", mark: "创", server: "netease", id: "407609271", desc: "9 讲 · 创业经营", kind: "course", tier: "shard" },
     { key: "c417d0", name: "情感FM·电台故事", mark: "情", server: "netease", id: "2405999443", desc: "约 116 期 · 深夜电台", kind: "pod", tier: "shard" },
     { key: "c417d1", name: "小沈龙脱口秀", mark: "脱", server: "netease", id: "5047434874", desc: "22 期 · 脱口秀", kind: "pod", tier: "shard" },
+
+    /* ---- 4.18 二轮逐首核验：经典相声/国学/历史 ---- */
+    { key: "c418x0", name: "相声大师经典合集", mark: "老", server: "netease", id: "5442855486", desc: "约 83 段 · 小偷公司·虎口遐想", kind: "xs", tier: "shard" },
+    { key: "c418x1", name: "春晚相声小品合集", mark: "晚", server: "netease", id: "6885529988", desc: "约 59 段 · 经典小品", kind: "xs", tier: "shard" },
+    { key: "c418c0", name: "道德经诵读版", mark: "道", server: "netease", id: "10078841012", desc: "81 章 · 国学经典", kind: "course", tier: "shard" },
+    { key: "c418b0", name: "中国历史人物故事", mark: "人", server: "netease", id: "7762041220", desc: "约 50 集 · 帝王名士", kind: "book", tier: "shard" },
   ];
 
   /* 歌单广场分类的固定顺序 */
@@ -965,7 +971,8 @@
   async function renderXsRow() {
     const xsRow = $("#xsRow");
     xsRow.innerHTML = "";
-    const picks = ["xs1", "ps1", "bk1", "bk3", "bk4"].map(byKey).filter(Boolean);
+    const homeKeys = ["c415x2", "c417x0", "c415p1", "c417p0", "bk4", "c417b1", "c417c0", "c417c1", "c417d0"];
+    const picks = homeKeys.map(byKey).filter(Boolean);
     picks.forEach((_, i) => xsRow.appendChild(skNode("xs-card", i)));
     await Promise.all(picks.map(async pl => {
       const list = (await safeLoad(pl)) || [];
@@ -974,8 +981,10 @@
       const cover = coverImg(list[0], "xs-cover", pl.mark, true);
       card.appendChild(cover);
       card.appendChild(el("p", "xs-name", pl.name.replace("·", " · ")));
-      const unit = pl.kind === "book" ? " 集" : pl.kind === "ps" ? " 回" : " 段";
-      card.appendChild(el("p", "xs-tip", list.length + unit));
+      const unit = pl.kind === "book" ? " 集" : pl.kind === "ps" ? " 回"
+        : pl.kind === "course" ? " 讲" : pl.kind === "pod" ? " 期" : " 段";
+      const kl = AUDIO_KIND_LABEL[pl.kind];
+      card.appendChild(el("p", "xs-tip", (kl ? kl + " · " : "") + list.length + unit));
       card.addEventListener("click", () => openList(pl));
       placeCard(xsRow, card, picks.indexOf(pl));
     }));
@@ -1254,6 +1263,10 @@
   let xspToken = 0;
   let xspSeg = "xs";
   const AUDIO_KINDS = ["xs", "ps", "book", "course", "pod"];
+  const AUDIO_KIND_LABEL = { xs: "相声", ps: "评书", book: "图书", course: "课堂", pod: "播客" };
+  const PL_KIND_LABEL = Object.assign(
+    { rank: "榜单", cat: "歌单", artist: "歌手" }, AUDIO_KIND_LABEL);
+  function plKindLabel(p) { return (p && (p.cat || PL_KIND_LABEL[p.kind])) || "歌单"; }
   const SEG_NAME = {
     xs:     { unit: "段", head: "全部段子", sub: "郭德纲 · 于谦 · 单口与对口" },
     ps:     { unit: "回", head: "全部回目", sub: "王玥波 · 刘宝瑞 · 评书经典" },
@@ -2664,7 +2677,7 @@
     card.appendChild(el("span", "plr-cover", pl.mark || "歌单"));
     const main = el("span", "plr-main");
     main.appendChild(el("strong", null, pl.name));
-    main.appendChild(el("em", null, (pl.desc || (pl.kind === "rank" ? "榜单" : "歌单"))));
+    main.appendChild(el("em", null, plKindLabel(pl) + (pl.desc ? " · " + pl.desc : "")));
     card.appendChild(main);
     const go = el("span", "plr-go");
     go.innerHTML = '<svg><use href="#i-back"/></svg>';
@@ -2699,9 +2712,15 @@
     arBox.innerHTML = "";
     const low = k.toLowerCase();
 
-    const plHits = ALL.filter(p => p.tier !== "shard" && (
-      (p.name || "").toLowerCase().includes(low) || (p.desc || "").toLowerCase().includes(low)
-    )).slice(0, 12);
+    const plHits = ALL.filter(p => {
+      const hay = ((p.name || "") + " " + (p.desc || "") + " " + (p.cat || "")).toLowerCase();
+      return hay.includes(low);
+    }).sort((a, b) => {
+      const ap = (a.name || "").toLowerCase().startsWith(low) ? 0 : 1;
+      const bp = (b.name || "").toLowerCase().startsWith(low) ? 0 : 1;
+      if (ap !== bp) return ap - bp;
+      return (a.tier === "light" ? 0 : 1) - (b.tier === "light" ? 0 : 1);
+    }).slice(0, 20);
     renderSearchPls(plBox, plHits);
 
     let lastHits = 0;
