@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>音乐坞 · 随身版</title>
-<meta name="description" content="音乐坞随身版 4.16：相声评书按专辑续听、正倒序选集、离线下载，手机流量也能用。">
+<meta name="description" content="音乐坞随身版 4.17：集数直达、跳过片头、列表下载与音质选择、歌手分类、课堂播客图书新分区。">
 <meta name="theme-color" content="#0f1013" id="themeColor">
 <link rel="preconnect" href="https://api.qijieya.cn" crossorigin>
 <link rel="dns-prefetch" href="https://api.qijieya.cn">
@@ -161,6 +161,15 @@
       <h1>热门歌手</h1>
       <p class="page-sub" id="artistSub">按曲库收录数量排</p>
     </div>
+    <div class="seg-row seg-scroll" id="artistCats">
+      <button class="seg is-on" data-ac="all" type="button">全部</button>
+      <button class="seg" data-ac="male" type="button">男歌手</button>
+      <button class="seg" data-ac="female" type="button">女歌手</button>
+      <button class="seg" data-ac="group" type="button">组合</button>
+      <button class="seg" data-ac="cn" type="button">内地</button>
+      <button class="seg" data-ac="hktw" type="button">港台</button>
+      <button class="seg" data-ac="foreign" type="button">国外</button>
+    </div>
     <div class="artist-grid" id="artistGrid"></div>
   </section>
 
@@ -183,7 +192,7 @@
       <button class="ghost-btn" id="listDl" type="button"><svg><use href="#i-dl"/></svg>下载全部</button>
     </div>
     <div class="list-tools">
-      <input id="listFilter" type="search" placeholder="在这个歌单里找歌" autocomplete="off">
+      <input id="listFilter" type="search" placeholder="搜歌名/歌手，输集数回车直达" autocomplete="off">
       <button class="ghost-btn" id="listSort" type="button"><svg><use href="#i-list"/></svg>排序</button>
       <button class="ghost-btn" id="listReverse" type="button">倒序</button>
     </div>
@@ -192,16 +201,18 @@
 
   <!-- 有声：相声 / 评书 / 听书 -->
   <section class="view" id="view-xsp" hidden>
-    <div class="page-head"><h1>有声书场</h1><p class="page-sub" id="xsSub">相声 · 评书 · 听书</p></div>
+    <div class="page-head"><h1>有声书场</h1><p class="page-sub" id="xsSub">相声 · 评书 · 图书 · 课堂 · 播客</p></div>
     <div class="sleep-banner" id="sleepBanner">
       <div class="sb-txt"><strong>听着睡着</strong><span id="sleepTip">睡前定时关闭，到点自动停</span></div>
       <button class="ghost-btn" id="xsSong" type="button"><svg><use href="#i-clock"/></svg>播完本曲</button>
       <button class="pill-btn" id="xsSleep" type="button"><svg><use href="#i-clock"/></svg>定时</button>
     </div>
-    <div class="seg-row" id="xspSeg">
+    <div class="seg-row seg-scroll" id="xspSeg">
       <button class="seg is-on" data-seg="xs" type="button">相声</button>
       <button class="seg" data-seg="ps" type="button">评书</button>
-      <button class="seg" data-seg="book" type="button">听书</button>
+      <button class="seg" data-seg="book" type="button">图书</button>
+      <button class="seg" data-seg="course" type="button">课堂</button>
+      <button class="seg" data-seg="pod" type="button">播客</button>
     </div>
     <div class="grid2" id="xsGrid"></div>
     <div class="sec-head"><h2 id="xsAllHead">全部段子</h2><span class="sec-tip" id="xsCount">—</span></div>
@@ -368,6 +379,7 @@
       <h3>播放</h3>
       <div class="row-line"><span>播放模式</span><button class="link-btn" id="modeBtn" type="button">顺序播放</button></div>
       <div class="row-line"><span>播放速度</span><button class="link-btn" id="speedBtn" type="button">1.0×</button></div>
+      <div class="row-line"><span>有声跳过片头</span><button class="link-btn" id="introBtn" type="button">关闭</button></div>
         <div class="row-line"><span>全屏歌词滚动</span><button class="link-btn" id="lrcScrollBtn" type="button">跟随滚动</button></div>
       <div class="row-line"><span>下载音质</span><button class="link-btn" id="dlQualityBtn" type="button">320K</button></div>
       <div class="row-line"><span>上次听到</span><button class="link-btn" id="resumeBtn" type="button">继续上次</button></div>
@@ -377,10 +389,10 @@
 
     <div class="set-block">
       <h3>关于</h3>
-      <div class="row-line"><span>版本</span><span class="muted" id="verTxt">4.16</span></div>
+      <div class="row-line"><span>版本</span><span class="muted" id="verTxt">4.17</span></div>
       <div class="row-line"><span>离线外壳</span><button class="link-btn" id="checkUpdate" type="button">检查更新</button></div>
       <div class="row-line"><span>强制刷新</span><button class="link-btn" id="hardReload" type="button">清缓存并重载</button></div>
-      <p class="about">音乐坞 · 随身版 4.8<br>播放资源来自公开音乐镜像，仅供个人试听。喜欢的歌请支持正版。</p>
+      <p class="about">音乐坞 · 随身版 4.17<br>播放资源来自公开音乐镜像，仅供个人试听。喜欢的歌请支持正版。</p>
     </div>
   </section>
 
@@ -449,6 +461,7 @@
     <div class="dl-current"><strong id="dlCurName">等待开始</strong><em id="dlCurState">—</em></div>
     <div class="track-list" id="dlQueueList"></div>
     <div class="dl-acts">
+      <button class="ghost-btn" id="dlQualityQuick" type="button">音质 320K</button>
       <button class="ghost-btn" id="dlPause" type="button">暂停</button>
       <button class="ghost-btn" id="dlStop" type="button">取消剩余</button>
     </div>

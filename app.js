@@ -8,7 +8,7 @@
     "https://api.injahow.cn/meting/"
   ];
 
-  const VERSION = "4.16";
+  const VERSION = "4.17";
 
   const ALL = [
     /* ---- 榜单：进轻索引，首屏必拉 ---- */
@@ -135,6 +135,20 @@
     { key: "c415b0", name: "纪连海·正说清朝二十四臣", mark: "清", server: "netease", id: "2038833869", desc: "约 301 讲 · 听书", kind: "book", tier: "shard" },
     { key: "c415b1", name: "易中天品三国", mark: "三", server: "netease", id: "2430420749", desc: "约 75 讲 · 听书", kind: "book", tier: "shard" },
     { key: "c415b2", name: "老梁说神话奇闻", mark: "梁", server: "netease", id: "2243637106", desc: "约 196 讲 · 听书", kind: "book", tier: "shard" },
+
+    /* ---- 4.17 逐首核验扩充：单口/评书/图书/课堂/播客 ---- */
+    { key: "c417x0", name: "济公传·郭德纲单口", mark: "济", server: "netease", id: "6649459645", desc: "约 50 段 · 单口相声", kind: "xs", tier: "shard" },
+    { key: "c417x1", name: "郭德纲单口短篇集", mark: "短", server: "netease", id: "7227139356", desc: "黄半仙·连升三级等 28 段", kind: "xs", tier: "shard" },
+    { key: "c417x2", name: "经典相声·满腹经纶", mark: "经", server: "netease", id: "111501027", desc: "约 698 段 · 名家相声", kind: "xs", tier: "shard" },
+    { key: "c417p0", name: "王玥波·聊斋短篇与隋唐", mark: "玥", server: "netease", id: "78494737", desc: "约 50 回 · 评书", kind: "ps", tier: "shard" },
+    { key: "c417b0", name: "茅山后裔·有声小说", mark: "茅", server: "netease", id: "3086519431", desc: "约 269 集 · 悬疑探险", kind: "book", tier: "shard" },
+    { key: "c417b1", name: "百家讲坛全集", mark: "百", server: "netease", id: "10067911784", desc: "约 350 讲 · 历史人文", kind: "book", tier: "shard" },
+    { key: "c417b2", name: "中国历史神话故事", mark: "神", server: "netease", id: "6720380254", desc: "约 54 集 · 上古故事", kind: "book", tier: "shard" },
+    { key: "c417c0", name: "中文励志演讲精选", mark: "励", server: "netease", id: "5398826982", desc: "约 71 讲 · 成长演讲", kind: "course", tier: "shard" },
+    { key: "c417c1", name: "罗翔谈人生与哲学", mark: "哲", server: "netease", id: "7572742321", desc: "约 30 讲 · 人生哲思", kind: "course", tier: "shard" },
+    { key: "c417c2", name: "马云创业演讲", mark: "创", server: "netease", id: "407609271", desc: "9 讲 · 创业经营", kind: "course", tier: "shard" },
+    { key: "c417d0", name: "情感FM·电台故事", mark: "情", server: "netease", id: "2405999443", desc: "约 116 期 · 深夜电台", kind: "pod", tier: "shard" },
+    { key: "c417d1", name: "小沈龙脱口秀", mark: "脱", server: "netease", id: "5047434874", desc: "22 期 · 脱口秀", kind: "pod", tier: "shard" },
   ];
 
   /* 歌单广场分类的固定顺序 */
@@ -150,7 +164,7 @@
     his: "mdv3_his", plfav: "mdv3_plfav",
     last: "mdv3_last", speed: "mdv3_speed", lfz: "mdv3_lfz", lrc: "mdv3_lrc",
     mine: "mdv4_mine", dl: "mdv4_dl", dlbr: "mdv4_dlbr", stat: "mdv3_stat",
-    prog: "mdv3_prog_v16"
+    prog: "mdv3_prog_v16", intro: "mdv3_intro_v17"
   };
   /* 歌单缓存 30 天；分片索引走 IndexedDB，容量比 localStorage 大得多 */
   const TTL = 30 * 24 * 3600 * 1000;
@@ -273,6 +287,7 @@
     mine: store.get(LS.mine, []),
     dl: store.get(LS.dl, []),
     dlbr: store.get(LS.dlbr, 320),
+    intro: store.get(LS.intro, 0),
     full: null,
     fullPromise: null,
     warmStarted: false,
@@ -388,7 +403,7 @@
   let shardQueue = null;
   function shardPlan() {
     if (shardQueue) return shardQueue;
-    shardQueue = ALL.filter(p => p.tier === "shard" && p.kind !== "xs" && p.kind !== "ps" && p.kind !== "book");
+    shardQueue = ALL.filter(p => p.tier === "shard" && !["xs","ps","book","course","pod"].includes(p.kind));
     return shardQueue;
   }
 
@@ -497,6 +512,11 @@
       img.alt = "";
       d.appendChild(img);
     } else if (mark) {
+      d.classList.add("is-ph");
+      let h = 0;
+      const ms = String(mark);
+      for (let i = 0; i < ms.length; i++) h = (h * 31 + ms.charCodeAt(i)) >>> 0;
+      d.dataset.tone = String(h % 6);
       d.appendChild(el("span", "pl-mark", mark));
     }
     return d;
@@ -962,6 +982,38 @@
   }
 
   /* ---------------- 歌手 ---------------- */
+  let arCat = "all";
+  /* 常见歌手性别/地区手工标注；未标注者只出现在“全部”，不凭名字臆测 */
+  const ARTIST_TAGS = {
+    "周杰伦":["m","tw"],"王力宏":["m","tw"],"陶喆":["m","tw"],"齐秦":["m","tw"],"童安格":["m","tw"],
+    "李宗盛":["m","tw"],"罗大佑":["m","tw"],"张信哲":["m","tw"],"萧敬腾":["m","tw"],"林宥嘉":["m","tw"],
+    "王杰":["m","tw"],"周华健":["m","tw"],"伍佰":["m","tw"],"庾澄庆":["m","tw"],"张宇":["m","tw"],
+    "陈奕迅":["m","hk"],"张学友":["m","hk"],"刘德华":["m","hk"],"郭富城":["m","hk"],"黎明":["m","hk"],
+    "张国荣":["m","hk"],"谭咏麟":["m","hk"],"李克勤":["m","hk"],"谢霆锋":["m","hk"],"古巨基":["m","hk"],
+    "Beyond":["g","hk"],"BEYOND":["g","hk"],"草蜢":["g","hk"],"小虎队":["g","tw"],"五月天":["g","tw"],
+    "薛之谦":["m","cn"],"李荣浩":["m","cn"],"许嵩":["m","cn"],"汪苏泷":["m","cn"],"张杰":["m","cn"],
+    "华晨宇":["m","cn"],"肖战":["m","cn"],"王一博":["m","cn"],"毛不易":["m","cn"],"朴树":["m","cn"],
+    "许巍":["m","cn"],"郑钧":["m","cn"],"崔健":["m","cn"],"汪峰":["m","cn"],"刀郎":["m","cn"],
+    "陈楚生":["m","cn"],"周深":["m","cn"],"蔡徐坤":["m","cn"],"鹿晗":["m","cn"],"李健":["m","cn"],
+    "王菲":["f","cn"],"那英":["f","cn"],"韩红":["f","cn"],"田震":["f","cn"],"张靓颖":["f","cn"],
+    "李宇春":["f","cn"],"周笔畅":["f","cn"],"张碧晨":["f","cn"],"单依纯":["f","cn"],"郁可唯":["f","cn"],
+    "张含韵":["f","cn"],"刘惜君":["f","cn"],"邓紫棋":["f","hk"],"杨千嬅":["f","hk"],"容祖儿":["f","hk"],
+    "陈慧琳":["f","hk"],"梅艳芳":["f","hk"],"莫文蔚":["f","hk"],"陈慧娴":["f","hk"],
+    "蔡依林":["f","tw"],"张惠妹":["f","tw"],"刘若英":["f","tw"],"孙燕姿":["f","sg"],"梁静茹":["f","my"],
+    "张韶涵":["f","tw"],"王心凌":["f","tw"],"杨丞琳":["f","tw"],"徐佳莹":["f","tw"],"邓丽君":["f","tw"],
+    "S.H.E":["g","tw"],"TFBOYS":["g","cn"],"羽泉":["g","cn"],"水木年华":["g","cn"],"凤凰传奇":["g","cn"],
+    "筷子兄弟":["g","cn"],"逃跑计划":["g","cn"],"南征北战":["g","cn"],"时代少年团":["g","cn"],
+    "信乐团":["g","tw"],"飞儿乐团":["g","tw"],"F.I.R.飞儿乐团":["g","tw"],"零点乐队":["g","cn"],
+    "BTS":["g","kr"],"BLACKPINK":["g","kr"],"BIGBANG":["g","kr"],"EXO":["g","kr"],
+    "Taylor Swift":["f","us"],"Adele":["f","uk"],"Ed Sheeran":["m","uk"],"Bruno Mars":["m","us"],
+    "Justin Bieber":["m","ca"],"Eminem":["m","us"],"Coldplay":["g","uk"],"Maroon 5":["g","us"]
+  };
+  function artistTags(name) {
+    if (ARTIST_TAGS[name]) return ARTIST_TAGS[name];
+    if (/[\u3040-\u30ff\uac00-\ud7af]/.test(name)) return ["foreign"];
+    if (/^[A-Za-z0-9 .'&\-]+$/.test(name) && /[A-Za-z]/.test(name)) return ["foreign"];
+    return [];
+  }
   function buildArtists() {
     if (S.artists && S.artists.length) return S.artists;
     const idx = S.index || [];
@@ -982,8 +1034,18 @@
     return (S.index || []).filter(t => (t.artist || "").includes(name));
   }
 
+  const ARTIST_CAT_MATCH = {
+    male: ["m"], female: ["f"], group: ["g"], cn: ["cn"],
+    hktw: ["hk", "tw"],
+    foreign: ["foreign", "sg", "my", "us", "uk", "ca", "kr", "jp"]
+  };
   function renderArtists(box, limit, grid) {
-    const list = buildArtists().slice(0, limit);
+    let list = buildArtists();
+    if (grid && arCat !== "all") {
+      const want = ARTIST_CAT_MATCH[arCat] || [arCat];
+      list = list.filter(a => artistTags(a.name).some(t => want.includes(t)));
+    }
+    list = list.slice(0, limit);
     box.innerHTML = "";
     if (!list.length) { box.innerHTML = '<p class="empty">曲库还在整理，稍等</p>'; return; }
     if (grid) box.classList.add("is-grid");
@@ -1041,24 +1103,43 @@
     const pl = S.curList || { name: "歌单" };
     const all = S.listAll || [];
     const q = (S.listFilt || "").trim().toLowerCase();
+    const qNum = /^\d{1,4}$/.test(q) ? parseInt(q, 10) : 0;
     const dir = S.listSortKey || "def";
+    const noById = new Map(all.map((t, i) => [String(t.id), i + 1]));
     let view = all.slice();
-    if (q) view = view.filter(t => (t.name || "").toLowerCase().includes(q) || (t.artist || "").toLowerCase().includes(q));
+    if (q) {
+      if (qNum) {
+        view = view.filter(t => noById.get(String(t.id)) === qNum
+          || (t.name || "").replace(/\s/g, "").includes(q));
+      } else {
+        view = view.filter(t => (t.name || "").toLowerCase().includes(q) || (t.artist || "").toLowerCase().includes(q));
+      }
+    }
     if (dir === "name") view.sort((a, b) => String(a.name || "").localeCompare(String(b.name || ""), "zh"));
     if (dir === "artist") view.sort((a, b) => String(a.artist || "").localeCompare(String(b.artist || ""), "zh"));
     if (S.listReverse) view.reverse();
     S.listView = view;
     const meta = $("#listMeta");
     const bits = ["共 " + all.length + " 首"];
-    if (q) bits.push("命中 " + view.length);
+    if (q) bits.push(qNum ? ("第 " + qNum + " 集/命中 " + view.length) : ("命中 " + view.length));
     if (dir === "name") bits.push("按歌名");
     if (dir === "artist") bits.push("按歌手");
     if (S.listReverse) bits.push("倒序");
     if (meta) meta.textContent = bits.join(" · ");
-    const noById = new Map(all.map((t, i) => [String(t.id), i + 1]));
     renderTracks($("#listTracks"), view, pl, null,
       (t, i) => noById.get(String(t.id)) || (i + 1));
     renderListResume(pl, all);
+  }
+
+  function jumpEpisode(n) {
+    const all = S.listAll || [];
+    if (!all.length || !n) return;
+    const noById = new Map(all.map((t, i) => [String(t.id), i + 1]));
+    const t = all.find(x => noById.get(String(x.id)) === n);
+    if (!t) { toast("没有第 " + n + " 集"); return; }
+    const idx = all.indexOf(t);
+    playQueue(all, idx, S.curList ? S.curList.name : "当前列表", ctxKeyOf(S.curList));
+    openPlayer();
   }
 
   async function openList(pl) {
@@ -1154,6 +1235,16 @@
         fav.innerHTML = `<svg><use href="#${isFav(t) ? "i-heart-fill" : "i-heart"}"/></svg>`;
       });
       row.appendChild(fav);
+      const dlb = el("button", "tr-fav tr-dl" + (isDownloaded(t) ? " on" : ""));
+      dlb.type = "button";
+      dlb.setAttribute("aria-label", "下载");
+      dlb.innerHTML = '<svg><use href="#i-dl"/></svg>';
+      dlb.addEventListener("click", e => {
+        e.stopPropagation();
+        downloadOne(t);
+        setTimeout(() => dlb.classList.toggle("on", isDownloaded(t)), 1200);
+      });
+      row.appendChild(dlb);
       box.appendChild(row);
     });
     if (!list.length) box.innerHTML = '<p class="empty">这里还空着</p>';
@@ -1162,11 +1253,20 @@
   /* ---------------- 有声：相声 / 评书 / 听书 ---------------- */
   let xspToken = 0;
   let xspSeg = "xs";
+  const AUDIO_KINDS = ["xs", "ps", "book", "course", "pod"];
   const SEG_NAME = {
-    xs:   { unit: "段", head: "全部段子", sub: "郭德纲 · 于谦 · 单口与对口" },
-    ps:   { unit: "回", head: "全部回目", sub: "单田芳一脉 · 刘兰芳 · 刘宝瑞" },
-    book: { unit: "集", head: "全部集数", sub: "名著 · 历史 · 悬疑 · 武侠 · 亲子" }
+    xs:     { unit: "段", head: "全部段子", sub: "郭德纲 · 于谦 · 单口与对口" },
+    ps:     { unit: "回", head: "全部回目", sub: "王玥波 · 刘宝瑞 · 评书经典" },
+    book:   { unit: "集", head: "全部图书", sub: "名著 · 历史 · 悬疑 · 百家讲坛" },
+    course: { unit: "讲", head: "全部课程", sub: "个人成长 · 人生哲学 · 励志演讲" },
+    pod:    { unit: "期", head: "全部节目", sub: "情感电台 · 脱口秀 · 播客" }
   };
+  function kindByCtx() {
+    const k = S.ctxKey;
+    if (!k) return "";
+    const p = ALL.find(x => x.key === k || ("id:" + x.id) === k);
+    return p ? p.kind : "";
+  }
 
   function switchXspSeg(seg) {
     xspSeg = seg;
@@ -2003,6 +2103,17 @@
     toast("播放速度 " + speedText(S.speed));
   }
 
+  const INTRO_OPTS = [0, 15, 30, 45, 60];
+  function introText(v) { return v ? "跳过前 " + v + " 秒" : "关闭"; }
+  function applyIntro() { const b = $("#introBtn"); if (b) b.textContent = introText(S.intro); }
+  function cycleIntro() {
+    const i = INTRO_OPTS.indexOf(S.intro);
+    S.intro = INTRO_OPTS[(i + 1) % INTRO_OPTS.length];
+    store.set(LS.intro, S.intro);
+    applyIntro();
+    toast(S.intro ? "有声节目将跳过片头 " + S.intro + " 秒" : "已关闭跳过片头");
+  }
+
   function applyLrcAuto() {
     const b = $("#lrcScrollBtn");
     if (b) b.textContent = S.lrcAuto ? "跟随滚动" : "固定不动";
@@ -2163,6 +2274,12 @@
     $("#tDur").textContent = fmt(audio.duration);
     try { audio.playbackRate = S.speed; } catch {}
     syncPlayUI();
+    if (S.intro > 0 && AUDIO_KINDS.includes(kindByCtx())
+        && isFinite(audio.duration) && audio.duration > S.intro + 20) {
+      setTimeout(() => {
+        try { if (audio.currentTime < S.intro - 1.5) audio.currentTime = S.intro; } catch {}
+      }, 350);
+    }
   });
   audio.addEventListener("playing", () => {
     if (audio.playbackRate !== S.speed) { try { audio.playbackRate = S.speed; } catch {} }
@@ -2803,6 +2920,11 @@
 
     $("#moreArtist").addEventListener("click", () => showView("artist"));
     $("#artistBack").addEventListener("click", () => showView("home"));
+    $$("#artistCats .seg").forEach(b => b.addEventListener("click", () => {
+      arCat = b.dataset.ac;
+      $$("#artistCats .seg").forEach(x => x.classList.toggle("is-on", x === b));
+      renderArtists($("#artistGrid"), 500, true);
+    }));
     $("#listFav").addEventListener("click", () => togglePlFav(S.curList));
     $("#actDown").addEventListener("click", () => { $("#actSheet").hidden = true; });
     $("#actSheet").addEventListener("click", e => {
@@ -2861,6 +2983,11 @@
       toast("听歌统计已清空");
     });
     $("#listFilter").addEventListener("input", e => { S.listFilt = e.target.value; paintList(); });
+    $("#listFilter").addEventListener("keydown", e => {
+      if (e.key === "Enter" && /^\d{1,4}$/.test(e.target.value.trim())) {
+        jumpEpisode(parseInt(e.target.value.trim(), 10));
+      }
+    });
     $("#listSort").addEventListener("click", () => {
       const order = ["def", "name", "artist"];
       const i = order.indexOf(S.listSortKey || "def");
@@ -2978,6 +3105,8 @@
     $("#modeBtn").addEventListener("click", cycleMode);
     $("#modeBtn2").addEventListener("click", cycleMode);
     $("#speedBtn").addEventListener("click", cycleSpeed);
+    $("#introBtn").addEventListener("click", cycleIntro);
+    applyIntro();
     $("#lrcScrollBtn").addEventListener("click", toggleLrcAuto);
     $("#resumeBtn").addEventListener("click", resumeLast);
     $("#lfMinus").addEventListener("click", () => stepLfz(-1));
@@ -3083,13 +3212,21 @@
       renderDlQueue();
       toast("已取消还没开始的下载");
     });
-    $("#dlQualityBtn").addEventListener("click", () => {
-      const order = [320, 128, 192];
+    function syncDlQuality() {
+      const t = brLabel(S.dlbr);
+      const a = $("#dlQualityBtn"); if (a) a.textContent = t;
+      const b = $("#dlQualityQuick"); if (b) b.textContent = "音质 " + t;
+    }
+    function cycleDlQuality() {
+      const order = [128, 192, 320];
       S.dlbr = order[(order.indexOf(S.dlbr) + 1) % order.length];
       store.set(LS.dlbr, S.dlbr);
-      $("#dlQualityBtn").textContent = brLabel(S.dlbr);
+      syncDlQuality();
       toast("下载音质：" + brLabel(S.dlbr));
-    });
+    }
+    $("#dlQualityBtn").addEventListener("click", cycleDlQuality);
+    $("#dlQualityQuick").addEventListener("click", cycleDlQuality);
+    syncDlQuality();
 
     document.addEventListener("keydown", e => {
       if (e.key === "Escape") {
