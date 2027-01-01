@@ -1,11 +1,12 @@
 /* 音乐坞随身版 Service Worker
    外壳离线可开；歌单 JSON 缓存兜底；音频直连不缓存。 */
-const VERSION = "musicdock-poke-v31";
+const VERSION = "musicdock-poke-v32";
 const SHELL = [
   "./",
   "index.html",
   "styles.css",
   "app.js",
+  "lg_data.js",
   "manifest.webmanifest",
   "icon-192.png",
   "icon-512.png",
