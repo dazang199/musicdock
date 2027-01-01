@@ -8,7 +8,7 @@
     "https://api.injahow.cn/meting/"
   ];
 
-  const VERSION = "4.19";
+  const VERSION = "4.20";
 
   const ALL = [
     /* ---- 榜单：进轻索引，首屏必拉 ---- */
@@ -531,17 +531,83 @@
   /* 4.19 首页核心歌单/榜单：构建期固化的网易云官方歌单封面。
      浏览器直连歌单详情有跨域限制，故写死稳定图床路径；加载失败自动降级。 */
   const PL_COVERS = {
-    hot: "https://p1.music.126.net/0SUEG8yDACfx0Bw2MYFv4Q==/109951170048519512.jpg",
-    new: "https://p1.music.126.net/5guhqPBTcIrrhLBotgaT6w==/109951170048511751.jpg",
-    soar: "https://p1.music.126.net/rIi7Qzy2i2Y_1QD7cd0MYA==/109951170048506929.jpg",
-    origin: "https://p1.music.126.net/BaP9nrocNTL3gGThysv4eQ==/109951170091896587.jpg",
-    hxy: "https://p1.music.126.net/PrwoE137IF70yKfuDim9Xg==/109951171346478975.jpg",
-    folk: "https://p1.music.126.net/wldFtES1Cjnbqr5bjlqQbg==/18876415625841069.jpg",
-    light: "https://p1.music.126.net/lZBZqtcVv-QHw8m1KkEhaw==/109951170212138248.jpg",
-    eucl: "https://p1.music.126.net/2MsstS-M9w5-li0aRy3sUQ==/1380986606815861.jpg",
-    piano: "https://p1.music.126.net/vjNwfLpQujlshg6fkL4Y3w==/109951168233648405.jpg",
-    jp: "https://p1.music.126.net/Cfwj1OmWdV4puqjysTpyFA==/109951172787454843.jpg"
-  };
+  "hot": "https://p1.music.126.net/0SUEG8yDACfx0Bw2MYFv4Q==/109951170048519512.jpg",
+  "new": "https://p1.music.126.net/5guhqPBTcIrrhLBotgaT6w==/109951170048511751.jpg",
+  "soar": "https://p1.music.126.net/rIi7Qzy2i2Y_1QD7cd0MYA==/109951170048506929.jpg",
+  "origin": "https://p1.music.126.net/BaP9nrocNTL3gGThysv4eQ==/109951170091896587.jpg",
+  "hxy": "https://p1.music.126.net/PrwoE137IF70yKfuDim9Xg==/109951171346478975.jpg",
+  "folk": "https://p1.music.126.net/wldFtES1Cjnbqr5bjlqQbg==/18876415625841069.jpg",
+  "light": "https://p1.music.126.net/lZBZqtcVv-QHw8m1KkEhaw==/109951170212138248.jpg",
+  "eucl": "https://p1.music.126.net/2MsstS-M9w5-li0aRy3sUQ==/1380986606815861.jpg",
+  "piano": "https://p1.music.126.net/vjNwfLpQujlshg6fkL4Y3w==/109951168233648405.jpg",
+  "jp": "https://p1.music.126.net/Cfwj1OmWdV4puqjysTpyFA==/109951172787454843.jpg",
+  "y2026": "https://p1.music.126.net/wdC-ZoKct9wKpAxitO_-lQ==/109951170985726033.jpg",
+  "folkrank": "https://p1.music.126.net/wldFtES1Cjnbqr5bjlqQbg==/18876415625841069.jpg",
+  "pop26": "https://p1.music.126.net/fGZyeLjgViWMHjLl_tJYSQ==/109951172032705771.jpg",
+  "pop300": "https://p1.music.126.net/pC9rszwdC_GtRMeyfv6mAg==/109951171972088936.jpg",
+  "pop90": "https://p1.music.126.net/njsd_N8Vvh0iPthgkBBoKA==/109951171972044419.jpg",
+  "hires": "https://p1.music.126.net/0qvXaN0Yf3xDKafF2gdDqA==/109951168993484961.jpg?imageView=1&thumbnail=800y800&enlarge=1%7CimageView=1&watermark&type=1&image=b2JqL3dvbkRsc0tVd3JMQ2xHakNtOEt4LzI3NjEwNDk3MDYyL2VlOTMvOTIxYS82NjE4LzdhMDc5ZDg0NTYyMDAwZmVkZWJmMjVjYjE4NjhkOWEzLnBuZw==&dx=0&dy=0%7CimageView=1",
+  "pop100": "https://p1.music.126.net/76pHqizGuqU2CSxEpaZfHw==/109951172939401947.jpg",
+  "old": "https://p1.music.126.net/LOtlzAc7fcVd6I5-EzAtvQ==/5818615534201427.jpg",
+  "retro": "https://p1.music.126.net/H_OutyTtxDXeOveV-vY_dg==/109951174139973729.jpg",
+  "old1000": "https://p1.music.126.net/Lc7ep-KgYWudcToAPzVEJw==/109951163106172461.jpg",
+  "old115": "https://p1.music.126.net/VFd5cboNTbnYsWZ5DBn9bg==/18953381440004340.jpg",
+  "old99": "https://p1.music.126.net/6-wDB2Dxhgqm6rYS2QwqBw==/109951172317803247.jpg",
+  "canto": "https://p1.music.126.net/iM0t49dqz0PZLTIveuBXgg==/3275445140638514.jpg",
+  "canto200": "https://p1.music.126.net/HgbMaUlb8hLIJahXsBRUTQ==/109951171972093821.jpg",
+  "cantoDj": "https://p1.music.126.net/_7fLW_ByHCGxm-b2PH8GCg==/109951165515480515.jpg",
+  "dy26": "https://p1.music.126.net/o1vAg5jc2LoADRdwAOYadQ==/109951164479625895.jpg",
+  "dymix": "https://p1.music.126.net/2DUFik63KXYuK8g3frNa3w==/109951164667264109.jpg",
+  "rock": "https://p1.music.126.net/QmysDQdhm6ndYTw4x0Vqng==/19196373509352002.jpg",
+  "rockY": "https://p1.music.126.net/kJz5xi475y9LxfpPXndX6g==/109951169929593913.jpg",
+  "rockW": "https://p1.music.126.net/oip7bBaabgy6nnnDD6wp4w==/109951170067883835.jpg",
+  "folkTox": "https://p1.music.126.net/dcEGW81J16j4uy_Z-G4q_g==/3397490931543372.jpg",
+  "elec": "https://p1.music.126.net/5e77Psqf4mLvo_lhVwpqIQ==/109951171463697991.jpg",
+  "elec200": "https://p1.music.126.net/KiU0v6IlXUIOP4B5gUaeAA==/109951166659738025.jpg",
+  "beatport": "https://p1.music.126.net/oT-RHuPBJiD7WMoU7WG5Rw==/109951166093489621.jpg",
+  "rap": "https://p1.music.126.net/j4LZqcG7czxY_X-kDqw9CQ==/18578447976091423.jpg",
+  "hiphop": "https://p1.music.126.net/89QI03xlE-YpjFDVbLLjBw==/109951168975418818.jpg",
+  "guofeng": "https://p1.music.126.net/yczzbojp9-pV0A3y4h-fhg==/109951169337101646.jpg",
+  "gf191": "https://p1.music.126.net/6ZJgP1-wBBsPbvSJBkgZWw==/109951163454615582.jpg",
+  "gf84": "https://p1.music.126.net/s2jECxqudkHY6nEOyXKhag==/109951173909733259.jpg",
+  "pure": "https://p1.music.126.net/urByD_AmfBDBrs7fA9-O8A==/109951167976973225.jpg",
+  "pure561": "https://p1.music.126.net/jB3KG-a0Nq39sT2Xp4IZpQ==/109951163138588916.jpg",
+  "pure195": "https://p1.music.126.net/92NWlGo76ha-if-WMK3vCg==/1410673428769729.jpg",
+  "light129": "https://p1.music.126.net/LxcHn9BhcrCKFXIrXWfiEQ==/109951167992335035.jpg",
+  "jazz": "https://p1.music.126.net/KurkkGLr_BveCCjAGigmow==/109951163876110784.jpg",
+  "jazz100": "https://p1.music.126.net/ot-iOjWK0duM310sfhUonw==/109951168605397169.jpg?imageView=1&thumbnail=800y800&enlarge=1%7CimageView=1&watermark&type=1&image=b2JqL3c1bkRrTUtRd3JMRGpEekNtOE9tLzM2NjM0NjUxNTY2L2NmOGIvMjAyNDUxMzE0NDUyOC94MjM3MTcxODI2MTEyODA1OS5wbmc=&dx=0&dy=0%7Cwatermark&type=1&image=b2JqL3dvbkRsc0tVd3JMQ2xHakNtOEt4LzI3NjEwNDk3MDYyL2VlOTMvOTIxYS82NjE4LzdhMDc5ZDg0NTYyMDAwZmVkZWJmMjVjYjE4NjhkOWEzLnBuZw==&dx=0&dy=0%7CimageView=1",
+  "jazz648": "https://p1.music.126.net/KF_yqp5J8uyD864_Rogcmw==/109951163666633751.jpg",
+  "piano95": "https://p1.music.126.net/n_JCXazkHxLYs90xNxlZBQ==/1405175861825178.jpg",
+  "jp771": "https://p1.music.126.net/wzoTxcviowVd1E252TicCw==/18977570695980021.jpg",
+  "jp274": "https://p1.music.126.net/_U-kPwLPGiVu9Diz66PWPg==/3250156372990817.jpg",
+  "kr": "https://p1.music.126.net/KCbHtXVInRpbNnwRz5eZBA==/109951167991107042.jpg",
+  "kr90": "https://p1.music.126.net/zMmu-AzwizafcUaL6D41Ew==/109951170947970157.jpg",
+  "kr112": "https://p1.music.126.net/LhCNFYylJQCEzhyJsIUBCg==/109951169480247475.jpg",
+  "eur": "https://p1.music.126.net/4ViE2EH7r8mMjsd1ZB_zEA==/109951172413856795.jpg",
+  "acg": "https://p1.music.126.net/na1kEeCS1iZEkzOrs9r_9g==/109951167976973667.jpg",
+  "game": "https://p1.music.126.net/22O5yfybZSOkwel-wTKixg==/109951165269481213.jpg",
+  "ost": "https://p1.music.126.net/lJq24kFdqI8pa0vgaze-Zw==/109951168067620423.jpg",
+  "guitar": "https://p1.music.126.net/8L8Cn0ekmIiMmy2Fgzytlg==/7986852466679551.jpg",
+  "yoga": "https://p1.music.126.net/Ef98E4gm3L9IHi3GYmaaLA==/109951163044344176.jpg",
+  "fetal": "https://p1.music.126.net/zyqOY-DAqXSbWfMIPclRww==/109951167225964757.jpg",
+  "kids": "https://p1.music.126.net/iRYGuWbKdsA5kD3fLnXSdg==/109951164640698111.jpg",
+  "c415s0": "https://p1.music.126.net/jivuR2-idzP2AO_QLhyeWw==/109951164795877496.jpg",
+  "c415s1": "https://p1.music.126.net/d8JkigM2azR2qopZrCE-1w==/109951162807660320.jpg",
+  "c415s2": "https://p1.music.126.net/tqRaf9rBqyVserQMbjh2TA==/109951164179224190.jpg",
+  "c415s3": "https://p1.music.126.net/GV8USjR3HE5ftg7tmX_0hA==/5937362790028519.jpg",
+  "c415s4": "https://p1.music.126.net/Sl64fE3bTa5GVj4wo9KB2g==/5917571580728501.jpg",
+  "c415s5": "https://p1.music.126.net/s8Vl6g1f4lOYRKmAzl5Jrw==/109951163585406101.jpg",
+  "c415s6": "https://p1.music.126.net/d5ryd0uwq29KWk3bRZ1wsA==/45079976751142.jpg",
+  "c415s7": "https://p1.music.126.net/SqEjzkbOeTocASevCOQ5Sw==/109951165909154050.jpg",
+  "c415s8": "https://p1.music.126.net/idiGYmFD8okqCOols2yzpA==/1378787593550038.jpg",
+  "c415s9": "https://p1.music.126.net/96L4ojVi9N3tdHk3r3GXjQ==/109951163066640079.jpg",
+  "c415s10": "https://p1.music.126.net/HeGrAKPiZhKkONiFDxZvmw==/109951164384346866.jpg",
+  "c415s11": "https://p1.music.126.net/BJksZeIBiqHtIY6Tgvi1Cw==/109951169245235679.jpg",
+  "c415s12": "https://p1.music.126.net/Xm2K_7NEiNmY1GNMP8vxZg==/109951169308556135.jpg",
+  "c415s13": "https://p1.music.126.net/qKOAF2w1v1H9pzjCLowTog==/63771674423236.jpg",
+  "c415s14": "https://p1.music.126.net/X0EDfXzxMQJiQ-71JFGdZw==/3238061746556733.jpg",
+  "c415s15": "https://p1.music.126.net/AtMpiqgluHefLF6nD_Pcug==/4417837720418086.jpg"
+};
   function markCoverPh(d, mark) {
     d.innerHTML = "";
     d.classList.add("is-ph");
@@ -918,7 +984,8 @@
       const list = chunks[i] || [];
       const item = el("div", "rank-item");
       const cover = el("span", "ri-cover");
-      if (list[0] && list[0].pic) cover.innerHTML = `<img src="${list[0].pic}" alt="" loading="lazy">`;
+      const riUrl = PL_COVERS[pl.key] || pl.cover || (list[0] && list[0].pic);
+      if (riUrl) cover.innerHTML = `<img src="${riUrl}" alt="" loading="lazy">`;
       item.appendChild(cover);
       const main = el("div", "ri-main");
       main.appendChild(el("strong", null, pl.name));
@@ -988,7 +1055,7 @@
     list.forEach(pl => {
       const card = el("button", "pl-card");
       card.type = "button";
-      const cover = coverImg(null, "pl-cover", pl.mark, true);
+      const cover = coverFor(pl, null, "pl-cover", pl.mark, true);
       card.appendChild(cover);
       card.appendChild(el("p", "pl-name", pl.name));
       card.appendChild(el("p", "pl-desc", (pl.cat || "") + " · " + pl.desc));
@@ -1004,9 +1071,11 @@
       const ref = refs.find(r => r.pl === pl);
       if (!ref) return;
       const tracks = memCache.get(pl.key) || [];
-      if (tracks[0] && tracks[0].pic) {
+      const hasOfficial = !!(PL_COVERS[pl.key] || pl.cover);
+      if (!hasOfficial && tracks[0] && tracks[0].pic) {
         ref.cover.innerHTML = `<img src="${tracks[0].pic}" alt="" loading="lazy">`;
       }
+      ref.cover.querySelector(".pl-count")?.remove();
       const cnt = el("span", "pl-count");
       cnt.innerHTML = '<svg><use href="#i-ear"/></svg>';
       cnt.appendChild(document.createTextNode(tracks.length + " 首"));
@@ -1138,7 +1207,7 @@
       img.style.cssText = "width:100%;height:100%;object-fit:cover";
       box.appendChild(img);
     } else {
-      const cover = coverImg(list[0], "", pl.mark);
+      const cover = coverFor(pl, list, "", pl.mark);
       cover.style.cssText = "width:100%;height:100%";
       box.appendChild(cover);
     }
