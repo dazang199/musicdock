@@ -8,7 +8,7 @@
     "https://api.injahow.cn/meting/"
   ];
 
-  const VERSION = "4.20";
+  const VERSION = "4.21";
 
   const ALL = [
     /* ---- 榜单：进轻索引，首屏必拉 ---- */
@@ -606,7 +606,52 @@
   "c415s12": "https://p1.music.126.net/Xm2K_7NEiNmY1GNMP8vxZg==/109951169308556135.jpg",
   "c415s13": "https://p1.music.126.net/qKOAF2w1v1H9pzjCLowTog==/63771674423236.jpg",
   "c415s14": "https://p1.music.126.net/X0EDfXzxMQJiQ-71JFGdZw==/3238061746556733.jpg",
-  "c415s15": "https://p1.music.126.net/AtMpiqgluHefLF6nD_Pcug==/4417837720418086.jpg"
+  "c415s15": "https://p1.music.126.net/AtMpiqgluHefLF6nD_Pcug==/4417837720418086.jpg",
+  "xs1": "https://p1.music.126.net/fOfrPaI2esJVsjpNO8x_Pw==/109951169137086564.jpg",
+  "xs2": "https://p1.music.126.net/ajag5byBpK73uAV6eyMcWg==/109951168718337722.jpg",
+  "xs3": "https://p1.music.126.net/0ksgXxFvmzM_uDVmcNbA-w==/109951166912174887.jpg",
+  "xs4": "https://p1.music.126.net/8iREhwYWdIwvu27STiOjCw==/18732379604194577.jpg",
+  "ps1": "https://p1.music.126.net/ynhlpfslq2zHhNfjBXgpmA==/5989039836829725.jpg",
+  "ps2": "https://p1.music.126.net/tLYtpT5l7L6PD7a0x2kG0g==/6022025185929320.jpg",
+  "ps3": "https://p1.music.126.net/xFgyKB6webYaflfJlUtsRA==/5854899418061501.jpg",
+  "ps4": "https://p1.music.126.net/SSsxFw0BvsC9N6gnTYz-DA==/130841883718538.jpg",
+  "ps5": "https://p1.music.126.net/_pEe99eE63igzTtOL6MFEw==/6007731534771368.jpg",
+  "bk1": "https://p1.music.126.net/eTVTFwLj8Bh2tbb2Ycapmg==/1710840092840626.jpg",
+  "bk2": "https://p1.music.126.net/tLYtpT5l7L6PD7a0x2kG0g==/6022025185929320.jpg",
+  "bk3": "https://p1.music.126.net/tjezqvcXPCcxb37PeNT8Mg==/5965950092650427.jpg",
+  "bk4": "https://p1.music.126.net/fbXosum5jfND8EAhrjLU3w==/6025323720805533.jpg",
+  "bk5": "https://p1.music.126.net/ZdyLXc2opyeD9W8BOwP7Ug==/5935163767061003.jpg",
+  "bk6": "https://p1.music.126.net/6HwAFEUY_KzGmWb8xx-eOg==/109951168518177540.jpg",
+  "bk7": "https://p1.music.126.net/Uc2tMnXwf2MUempacyeCtA==/18719185464435797.jpg",
+  "c415x0": "https://p1.music.126.net/83bYwMEqysR0edFSVenjhQ==/5798824325103477.jpg",
+  "c415x1": "https://p1.music.126.net/nh_Rin_XXOIRaASb8ap_Cw==/109951163719700781.jpg",
+  "c415x2": "https://p1.music.126.net/tVuaRuQXn9Bj0fMjf8dm-w==/109951169656500997.jpg",
+  "c415x3": "https://p1.music.126.net/W0YgvXevckCtoANeNSSE1g==/109951165877815214.jpg",
+  "c415x4": "https://p1.music.126.net/d-7sKw-qnR60aZiCZCmmeQ==/5879088673873141.jpg",
+  "c415x5": "https://p1.music.126.net/I2UUv95_gQBXl4HiP1pqTw==/109951168865005832.jpg",
+  "c415x6": "https://p1.music.126.net/D0ILtGBbp0kqRCB-Mt8aqQ==/109951163468856537.jpg",
+  "c415x7": "https://p1.music.126.net/JOAvQa1kpQNpOxTwXhlbag==/109951171971850914.jpg",
+  "c415p0": "https://p1.music.126.net/ynhlpfslq2zHhNfjBXgpmA==/5989039836829725.jpg",
+  "c415p1": "https://p1.music.126.net/H_qnHCF4E7D8qu-rU6QDSQ==/6003333488017371.jpg",
+  "c415b0": "https://p1.music.126.net/r3c1kPmrifws9OPNkIb44A==/5915372557703034.jpg",
+  "c415b1": "https://p1.music.126.net/ee6C7dOHNTyFF0HGpsw4VQ==/5935163767013551.jpg",
+  "c415b2": "https://p1.music.126.net/-NqKeHQiLU9BbPeIgymWvw==/5972547162416234.jpg",
+  "c417x0": "https://p1.music.126.net/OXmGmFI7keckpS0IhZ0VeA==/3254554419407433.jpg",
+  "c417x1": "https://p1.music.126.net/d-7sKw-qnR60aZiCZCmmeQ==/5879088673873141.jpg",
+  "c417x2": "https://p1.music.126.net/5YMRXxhUaBMeMLbHroCrfQ==/7975857350614503.jpg",
+  "c417p0": "https://p1.music.126.net/raitTbaWk2sKC2d8py6RxQ==/2534374304653955.jpg",
+  "c417b0": "https://p1.music.126.net/rJ3bOEQUlX2K2-oeZviyjg==/109951163203243815.jpg",
+  "c417b1": "https://p1.music.126.net/W42pCwLfuee5ISSLw1RS6w==/109951169601578609.jpg",
+  "c417b2": "https://p1.music.126.net/UbXMCBsCJb8CVaHboBPBwA==/109951165907196516.jpg",
+  "c417c0": "https://p1.music.126.net/YveRaYRKblNjEcbPzfLlMA==/5500856673837131.jpg",
+  "c417c1": "https://p1.music.126.net/Y__shlJTJNS3CNxrX53rRw==/109951167067350968.jpg",
+  "c417c2": "https://p1.music.126.net/-3ovinLB2PE-9Qw941ETXA==/109951163081447662.jpg",
+  "c417d0": "https://p1.music.126.net/jZ3ooonKeSNEEWkj_6ZuQg==/109951163536188211.jpg",
+  "c417d1": "https://p1.music.126.net/tjezqvcXPCcxb37PeNT8Mg==/5965950092650427.jpg",
+  "c418x0": "https://p1.music.126.net/wqaSpL-8MwXy1Zq6EpZuzA==/1672357185863433.jpg",
+  "c418x1": "https://p1.music.126.net/rU54-VMtZjztkspuk69oTA==/5782331650656536.jpg",
+  "c418c0": "https://p1.music.126.net/3U0_2cIPw1nIDrRDjU8GVw==/109951169429355080.jpg",
+  "c418b0": "https://p1.music.126.net/yiV9RCim_uLtPifaCSE05Q==/2285884674159909.jpg"
 };
   function markCoverPh(d, mark) {
     d.innerHTML = "";
@@ -1093,7 +1138,7 @@
       const list = (await safeLoad(pl)) || [];
       const card = el("button", "xs-card");
       card.type = "button";
-      const cover = coverImg(list[0], "xs-cover", pl.mark, true);
+      const cover = coverFor(pl, list, "xs-cover", pl.mark, true);
       card.appendChild(cover);
       card.appendChild(el("p", "xs-name", pl.name.replace("·", " · ")));
       const unit = pl.kind === "book" ? " 集" : pl.kind === "ps" ? " 回"
@@ -1132,12 +1177,134 @@
     "Taylor Swift":["f","us"],"Adele":["f","uk"],"Ed Sheeran":["m","uk"],"Bruno Mars":["m","us"],
     "Justin Bieber":["m","ca"],"Eminem":["m","us"],"Coldplay":["g","uk"],"Maroon 5":["g","us"]
   };
+  const ARTIST_PICS = {
+  "周杰伦": "https://p2.music.126.net/_ECPuM0s0qtWhkpQOSTZUg==/109951169164936940.jpg",
+  "王力宏": "https://p2.music.126.net/T5eZ-cn4-_JAdsnB_WtHzQ==/109951170336953174.jpg",
+  "陶喆": "https://p1.music.126.net/ZxYbcFQcEElDjER_5Pq6Tg==/109951170606719006.jpg",
+  "齐秦": "https://p1.music.126.net/5VEZjCGZ-3KMrHpmfwG71w==/109951165592430252.jpg",
+  "童安格": "https://p1.music.126.net/g3J02ypGGRUOrAT6Culc3w==/109951174214379543.jpg",
+  "李宗盛": "https://p1.music.126.net/stNNqycH0MNowWja5UC2GA==/109951168184972373.jpg",
+  "罗大佑": "https://p2.music.126.net/OibACY-HpPPSQ1siL0Np6w==/109951172024542022.jpg",
+  "张信哲": "https://p1.music.126.net/atLP_IgNupTebpfySkG04w==/109951168500585376.jpg",
+  "萧敬腾": "https://p2.music.126.net/afF-LNbA1Gl7PF9FZ0jsLg==/109951174388993110.jpg",
+  "林宥嘉": "https://p2.music.126.net/X4nYvd_9RM82ENo3W0AnDQ==/109951172019936396.jpg",
+  "王杰": "https://p2.music.126.net/tlBP6POjJ8LB1mjKug0NPw==/109951169045458223.jpg",
+  "周华健": "https://p2.music.126.net/2HmmBPFzyRltr0nO4Mo8lA==/109951167948437076.jpg",
+  "伍佰": "https://p2.music.126.net/Sw-5TXZtRNFTaMl-i4BCvQ==/109951164932837096.jpg",
+  "庾澄庆": "https://p1.music.126.net/sNxFKx5JU52QFCtR2DPi_A==/109951173416353181.jpg",
+  "张宇": "https://p2.music.126.net/qK4IerUmzNSXWju8kuGHJQ==/109951167050638220.jpg",
+  "陈奕迅": "https://p2.music.126.net/jj0EasWfUZpf1LW2SFeN-A==/109951173289562420.jpg",
+  "张学友": "https://p2.music.126.net/LJ10D1f0AmqT_lODhhlAZg==/109951166958312104.jpg",
+  "刘德华": "https://p2.music.126.net/Js-e3Hdv9ZfwX10xmItIsA==/109951168274610469.jpg",
+  "郭富城": "https://p1.music.126.net/mKz53G0nK0mWwUmcmFfIDg==/109951169927675496.jpg",
+  "黎明": "https://p2.music.126.net/swjCZvmZUox_sa39DHIQuQ==/109951166129231763.jpg",
+  "张国荣": "https://p2.music.126.net/a_A9LZdfBecdZQHkqOBOWw==/109951173924269715.jpg",
+  "谭咏麟": "https://p1.music.126.net/tdQuw4E-oDbPYf_Oi0XKqw==/109951168274710345.jpg",
+  "李克勤": "https://p2.music.126.net/c1ps-P6zG3GeOSZtPPgIyA==/109951168299162577.jpg",
+  "谢霆锋": "https://p1.music.126.net/c8G-p-KJz72unSx02DeMqw==/109951168978216050.jpg",
+  "古巨基": "https://p2.music.126.net/7y9cC0vH9pzmO1nXJSsv0g==/109951169266105303.jpg",
+  "Beyond": "https://p1.music.126.net/9aCJYVD0JZ0NckqAn3a_3w==/109951165566993818.jpg",
+  "BEYOND": "https://p2.music.126.net/9aCJYVD0JZ0NckqAn3a_3w==/109951165566993818.jpg",
+  "草蜢": "https://p1.music.126.net/wD9un9vOP4nYAHsn5a6RCw==/109951165611085828.jpg",
+  "小虎队": "https://p2.music.126.net/35qBaPMkEK2Gn_ObCgzhBg==/109951170501516013.jpg",
+  "五月天": "https://p2.music.126.net/t7BUAen_jTN758ZFAUJyzQ==/109951170330578790.jpg",
+  "薛之谦": "https://p2.music.126.net/PLrMsE0bTG2p1lL6QfKC9g==/109951172414278510.jpg",
+  "李荣浩": "https://p2.music.126.net/YSeeLcOZcHKaL42XcpLyPg==/109951170316912578.jpg",
+  "许嵩": "https://p2.music.126.net/x3h8w3Rs1YwYI6AsggyXNg==/109951174389022497.jpg",
+  "汪苏泷": "https://p2.music.126.net/rr0okZOQwSxTlVeLj8bKcQ==/109951172494698800.jpg",
+  "张杰": "https://p2.music.126.net/EsUQSAsNbYHbJ7IFqu4rUg==/109951169294512582.jpg",
+  "华晨宇": "https://p1.music.126.net/AiwzfwDYNT-qYl4ZLsTvVQ==/109951170365548207.jpg",
+  "肖战": "https://p2.music.126.net/ITUWyuuAYQo4-EWEXF2FoA==/109951170333958722.jpg",
+  "王一博": "https://p1.music.126.net/h9YXkGRIOLrRsjJ4Vi1HrQ==/109951169232931969.jpg",
+  "毛不易": "https://p2.music.126.net/svHK8nEPa8J42tJ1by7jrw==/109951169875194361.jpg",
+  "朴树": "https://p2.music.126.net/a1VfPbpn90eJgq2XUJcxpQ==/109951168527018818.jpg",
+  "许巍": "https://p2.music.126.net/TLKNOMDzoRH0IHdOAiVjBQ==/109951168940330130.jpg",
+  "郑钧": "https://p2.music.126.net/pTAV-ZFGV62F8XsK-Mofeg==/109951169219986850.jpg",
+  "崔健": "https://p1.music.126.net/Ij1ZBNpZUam3yiuPfIHW5A==/109951169370019741.jpg",
+  "汪峰": "https://p2.music.126.net/V8vgb9lDcTKyEheO0qGA-g==/109951169959794940.jpg",
+  "刀郎": "https://p2.music.126.net/7nHC4rW6mOdaXZETVbBKNg==/109951170141736248.jpg",
+  "陈楚生": "https://p2.music.126.net/HXs1MIcM7n9V7qFDTuW71A==/109951170540755845.jpg",
+  "周深": "https://p2.music.126.net/O7iklZenQK0SdemoEeyovQ==/109951168649034709.jpg",
+  "蔡徐坤": "https://p2.music.126.net/qZeeUfTkKg8UrdfKoNKx9Q==/109951172633386235.jpg",
+  "鹿晗": "https://p2.music.126.net/EYQi7xa0O0sH3XehYodIyQ==/109951174390260053.jpg",
+  "李健": "https://p2.music.126.net/7gDaeG4WUjcXa9innhngYw==/109951169019457352.jpg",
+  "王菲": "https://p2.music.126.net/WIyAKwbyda4rBouVXz5-YQ==/109951174412411005.jpg",
+  "那英": "https://p2.music.126.net/0CloH0zYZ8rOF_dyEc8kJg==/109951169164936011.jpg",
+  "韩红": "https://p2.music.126.net/fNYsdBOigZ-26t81xnakpw==/109951169591581268.jpg",
+  "田震": "https://p1.music.126.net/bj8J7Lxz5KNctiX599R7Cw==/109951169572101212.jpg",
+  "张靓颖": "https://p2.music.126.net/lOLOsHdB82yA5eOsDwUg7g==/109951174144102570.jpg",
+  "李宇春": "https://p2.music.126.net/miJT4eNY_cRI1FsoHahY_w==/109951168899022625.jpg",
+  "周笔畅": "https://p2.music.126.net/Ijbrkg8vTA1E-089VRQrMg==/109951169894529462.jpg",
+  "张碧晨": "https://p2.music.126.net/mdSzgzqPz2sqJX018v54SA==/109951172551732070.jpg",
+  "单依纯": "https://p1.music.126.net/F2WLjlvqSG7u4zPDnagEug==/109951171511702332.jpg",
+  "郁可唯": "https://p2.music.126.net/W9rOWYwExNHVKdtgR35F2g==/109951165476545548.jpg",
+  "张含韵": "https://p2.music.126.net/1ptwwEvj47gE1WKLikLAiQ==/109951165543149882.jpg",
+  "刘惜君": "https://p2.music.126.net/oZI6i0IgqLnFxbU7z4k69g==/109951174390480768.jpg",
+  "邓紫棋": "https://p1.music.126.net/WmuZx3nIQ40EFX2Szh4-3Q==/109951171271552803.jpg",
+  "杨千嬅": "https://p1.music.126.net/eRS_L2jgWwm_IXp9VHj2EA==/109951169370003677.jpg",
+  "容祖儿": "https://p1.music.126.net/36HG9EBu-LKlKl3BvqdeSg==/109951170514231799.jpg",
+  "陈慧琳": "https://p2.music.126.net/VE0R4eguFI65qGIcBtVG2A==/109951163416116207.jpg",
+  "梅艳芳": "https://p1.music.126.net/SegVh1mKqiq07rL__2jMEw==/109951174214381490.jpg",
+  "莫文蔚": "https://p2.music.126.net/VaH44D02l906-JBuNG_rIQ==/109951174392576773.jpg",
+  "陈慧娴": "https://p2.music.126.net/aYGYYV3c8dmFqTzfaJcmAA==/109951168296456275.jpg",
+  "蔡依林": "https://p2.music.126.net/09GUy0j4V7EwyhXVIdqhDg==/109951171072766317.jpg",
+  "张惠妹": "https://p2.music.126.net/TPI6gSbFjaX2gzygPsUmIw==/109951174388981822.jpg",
+  "刘若英": "https://p1.music.126.net/KzODHtdHBnvBmVG_QV6bbw==/109951167974412220.jpg",
+  "孙燕姿": "https://p2.music.126.net/4egsgJXURoPcBNjj00YQHQ==/109951170045684137.jpg",
+  "梁静茹": "https://p1.music.126.net/RsBGuqdnEgMSSZuohnwg7w==/109951164078000677.jpg",
+  "张韶涵": "https://p2.music.126.net/949KLcOoLnn71XzIb-X9HA==/109951167434900505.jpg",
+  "王心凌": "https://p2.music.126.net/FzuoUuLY1rJ0o5lXnz9F-Q==/109951170074322641.jpg",
+  "杨丞琳": "https://p1.music.126.net/pVlrH5jyIVOBwyg57YQ0Ug==/109951172173251045.jpg",
+  "徐佳莹": "https://p1.music.126.net/k1hVgu9T4Cg6n2EezrYuZw==/109951174380146032.jpg",
+  "邓丽君": "https://p1.music.126.net/WV8H6qK0A_aLt5czRyzagg==/109951168500592107.jpg",
+  "S.H.E": "https://p2.music.126.net/KgBn5cdao86CS9_Poy-S9w==/109951174350180246.jpg",
+  "TFBOYS": "https://p2.music.126.net/Jkuea6ZteZ2FAsPJidDkFg==/109951164153930795.jpg",
+  "羽泉": "https://p1.music.126.net/w3CHszE62b1p6znlIql32A==/109951165870571674.jpg",
+  "水木年华": "https://p2.music.126.net/J3NNTwglWDSesPd8qTJL2A==/109951169660286917.jpg",
+  "凤凰传奇": "https://p1.music.126.net/hyvAC4oNKl2FgOfTvb1n4Q==/109951165693593816.jpg",
+  "筷子兄弟": "https://p1.music.126.net/-QjfMJLXi00hd0Bt7zqvmQ==/202310139527255.jpg",
+  "逃跑计划": "https://p2.music.126.net/tX3d0EaSoJ7KZDhct7OU0Q==/109951169989621813.jpg",
+  "时代少年团": "https://p1.music.126.net/cHzMOGfNQZcN7-zRuOF-AQ==/109951174375609749.jpg",
+  "信乐团": "https://p2.music.126.net/-xk6EYelROJdgf7qeJJdAA==/756463999935604.jpg",
+  "零点乐队": "https://p1.music.126.net/CBBviK0JkCNoZhO-mcx0Bw==/6620159510950495.jpg",
+  "BLACKPINK": "https://p2.music.126.net/apNci4yJmOjXx8S2WysblA==/109951172945544041.jpg",
+  "BIGBANG": "https://p2.music.126.net/QVQpxgo8l_DngBE00XI1Eg==/109951173904585046.jpg",
+  "EXO": "https://p2.music.126.net/3O_25Mu9Cb8Ad1g6xnHmFA==/109951174389058503.jpg",
+  "Taylor Swift": "https://p1.music.126.net/QcYPQQAIF-UM1iwSngJdsg==/109951173999862069.jpg",
+  "Adele": "https://p2.music.126.net/oqJkk-t7S72ivIq_S2KAlw==/109951172373870907.jpg",
+  "Ed Sheeran": "https://p1.music.126.net/95HV6DpHf8-WL94kUVw_dQ==/109951171960890572.jpg",
+  "Bruno Mars": "https://p1.music.126.net/rrVvw4JN3wG068Rc1_TiEg==/109951172564285432.jpg",
+  "Justin Bieber": "https://p1.music.126.net/xFbZw1KLzMm1Lg1XM32Xjg==/109951171976088115.jpg",
+  "Eminem": "https://p2.music.126.net/DjWNd_S_YrUngocq71p5Qw==/109951172373876815.jpg",
+  "Coldplay": "https://p2.music.126.net/4qAM-CXepQXhlk_9YRb5eg==/109951170699827084.jpg",
+  "Maroon 5": "https://p2.music.126.net/0ENZXBSWep2BSOcZjt61rQ==/109951169421838180.jpg"
+};
   function artistTags(name) {
     if (ARTIST_TAGS[name]) return ARTIST_TAGS[name];
     if (/[\u3040-\u30ff\uac00-\ud7af]/.test(name)) return ["foreign"];
     if (/^[A-Za-z0-9 .'&\-]+$/.test(name) && /[A-Za-z]/.test(name)) return ["foreign"];
     return [];
   }
+  function fillArtistAv(av, a) {
+    av.innerHTML = "";
+    const url = ARTIST_PICS[a.name] || a.pic || "";
+    if (!url) { av.textContent = (a.name || "?").slice(0, 1); return; }
+    const img = el("img");
+    img.loading = "lazy";
+    img.decoding = "async";
+    img.alt = "";
+    img.src = url;
+    img.addEventListener("error", () => {
+      if (img.dataset.fb !== "1" && a.pic && a.pic !== url) {
+        img.dataset.fb = "1"; img.src = a.pic;
+      } else {
+        av.innerHTML = "";
+        av.textContent = (a.name || "?").slice(0, 1);
+      }
+    });
+    av.appendChild(img);
+  }
+
   function buildArtists() {
     if (S.artists && S.artists.length) return S.artists;
     const idx = S.index || [];
@@ -1177,8 +1344,7 @@
       const card = el("button", grid ? "artist-cell" : "artist-card");
       card.type = "button";
       const av = el("span", "ar-av");
-      if (a.pic) { const img = el("img"); img.loading = "lazy"; img.src = a.pic; img.alt = ""; av.appendChild(img); }
-      else av.textContent = a.name.slice(0, 1);
+      fillArtistAv(av, a);
       card.appendChild(av);
       card.appendChild(el("span", "ar-name", a.name));
       card.appendChild(el("span", "ar-n", a.n + " 首"));
@@ -1190,7 +1356,7 @@
   function openArtist(name) {
     const list = artistTracks(name);
     const a = buildArtists().find(x => x.name === name) || { pic: "" };
-    const pl = { key: "artist:" + name, name, desc: "歌手 · " + list.length + " 首", kind: "artist", server: "netease", id: "", pic: a.pic, round: true };
+    const pl = { key: "artist:" + name, name, desc: "歌手 · " + list.length + " 首", kind: "artist", server: "netease", id: "", pic: ARTIST_PICS[name] || a.pic, round: true };
     openListData(pl, list);
   }
 
@@ -1420,7 +1586,7 @@
     const refs = list.map(pl => {
       const card = el("button", "pl-card");
       card.type = "button";
-      const cover = coverImg(null, "pl-cover", pl.mark, true);
+      const cover = coverFor(pl, null, "pl-cover", pl.mark, true);
       card.appendChild(cover);
       card.appendChild(el("p", "pl-name", pl.name));
       card.appendChild(el("p", "pl-desc", pl.desc));
@@ -1439,7 +1605,8 @@
       if (token !== xspToken) return;
       const ref = refs.find(r => r.pl === pl);
       const tracks = memCache.get(pl.key) || [];
-      if (ref && tracks[0] && tracks[0].pic) {
+      const fixedCover = !!(PL_COVERS[pl.key] || pl.cover);
+      if (ref && !fixedCover && tracks[0] && tracks[0].pic) {
         ref.cover.innerHTML = `<img src="${tracks[0].pic}" alt="" loading="lazy">`;
       }
       if (ref) {
@@ -2789,7 +2956,7 @@
   function makePlResult(pl) {
     const card = el("button", "pl-result");
     card.type = "button";
-    card.appendChild(el("span", "plr-cover", pl.mark || "歌单"));
+    card.appendChild(coverFor(pl, null, "plr-cover", pl.mark || "歌单"));
     const main = el("span", "plr-main");
     main.appendChild(el("strong", null, pl.name));
     main.appendChild(el("em", null, plKindLabel(pl) + (pl.desc ? " · " + pl.desc : "")));
@@ -2853,8 +3020,7 @@
           const card = el("button", "artist-cell");
           card.type = "button";
           const av = el("span", "ar-av");
-          if (a.pic) { const img = el("img"); img.loading = "lazy"; img.src = a.pic; img.alt = ""; av.appendChild(img); }
-          else av.textContent = a.name.slice(0, 1);
+          fillArtistAv(av, a);
           card.appendChild(av);
           card.appendChild(el("span", "ar-name", a.name));
           card.appendChild(el("span", "ar-n", a.n + " 首"));

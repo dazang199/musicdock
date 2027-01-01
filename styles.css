@@ -1410,3 +1410,17 @@ html[data-skin="kuwo"] .rank-item {
   transition: transform .16s ease, box-shadow .16s ease;
 }
 html[data-skin="kuwo"] .rank-item:active { transform: scale(.992); }
+
+
+/* ==================== 4.21 有声/歌手/搜索封面统一 ==================== */
+html[data-skin="kuwo"] .plr-cover { overflow: hidden; }
+html[data-skin="kuwo"] .plr-cover img {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+}
+html[data-skin="kuwo"] .plr-cover.is-ph {
+  border-color: transparent;
+  background: linear-gradient(135deg, #ff9a62, #ff6a3d);
+}
+html[data-skin="kuwo"] .plr-cover.is-ph .pl-mark {
+  color: #fff; font-weight: 800; font-size: 16px; letter-spacing: 0;
+}
