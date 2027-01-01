@@ -8,7 +8,7 @@
     "https://api.injahow.cn/meting/"
   ];
 
-  const VERSION = "4.24";
+  const VERSION = "4.25";
 
   const ALL = [
     /* ---- 榜单：进轻索引，首屏必拉 ---- */
@@ -1605,8 +1605,8 @@
   function plKindLabel(p) { return (p && (p.cat || PL_KIND_LABEL[p.kind])) || "歌单"; }
   const SEG_NAME = {
     xs:     { unit: "段", head: "全部段子", sub: "郭德纲于谦 · 德云社 · 侯宝林等名家" },
-    ps:     { unit: "回", head: "全部回目", sub: "连丽如 · 王玥波 · 刘宝瑞 · 孙刚" },
-    book:   { unit: "集", head: "全部图书", sub: "盗墓悬疑 · 名著历史 · 百家讲坛" },
+    ps:     { unit: "回", head: "全部评书", sub: "袁阔成 · 单田芳 · 刘兰芳 · 连丽如等名家" },
+    book:   { unit: "集", head: "全部图书", sub: "神医嫡女 · 鬼吹灯 · 盗墓悬疑 · 名著历史" },
     course: { unit: "讲", head: "全部课程", sub: "国学经典 · 人生哲学 · 创业演讲" },
     pod:    { unit: "期", head: "全部节目", sub: "深夜电台 · 故事杂谈" }
   };
@@ -1625,11 +1625,75 @@
     renderXsp();
   }
 
+  // 4.25 传奇书场按类融入有声页：相声/评书/图书 顶部横滑专区
+  const LG_RAIL_MAP = {
+    xs: { t: "crosstalk", title: "传奇书场 · 相声名家" },
+    ps: { t: "storytelling", title: "传奇书场 · 名家评书" },
+    book: { t: "audiobooks", title: "传奇书场 · 有声小说" }
+  };
+  function renderLgRail(xseg) {
+    const wrap = $("#lgRailWrap");
+    if (!wrap) return;
+    const cfg = LG_RAIL_MAP[xseg];
+    if (!cfg) { wrap.hidden = true; return; }
+    const sg = LG.cat.sg;
+    let list = (LG.cat.albums || []).filter(a => {
+      if (a.t !== cfg.t) return false;
+      // 评书 tab 顶部 hero 已主推三国，横滑里去重
+      if (cfg.t === "storytelling" && sg && a.i === sg.i) return false;
+      // 只推荐已内置集数、可直接播放的；源站未开放集数的不占推荐位
+      const fi0 = lgFull(a.i);
+      return !!(fi0 && fi0.e && fi0.e.length);
+    });
+    list = list.slice().sort((a, b) => (b.v || 0) - (a.v || 0)).slice(0, 12);
+    if (!list.length) { wrap.hidden = true; return; }
+    wrap.hidden = false;
+    const title = $("#lgRailTitle");
+    if (title) title.textContent = cfg.title;
+    const box = $("#lgRail");
+    if (!box) return;
+    box.innerHTML = "";
+    list.forEach(a => {
+      const fi = lgFull(a.i);
+      let cont = null;
+      try {
+        const pp = S.prog && S.prog["lg:" + a.i];
+        if (pp && pp.pos > 5 && !(pp.dur > 30 && pp.pos > pp.dur - 8)) cont = pp;
+      } catch (_) {}
+      const c = el("button", "xs-card");
+      c.type = "button";
+      const cover = el("span", "xs-cover");
+      cover.style.overflow = "hidden";
+      const img = document.createElement("img");
+      img.loading = "lazy";
+      img.src = lgPic(a.p);
+      img.alt = "";
+      img.addEventListener("error", () => {
+        img.remove();
+        cover.classList.add("is-ph");
+        cover.textContent = (a.n || "书").slice(0, 1);
+      });
+      cover.appendChild(img);
+      c.appendChild(cover);
+      c.appendChild(el("p", "xs-name", a.n));
+      let tip;
+      if (cont) tip = "继续 · " + (cont.name || "接着听");
+      else {
+        const eps = fi && fi.e && fi.e.length ? fi.e.length : 0;
+        tip = [fi && fi.a ? fi.a : "", eps ? eps + "集" : ""].filter(Boolean).join(" · ") || "传奇书场";
+      }
+      c.appendChild(el("p", "xs-tip" + (cont ? " is-cont" : ""), tip));
+      c.addEventListener("click", () => openLegendAlbum(a.i));
+      box.appendChild(c);
+    });
+  }
+
   async function renderXsp() {
     const seg = xspSeg;
     const token = ++xspToken;
     const meta = SEG_NAME[seg] || SEG_NAME.xs;
     const grid = $("#xsGrid");
+    renderLgRail(seg);
     const list = ALL.filter(x => x.kind === seg).sort((a, b) => {
       const ya = AUDIO_YUE.has(a.key) ? 1 : 0, yb = AUDIO_YUE.has(b.key) ? 1 : 0;
       if (ya !== yb) return ya - yb;
@@ -2060,6 +2124,14 @@
       const act = b.dataset.lg;
       if (act === "back") showView("xsp");
       else if (act === "more") showView("lg");
+      else if (act === "rail-more") {
+        const map = { xs: "crosstalk", ps: "storytelling", book: "audiobooks" };
+        LG.seg = map[xspSeg] || "storytelling";
+        LG.q = "";
+        const si = $("#lgSearch");
+        if (si) si.value = "";
+        showView("lg");
+      }
       else if (act === "open-sg") openLegendAlbum(LG.cat.sg.i);
       else if (act === "seg") { LG.seg = b.dataset.t; renderLegend(); }
     });

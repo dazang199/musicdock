@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>音乐坞 · 随身版</title>
-<meta name="description" content="音乐坞随身版 4.24：传奇书场全站集表内置秒开，袁阔成《三国演义》366回及评书小说相声音乐233部，支持选集续播与播放地址记忆。">
+<meta name="description" content="音乐坞随身版 4.25：传奇评书、小说、相声按类融入有声书场，袁阔成三国366回与218部名家有声全集，支持续播提示、播讲人搜索与选集。">
 <meta name="theme-color" content="#0f1013" id="themeColor">
 <link rel="preconnect" href="https://api.qijieya.cn" crossorigin>
 <link rel="dns-prefetch" href="https://api.qijieya.cn">
@@ -225,6 +225,10 @@
       <button class="seg" data-seg="course" type="button">课堂</button>
       <button class="seg" data-seg="pod" type="button">播客</button>
     </div>
+    <div class="lg-rail-wrap" id="lgRailWrap" hidden>
+      <div class="sec-head"><h2 id="lgRailTitle">传奇书场 · 名家原声</h2><button class="link-btn" data-lg="rail-more" type="button">全部 ›</button></div>
+      <div class="hscroll" id="lgRail"></div>
+    </div>
     <div class="grid2" id="xsGrid"></div>
     <div class="sec-head"><h2 id="xsAllHead">全部段子</h2><span class="sec-tip" id="xsCount">—</span></div>
     <div class="track-list" id="xsTracks"></div>
@@ -237,7 +241,7 @@
       <h1>传奇书场</h1>
       <p class="page-sub">袁阔成等名家 · 评书 / 小说 / 相声 / 音乐</p>
     </div>
-    <input id="lgSearch" class="lg-search" type="search" placeholder="搜书名，如 三国、白眉大侠、盗墓">
+    <input id="lgSearch" class="lg-search" type="search" placeholder="搜书名或播讲人，如 三国、白眉大侠、单田芳、郭德纲">
     <div class="seg-row seg-scroll" id="lgSeg"></div>
     <div class="grid2" id="lgGrid"></div>
   </section>
@@ -418,10 +422,10 @@
 
     <div class="set-block">
       <h3>关于</h3>
-      <div class="row-line"><span>版本</span><span class="muted" id="verTxt">4.24</span></div>
+      <div class="row-line"><span>版本</span><span class="muted" id="verTxt">4.25</span></div>
       <div class="row-line"><span>离线外壳</span><button class="link-btn" id="checkUpdate" type="button">检查更新</button></div>
       <div class="row-line"><span>强制刷新</span><button class="link-btn" id="hardReload" type="button">清缓存并重载</button></div>
-      <p class="about">音乐坞 · 随身版 4.24（传奇书场全量版）<br>音乐来自公开镜像、有声来自公开站点，仅供个人试听；喜欢请支持正版。</p>
+      <p class="about">音乐坞 · 随身版 4.25（名家有声融入版）<br>音乐来自公开镜像、有声来自公开站点，仅供个人试听；喜欢请支持正版。</p>
     </div>
   </section>
 
