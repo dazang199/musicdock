@@ -8,7 +8,7 @@
     "https://api.injahow.cn/meting/"
   ];
 
-  const VERSION = "4.21";
+  const VERSION = "4.22";
 
   const ALL = [
     /* ---- 榜单：进轻索引，首屏必拉 ---- */
@@ -79,26 +79,26 @@
     { key: "kids",    name: "儿歌童谣",     mark: "童", server: "netease", id: "5015312150",  desc: "亲子必备",    kind: "cat", cat: "儿歌",  tier: "shard" },
 
     /* ---- 有声：相声 ---- */
-    { key: "xs1",     name: "郭德纲相声·高清合集", mark: "相", server: "netease", id: "10138407003", desc: "33 段 · 高清无杂音", kind: "xs", tier: "light" },
-    { key: "xs2",     name: "睡觉必备·郭德纲于谦", mark: "眠", server: "netease", id: "9698780885",  desc: "135 段 · 助眠", kind: "xs", tier: "shard" },
-    { key: "xs3",     name: "郭德纲于谦相声", mark: "纲", server: "netease", id: "2501432595",  desc: "152 段 · 合集", kind: "xs", tier: "shard" },
-    { key: "xs4",     name: "相声小品大杂烩", mark: "烩", server: "netease", id: "573211262",   desc: "533 段 · 杂选", kind: "xs", tier: "shard" },
+    { key: "xs1",     name: "郭德纲相声·高清合集", mark: "相", server: "netease", id: "10138407003", desc: "高清现场 · 郭德纲", kind: "xs", tier: "light" },
+    { key: "xs2",     name: "睡觉必备·郭德纲于谦", mark: "眠", server: "netease", id: "9698780885",  desc: "助眠长段 · 郭德纲于谦", kind: "xs", tier: "shard" },
+    { key: "xs3",     name: "郭德纲于谦相声", mark: "纲", server: "netease", id: "2501432595",  desc: "经典对口合集", kind: "xs", tier: "shard" },
+    { key: "xs4",     name: "相声小品大杂烩", mark: "烩", server: "netease", id: "573211262",   desc: "相声小品名家杂选", kind: "xs", tier: "shard" },
 
     /* ---- 有声：评书 ---- */
-    { key: "ps1",     name: "三国演义·评书",  mark: "国", server: "netease", id: "114533768",  desc: "78 回 · 张悦楷", kind: "ps", tier: "shard" },
-    { key: "ps2",     name: "评书·红楼梦",    mark: "红", server: "netease", id: "20102250",   desc: "102 回 · 名著", kind: "ps", tier: "shard" },
-    { key: "ps3",     name: "刘宝瑞单口",     mark: "瑞", server: "netease", id: "742758013",  desc: "45 段 · 老录音", kind: "ps", tier: "shard" },
-    { key: "ps4",     name: "白眉大侠·评书",  mark: "眉", server: "netease", id: "397419852",  desc: "128 回 · 武侠", kind: "ps", tier: "shard" },
-    { key: "ps5",     name: "资治通鉴·评书版", mark: "鉴", server: "netease", id: "8433775639", desc: "120 讲 · 历史", kind: "ps", tier: "shard" },
+    { key: "ps1",     name: "三国演义·张悦楷（粤语）",  mark: "国", server: "netease", id: "114533768",  desc: "粤语讲古 · 张悦楷", kind: "ps", tier: "shard" },
+    { key: "ps2",     name: "红楼梦·连丽如评书",    mark: "红", server: "netease", id: "20102250",   desc: "连丽如评书《红楼梦》", kind: "ps", tier: "shard" },
+    { key: "ps3",     name: "刘宝瑞单口",     mark: "瑞", server: "netease", id: "742758013",  desc: "刘宝瑞经典单口", kind: "ps", tier: "shard" },
+    { key: "ps4",     name: "刘宝瑞单口·解学士假行家",  mark: "眉", server: "netease", id: "397419852",  desc: "刘宝瑞 · 解学士与假行家", kind: "ps", tier: "shard" },
+    { key: "ps5",     name: "资治通鉴·评书版", mark: "鉴", server: "netease", id: "8433775639", desc: "孙刚《新说资治通鉴》", kind: "ps", tier: "shard" },
 
     /* ---- 有声：听书 ---- */
-    { key: "bk1",     name: "有声数字图书馆",  mark: "书", server: "netease", id: "84453246",   desc: "102 集 · 诗文", kind: "book", tier: "shard" },
-    { key: "bk2",     name: "红楼梦听书",      mark: "梦", server: "netease", id: "3102107807", desc: "119 集 · 原著", kind: "book", tier: "shard" },
-    { key: "bk3",     name: "老梁讲历史",      mark: "史", server: "netease", id: "5311761399", desc: "139 集 · 历史", kind: "book", tier: "shard" },
-    { key: "bk4",     name: "盗墓笔记·藏海花", mark: "墓", server: "netease", id: "2235376725", desc: "256 集 · 悬疑", kind: "book", tier: "shard" },
-    { key: "bk5",     name: "金庸古龙有声小说", mark: "侠", server: "netease", id: "2235423289", desc: "1000 集 · 武侠", kind: "book", tier: "shard" },
-    { key: "bk6",     name: "儿童睡前故事",    mark: "童", server: "netease", id: "7526284628", desc: "317 集 · 亲子", kind: "book", tier: "shard" },
-    { key: "bk7",     name: "中国史·听书",     mark: "中", server: "netease", id: "157531587",  desc: "121 讲 · 通史", kind: "book", tier: "shard" },
+    { key: "bk1",     name: "古诗文诵读·有声图书馆",  mark: "书", server: "netease", id: "84453246",   desc: "古诗词文诵读", kind: "book", tier: "shard" },
+    { key: "bk2",     name: "红楼梦听书",      mark: "梦", server: "netease", id: "3102107807", desc: "连丽如《红楼梦》原著", kind: "book", tier: "shard" },
+    { key: "bk3",     name: "老梁讲历史",      mark: "史", server: "netease", id: "5311761399", desc: "梁宏达讲历史", kind: "book", tier: "shard" },
+    { key: "bk4",     name: "盗墓笔记·藏海花", mark: "墓", server: "netease", id: "2235376725", desc: "南派三叔《藏海花》", kind: "book", tier: "shard" },
+    { key: "bk5",     name: "卫斯理与原振侠·科幻有声", mark: "侠", server: "netease", id: "2235423289", desc: "倪匡科幻 · 卫斯理与原振侠", kind: "book", tier: "shard" },
+    { key: "bk6",     name: "儿童睡前故事",    mark: "童", server: "netease", id: "7526284628", desc: "亲子睡前故事", kind: "book", tier: "shard" },
+    { key: "bk7",     name: "资治通鉴·孙刚通史",     mark: "中", server: "netease", id: "157531587",  desc: "孙刚《资治通鉴》通史", kind: "book", tier: "shard" },
     /* ---- 4.15 华语经典与歌手扩充（曲目已核对） ---- */
     { key: "c415s0", name: "华语经典老歌·金曲500首", mark: "华", server: "netease", id: "144510597", desc: "约 522 首", kind: "cat", cat: "怀旧", tier: "shard" },
     { key: "c415s1", name: "708090年代经典老歌", mark: "旧", server: "netease", id: "6724358661", desc: "约 1000 首", kind: "cat", cat: "怀旧", tier: "shard" },
@@ -118,43 +118,43 @@
     { key: "c415s15", name: "李宗盛写的歌·原唱", mark: "李", server: "netease", id: "2730292381", desc: "约 138 首", kind: "cat", cat: "怀旧", tier: "shard" },
 
     /* ---- 4.15 相声 / 郭德纲单口扩充 ---- */
-    { key: "c415x0", name: "相声大师经典大全·侯宝林等", mark: "师", server: "netease", id: "6847146735", desc: "约 557 段 · 相声", kind: "xs", tier: "shard" },
-    { key: "c415x1", name: "德云社相声小集", mark: "社", server: "netease", id: "2512179117", desc: "约 351 段 · 相声", kind: "xs", tier: "shard" },
-    { key: "c415x2", name: "德云社郭德纲相声全收录", mark: "集", server: "netease", id: "2662853395", desc: "约 478 段 · 相声", kind: "xs", tier: "shard" },
-    { key: "c415x3", name: "郭德纲相声专场", mark: "专", server: "netease", id: "950162032", desc: "约 165 段 · 相声", kind: "xs", tier: "shard" },
-    { key: "c415x4", name: "郭德纲单口·解学士", mark: "口", server: "netease", id: "2836793502", desc: "约 72 段 · 相声", kind: "xs", tier: "shard" },
-    { key: "c415x5", name: "郭德纲于谦助眠相声", mark: "眠", server: "netease", id: "14258020657", desc: "约 55 段 · 相声", kind: "xs", tier: "shard" },
-    { key: "c415x6", name: "郭德纲于谦经典对口", mark: "于", server: "netease", id: "787009964", desc: "约 45 段 · 相声", kind: "xs", tier: "shard" },
-    { key: "c415x7", name: "郭德纲单口相声精选", mark: "选", server: "netease", id: "8890655930", desc: "约 20 段 · 相声", kind: "xs", tier: "shard" },
+    { key: "c415x0", name: "相声大师经典大全·侯宝林等", mark: "师", server: "netease", id: "6847146735", desc: "侯宝林等名家相声", kind: "xs", tier: "shard" },
+    { key: "c415x1", name: "德云社相声小集", mark: "社", server: "netease", id: "2512179117", desc: "德云社相声精选", kind: "xs", tier: "shard" },
+    { key: "c415x2", name: "德云社郭德纲相声全收录", mark: "集", server: "netease", id: "2662853395", desc: "郭德纲相声全收录", kind: "xs", tier: "shard" },
+    { key: "c415x3", name: "郭德纲相声专场", mark: "专", server: "netease", id: "950162032", desc: "郭德纲专场", kind: "xs", tier: "shard" },
+    { key: "c415x4", name: "郭德纲单口·解学士", mark: "口", server: "netease", id: "2836793502", desc: "郭德纲单口《解学士》", kind: "xs", tier: "shard" },
+    { key: "c415x5", name: "郭德纲于谦助眠相声", mark: "眠", server: "netease", id: "14258020657", desc: "郭德纲于谦助眠", kind: "xs", tier: "shard" },
+    { key: "c415x6", name: "郭德纲于谦经典对口", mark: "于", server: "netease", id: "787009964", desc: "郭德纲于谦经典对口", kind: "xs", tier: "shard" },
+    { key: "c415x7", name: "郭德纲单口相声精选", mark: "选", server: "netease", id: "8890655930", desc: "郭德纲单口精选", kind: "xs", tier: "shard" },
 
     /* ---- 4.15 评书扩充 ---- */
-    { key: "c415p0", name: "三国演义·张悦楷（完整版）", mark: "粤", server: "netease", id: "109724238", desc: "约 158 回 · 评书", kind: "ps", tier: "shard" },
-    { key: "c415p1", name: "王玥波·三盗九龙杯", mark: "玥", server: "netease", id: "20799860", desc: "约 67 回 · 评书", kind: "ps", tier: "shard" },
+    { key: "c415p0", name: "三国演义·张悦楷完整版（粤语）", mark: "粤", server: "netease", id: "109724238", desc: "粤语完整版 · 张悦楷", kind: "ps", tier: "shard" },
+    { key: "c415p1", name: "王玥波·三盗九龙杯", mark: "玥", server: "netease", id: "20799860", desc: "王玥波《三盗九龙杯》", kind: "ps", tier: "shard" },
 
     /* ---- 4.15 讲史听书扩充 ---- */
-    { key: "c415b0", name: "纪连海·正说清朝二十四臣", mark: "清", server: "netease", id: "2038833869", desc: "约 301 讲 · 听书", kind: "book", tier: "shard" },
-    { key: "c415b1", name: "易中天品三国", mark: "三", server: "netease", id: "2430420749", desc: "约 75 讲 · 听书", kind: "book", tier: "shard" },
-    { key: "c415b2", name: "老梁说神话奇闻", mark: "梁", server: "netease", id: "2243637106", desc: "约 196 讲 · 听书", kind: "book", tier: "shard" },
+    { key: "c415b0", name: "纪连海·正说清朝二十四臣", mark: "清", server: "netease", id: "2038833869", desc: "纪连海正说清朝二十四臣", kind: "book", tier: "shard" },
+    { key: "c415b1", name: "易中天品三国", mark: "三", server: "netease", id: "2430420749", desc: "易中天品三国", kind: "book", tier: "shard" },
+    { key: "c415b2", name: "老梁说神话奇闻", mark: "梁", server: "netease", id: "2243637106", desc: "老梁说神话奇闻", kind: "book", tier: "shard" },
 
     /* ---- 4.17 逐首核验扩充：单口/评书/图书/课堂/播客 ---- */
-    { key: "c417x0", name: "济公传·郭德纲单口", mark: "济", server: "netease", id: "6649459645", desc: "约 50 段 · 单口相声", kind: "xs", tier: "shard" },
-    { key: "c417x1", name: "郭德纲单口短篇集", mark: "短", server: "netease", id: "7227139356", desc: "黄半仙·连升三级等 28 段", kind: "xs", tier: "shard" },
-    { key: "c417x2", name: "经典相声·满腹经纶", mark: "经", server: "netease", id: "111501027", desc: "约 698 段 · 名家相声", kind: "xs", tier: "shard" },
-    { key: "c417p0", name: "王玥波·聊斋短篇与隋唐", mark: "玥", server: "netease", id: "78494737", desc: "约 50 回 · 评书", kind: "ps", tier: "shard" },
-    { key: "c417b0", name: "茅山后裔·有声小说", mark: "茅", server: "netease", id: "3086519431", desc: "约 269 集 · 悬疑探险", kind: "book", tier: "shard" },
-    { key: "c417b1", name: "百家讲坛全集", mark: "百", server: "netease", id: "10067911784", desc: "约 350 讲 · 历史人文", kind: "book", tier: "shard" },
-    { key: "c417b2", name: "中国历史神话故事", mark: "神", server: "netease", id: "6720380254", desc: "约 54 集 · 上古故事", kind: "book", tier: "shard" },
-    { key: "c417c0", name: "中文励志演讲精选", mark: "励", server: "netease", id: "5398826982", desc: "约 71 讲 · 成长演讲", kind: "course", tier: "shard" },
-    { key: "c417c1", name: "罗翔谈人生与哲学", mark: "哲", server: "netease", id: "7572742321", desc: "约 30 讲 · 人生哲思", kind: "course", tier: "shard" },
-    { key: "c417c2", name: "马云创业演讲", mark: "创", server: "netease", id: "407609271", desc: "9 讲 · 创业经营", kind: "course", tier: "shard" },
-    { key: "c417d0", name: "情感FM·电台故事", mark: "情", server: "netease", id: "2405999443", desc: "约 116 期 · 深夜电台", kind: "pod", tier: "shard" },
-    { key: "c417d1", name: "小沈龙脱口秀", mark: "脱", server: "netease", id: "5047434874", desc: "22 期 · 脱口秀", kind: "pod", tier: "shard" },
+    { key: "c417x0", name: "济公传·林兆明（粤语）", mark: "济", server: "netease", id: "6649459645", desc: "粤语讲古 · 林兆明", kind: "xs", tier: "shard" },
+    { key: "c417x1", name: "刘宝瑞单口·黄半仙连升三级", mark: "短", server: "netease", id: "7227139356", desc: "刘宝瑞单口经典", kind: "xs", tier: "shard" },
+    { key: "c417x2", name: "经典相声·满腹经纶", mark: "经", server: "netease", id: "111501027", desc: "苗阜王声等名家相声", kind: "xs", tier: "shard" },
+    { key: "c417p0", name: "王玥波·聊斋短篇与隋唐", mark: "玥", server: "netease", id: "78494737", desc: "王玥波聊斋与隋唐", kind: "ps", tier: "shard" },
+    { key: "c417b0", name: "茅山后裔·有声小说", mark: "茅", server: "netease", id: "3086519431", desc: "周铁叶欣《茅山后裔》", kind: "book", tier: "shard" },
+    { key: "c417b1", name: "百家讲坛全集", mark: "百", server: "netease", id: "10067911784", desc: "百家讲坛名家合集", kind: "book", tier: "shard" },
+    { key: "c417b2", name: "中国历史神话故事", mark: "神", server: "netease", id: "6720380254", desc: "中国上古神话故事", kind: "book", tier: "shard" },
+    { key: "c417c0", name: "开讲啦·名人演讲", mark: "励", server: "netease", id: "5398826982", desc: "撒贝宁主持 · 名人演讲", kind: "course", tier: "shard" },
+    { key: "c417c1", name: "罗翔谈人生与哲学", mark: "哲", server: "netease", id: "7572742321", desc: "罗翔谈人生与法治", kind: "course", tier: "shard" },
+    { key: "c417c2", name: "马云创业经营解读", mark: "创", server: "netease", id: "407609271", desc: "马云创业经营解读", kind: "course", tier: "shard" },
+    { key: "c417d0", name: "情感FM·电台故事", mark: "情", server: "netease", id: "2405999443", desc: "深夜情感电台", kind: "pod", tier: "shard" },
+    { key: "c417d1", name: "老梁故事汇", mark: "脱", server: "netease", id: "5047434874", desc: "梁宏达 · 奇闻百态", kind: "pod", tier: "shard" },
 
     /* ---- 4.18 二轮逐首核验：经典相声/国学/历史 ---- */
-    { key: "c418x0", name: "相声大师经典合集", mark: "老", server: "netease", id: "5442855486", desc: "约 83 段 · 小偷公司·虎口遐想", kind: "xs", tier: "shard" },
-    { key: "c418x1", name: "春晚相声小品合集", mark: "晚", server: "netease", id: "6885529988", desc: "约 59 段 · 经典小品", kind: "xs", tier: "shard" },
-    { key: "c418c0", name: "道德经诵读版", mark: "道", server: "netease", id: "10078841012", desc: "81 章 · 国学经典", kind: "course", tier: "shard" },
-    { key: "c418b0", name: "中国历史人物故事", mark: "人", server: "netease", id: "7762041220", desc: "约 50 集 · 帝王名士", kind: "book", tier: "shard" },
+    { key: "c418x0", name: "相声大师经典合集", mark: "老", server: "netease", id: "5442855486", desc: "小偷公司·虎口遐想等经典", kind: "xs", tier: "shard" },
+    { key: "c418x1", name: "春晚相声小品合集", mark: "晚", server: "netease", id: "6885529988", desc: "春晚经典小品", kind: "xs", tier: "shard" },
+    { key: "c418c0", name: "道德经诵读版", mark: "道", server: "netease", id: "10078841012", desc: "《道德经》诵读", kind: "course", tier: "shard" },
+    { key: "c418b0", name: "中国历史人物故事", mark: "人", server: "netease", id: "7762041220", desc: "历代帝王名士故事", kind: "book", tier: "shard" },
   ];
 
   /* 歌单广场分类的固定顺序 */
@@ -1543,17 +1543,66 @@
   /* ---------------- 有声：相声 / 评书 / 听书 ---------------- */
   let xspToken = 0;
   let xspSeg = "xs";
+  /* 4.22 有声分类内热度（网易云歌单播放量，构建期固化）与粤语版本沉底 */
+  const AUDIO_HOT = {
+  "xs1": 17210,
+  "xs2": 315326,
+  "xs3": 6869756,
+  "xs4": 13799,
+  "ps1": 11200,
+  "ps2": 181854,
+  "ps3": 15286,
+  "ps4": 5966,
+  "ps5": 73456,
+  "bk1": 2787,
+  "bk2": 366906,
+  "bk3": 64607,
+  "bk4": 1044681,
+  "bk5": 16546,
+  "bk6": 30020,
+  "bk7": 576927,
+  "c415x0": 101067,
+  "c415x1": 7296789,
+  "c415x2": 1878355,
+  "c415x3": 2287353,
+  "c415x4": 574,
+  "c415x5": 23602,
+  "c415x6": 15175844,
+  "c415x7": 36887,
+  "c415p0": 3106,
+  "c415p1": 56102,
+  "c415b0": 75338,
+  "c415b1": 15660,
+  "c415b2": 10183,
+  "c417x0": 25606,
+  "c417x1": 21557,
+  "c417x2": 370379,
+  "c417p0": 74,
+  "c417b0": 33199,
+  "c417b1": 50986,
+  "c417b2": 8692,
+  "c417c0": 39701,
+  "c417c1": 4585,
+  "c417c2": 79576,
+  "c417d0": 3703429,
+  "c417d1": 191119,
+  "c418x0": 47181,
+  "c418x1": 14749,
+  "c418c0": 468685,
+  "c418b0": 12959
+};
+  const AUDIO_YUE = new Set(["ps1", "c415p0", "c417x0"]);
   const AUDIO_KINDS = ["xs", "ps", "book", "course", "pod"];
   const AUDIO_KIND_LABEL = { xs: "相声", ps: "评书", book: "图书", course: "课堂", pod: "播客" };
   const PL_KIND_LABEL = Object.assign(
     { rank: "榜单", cat: "歌单", artist: "歌手" }, AUDIO_KIND_LABEL);
   function plKindLabel(p) { return (p && (p.cat || PL_KIND_LABEL[p.kind])) || "歌单"; }
   const SEG_NAME = {
-    xs:     { unit: "段", head: "全部段子", sub: "郭德纲 · 于谦 · 单口与对口" },
-    ps:     { unit: "回", head: "全部回目", sub: "王玥波 · 刘宝瑞 · 评书经典" },
-    book:   { unit: "集", head: "全部图书", sub: "名著 · 历史 · 悬疑 · 百家讲坛" },
-    course: { unit: "讲", head: "全部课程", sub: "个人成长 · 人生哲学 · 励志演讲" },
-    pod:    { unit: "期", head: "全部节目", sub: "情感电台 · 脱口秀 · 播客" }
+    xs:     { unit: "段", head: "全部段子", sub: "郭德纲于谦 · 德云社 · 侯宝林等名家" },
+    ps:     { unit: "回", head: "全部回目", sub: "连丽如 · 王玥波 · 刘宝瑞 · 孙刚" },
+    book:   { unit: "集", head: "全部图书", sub: "盗墓悬疑 · 名著历史 · 百家讲坛" },
+    course: { unit: "讲", head: "全部课程", sub: "国学经典 · 人生哲学 · 创业演讲" },
+    pod:    { unit: "期", head: "全部节目", sub: "深夜电台 · 故事杂谈" }
   };
   function kindByCtx() {
     const k = S.ctxKey;
@@ -1574,7 +1623,11 @@
     const token = ++xspToken;
     const meta = SEG_NAME[seg] || SEG_NAME.xs;
     const grid = $("#xsGrid");
-    const list = ALL.filter(x => x.kind === seg);
+    const list = ALL.filter(x => x.kind === seg).sort((a, b) => {
+      const ya = AUDIO_YUE.has(a.key) ? 1 : 0, yb = AUDIO_YUE.has(b.key) ? 1 : 0;
+      if (ya !== yb) return ya - yb;
+      return (AUDIO_HOT[b.key] || 0) - (AUDIO_HOT[a.key] || 0);
+    });
 
     grid.innerHTML = "";
     $("#xsAllHead").textContent = meta.head;
