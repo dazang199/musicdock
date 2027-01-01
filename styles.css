@@ -1308,3 +1308,61 @@ html[data-skin="kuwo"] .rank-card .rank-cover {
 html[data-skin="kuwo"] .pl-card:active .pl-cover,
 html[data-skin="kuwo"] .xs-card:active .xs-cover { transform: scale(.97); }
 html[data-skin="kuwo"] .pl-name, html[data-skin="kuwo"] .xs-name { font-weight: 700; }
+
+/* ==================== 4.19 首页封面与排版精修 ==================== */
+html[data-skin="kuwo"] .pl-card .pl-cover,
+html[data-skin="kuwo"] .rank-card .rank-cover,
+html[data-skin="kuwo"] .xs-card .xs-cover {
+  border-radius: 14px;
+  box-shadow: 0 8px 20px rgba(22, 26, 33, .10), inset 0 0 0 1px rgba(20, 24, 30, .05);
+}
+/* 标题单行、描述省略，卡片文字区整齐对齐 */
+html[data-skin="kuwo"] .pl-name {
+  display: block; margin-top: 9px; font-size: 14px; font-weight: 700; line-height: 1.35;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; -webkit-line-clamp: unset;
+}
+html[data-skin="kuwo"] .pl-desc {
+  margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+html[data-skin="kuwo"] .rank-name {
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 700;
+}
+html[data-skin="kuwo"] .rank-tip {
+  display: block; max-width: 132px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+/* 播放量胶囊：加深毛玻璃，弱网/亮图上也清晰 */
+html[data-skin="kuwo"] .pl-count {
+  right: 8px; bottom: 8px; padding: 3px 8px; font-weight: 600;
+  background: rgba(12, 14, 18, .46);
+  -webkit-backdrop-filter: blur(8px) saturate(1.2);
+  backdrop-filter: blur(8px) saturate(1.2);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .18);
+}
+/* 首页大 banner：统一深色底、多层遮罩与投影，文字更稳 */
+html[data-skin="kuwo"] .banner-card {
+  border-radius: 18px;
+  background: linear-gradient(135deg, #3b4252, #232733);
+  box-shadow: 0 14px 30px rgba(22, 26, 33, .16);
+}
+html[data-skin="kuwo"] .banner-card::after {
+  background:
+    linear-gradient(90deg, rgba(14, 17, 23, .82) 0%, rgba(14, 17, 23, .50) 46%, rgba(14, 17, 23, .12) 78%, rgba(14, 17, 23, .30) 100%),
+    linear-gradient(0deg, rgba(14, 17, 23, .38), rgba(14, 17, 23, 0) 46%);
+}
+html[data-skin="kuwo"] .bn-tag {
+  font-weight: 600; letter-spacing: .3px;
+  background: rgba(255, 255, 255, .16);
+  border: 1px solid rgba(255, 255, 255, .26);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+}
+html[data-skin="kuwo"] .bn-name {
+  font-size: 22px; font-weight: 800; letter-spacing: -.5px;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, .40);
+}
+html[data-skin="kuwo"] .bn-sub { color: rgba(255, 255, 255, .84); }
+html[data-skin="kuwo"] .bn-go {
+  font-weight: 700; padding: 7px 16px; margin-top: 8px;
+  box-shadow: 0 8px 18px rgba(255, 138, 42, .38);
+}
+html[data-skin="kuwo"] .bn-go:active { transform: scale(.96); }

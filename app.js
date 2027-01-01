@@ -8,7 +8,7 @@
     "https://api.injahow.cn/meting/"
   ];
 
-  const VERSION = "4.18";
+  const VERSION = "4.19";
 
   const ALL = [
     /* ---- 榜单：进轻索引，首屏必拉 ---- */
@@ -528,6 +528,49 @@
     return d;
   }
 
+  /* 4.19 首页核心歌单/榜单：构建期固化的网易云官方歌单封面。
+     浏览器直连歌单详情有跨域限制，故写死稳定图床路径；加载失败自动降级。 */
+  const PL_COVERS = {
+    hot: "https://p1.music.126.net/0SUEG8yDACfx0Bw2MYFv4Q==/109951170048519512.jpg",
+    new: "https://p1.music.126.net/5guhqPBTcIrrhLBotgaT6w==/109951170048511751.jpg",
+    soar: "https://p1.music.126.net/rIi7Qzy2i2Y_1QD7cd0MYA==/109951170048506929.jpg",
+    origin: "https://p1.music.126.net/BaP9nrocNTL3gGThysv4eQ==/109951170091896587.jpg",
+    hxy: "https://p1.music.126.net/PrwoE137IF70yKfuDim9Xg==/109951171346478975.jpg",
+    folk: "https://p1.music.126.net/wldFtES1Cjnbqr5bjlqQbg==/18876415625841069.jpg",
+    light: "https://p1.music.126.net/lZBZqtcVv-QHw8m1KkEhaw==/109951170212138248.jpg",
+    eucl: "https://p1.music.126.net/2MsstS-M9w5-li0aRy3sUQ==/1380986606815861.jpg",
+    piano: "https://p1.music.126.net/vjNwfLpQujlshg6fkL4Y3w==/109951168233648405.jpg",
+    jp: "https://p1.music.126.net/Cfwj1OmWdV4puqjysTpyFA==/109951172787454843.jpg"
+  };
+  function markCoverPh(d, mark) {
+    d.innerHTML = "";
+    d.classList.add("is-ph");
+    let h = 0;
+    const ms = String(mark || "♪");
+    for (let i = 0; i < ms.length; i++) h = (h * 31 + ms.charCodeAt(i)) >>> 0;
+    d.dataset.tone = String(h % 6);
+    d.appendChild(el("span", "pl-mark", ms.slice(0, 1)));
+  }
+  /* 歌单封面优先级：官方歌单封面 → 首曲专辑图 → 自制渐变字卡 */
+  function coverFor(pl, list, cls, mark, eager) {
+    const url = (pl && (PL_COVERS[pl.key] || pl.cover)) || "";
+    if (!url) return coverImg(list && list[0], cls, mark, eager);
+    const d = el("div", cls || "pl-cover");
+    const img = el("img");
+    img.loading = eager ? "eager" : "lazy";
+    img.decoding = "async";
+    img.alt = "";
+    img.src = url;
+    img.addEventListener("error", () => {
+      if (img.dataset.stage === "track") { markCoverPh(d, mark); return; }
+      const tp = list && list[0] && list[0].pic;
+      if (tp) { img.dataset.stage = "track"; img.src = tp; }
+      else markCoverPh(d, mark);
+    });
+    d.appendChild(img);
+    return d;
+  }
+
   function skeletonCards(box, n, cls) {
     box.innerHTML = "";
     for (let i = 0; i < n; i++) box.appendChild(skNode(cls));
@@ -660,7 +703,8 @@
       const card = el("button", "banner-card");
       card.type = "button";
       const bg = el("span", "bn-bg");
-      if (list[0] && list[0].pic) bg.style.backgroundImage = `url("${list[0].pic}")`;
+      const burl = PL_COVERS[pl.key] || pl.cover || (list[0] && list[0].pic);
+      if (burl) bg.style.backgroundImage = `url("${burl}")`;
       card.appendChild(bg);
       const inn = el("span", "bn-in");
       inn.appendChild(el("span", "bn-tag", pl === byKey("hot") ? "热歌榜" : "精选歌单"));
@@ -813,7 +857,7 @@
       const list = (await safeLoad(pl)) || [];
       const card = el("button", "pl-card");
       card.type = "button";
-      const cover = coverImg(list[0], "pl-cover", pl.mark, true);
+      const cover = coverFor(pl, list, "pl-cover", pl.mark, true);
       const mask = el("span", "pl-mask");
       cover.appendChild(mask);
       const cnt = el("span", "pl-count");
@@ -841,7 +885,9 @@
       /* 同一首主打歌会出现在多个榜单，重复封面改成主题色字卡，避免一排长得一样 */
       const ckey = (list[0] && (list[0].name + "|" + list[0].artist)) || pl.name;
       let cover;
-      if (seenCover.has(ckey)) {
+      if (PL_COVERS[pl.key] || pl.cover) {
+        cover = coverFor(pl, list, "rank-cover", pl.mark, true);
+      } else if (seenCover.has(ckey)) {
         cover = el("div", "rank-cover rank-alt");
         cover.textContent = (pl.name || "榜").slice(0, 2);
         cover.setAttribute("aria-hidden", "true");
