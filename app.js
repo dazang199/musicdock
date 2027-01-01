@@ -8,7 +8,7 @@
     "https://api.injahow.cn/meting/"
   ];
 
-  const VERSION = "4.22";
+  const VERSION = "4.23";
 
   const ALL = [
     /* ---- 榜单：进轻索引，首屏必拉 ---- */
@@ -1148,6 +1148,7 @@
       card.addEventListener("click", () => openList(pl));
       placeCard(xsRow, card, picks.indexOf(pl));
     }));
+    try { xsRow.appendChild(lgHomeCard()); } catch (e) {}
   }
 
   /* ---------------- 歌手 ---------------- */
@@ -1434,7 +1435,7 @@
 
   async function openList(pl) {
     if (pl.kind === "artist") { openArtist(pl.name); return; }
-    showView("list");
+    showView("list");{const _ld=$("#listDl"),_fv=$("#listFav");if(_ld)_ld.style.display="";if(_fv)_fv.style.display="";}
     S.curList = pl;
     resetListTools();
     $("#listName").textContent = pl.name;
@@ -1461,7 +1462,7 @@
   }
 
   function openListData(pl, list) {
-    showView("list");
+    showView("list");{const _ld=$("#listDl"),_fv=$("#listFav");if(_ld)_ld.style.display="";if(_fv)_fv.style.display="";}
     S.curList = pl;
     resetListTools();
     $("#listName").textContent = pl.name;
@@ -1607,6 +1608,7 @@
   function kindByCtx() {
     const k = S.ctxKey;
     if (!k) return "";
+    if (String(k).indexOf("lg:") === 0) return S.lgKind || "ps";
     const p = ALL.find(x => x.key === k || ("id:" + x.id) === k);
     return p ? p.kind : "";
   }
@@ -1686,6 +1688,326 @@
   }
 
 
+  /* ================= 传奇书场音源（4.23） ================= */
+  const LG_BOOT = {"types":[{"a":"music","n":"音乐"},{"a":"audiobooks","n":"小说"},{"a":"storytelling","n":"评书"},{"a":"crosstalk","n":"相声"}],"albums":[{"i":"9d040570-1b2b-442c-b38d-08eb14e0787e","n":"月光","p":"/storage/20240915/Uw2gTzqsGE5JLI7CFiuJf5QfPmrvYaTvouTJjwa9.jpg","v":1190,"t":"music"},{"i":"9d040885-9bf3-4341-80ef-06eaf7d96322","n":"如愿","p":"/storage/20240915/fd4o1gJZIv6BC3mCvjLVcaRt1rN8jspeQUFld7KR.jpg","v":1113,"t":"music"},{"i":"9d34f8e3-0558-49a0-82c6-37f855b6cbc2","n":"香水有毒","p":"/storage/20241009/Gk2V7jqSw2kv8Dbp70zCnhmTcQBENv0WD7brufCM.jpg","v":991,"t":"music"},{"i":"9d0c8fd3-7b8c-45c8-999b-18f2901e1198","n":"梦醒时分","p":"/storage/20240919/GE4OgIGkE9cHnn9uS1GRRXthVpuNJFGiJBDU4EAS.jpg","v":977,"t":"music"},{"i":"9d00b0bc-5e41-442d-b766-ee93e51a9f04","n":"后来","p":"/storage/20240913/LIYrdpD0ws4MCtJPMlO8VxaJBnfWjV7Rktj9EgQL.jpg","v":966,"t":"music"},{"i":"9d06126a-1ad9-4989-bf9c-90b49b76cbf9","n":"我的未来不是梦","p":"/storage/20240916/stLA5iyBYIAZ10jcFHVjJErorjPjtZtCmlwfhxzk.jpg","v":938,"t":"music"},{"i":"9d0402b6-c6ec-45eb-b941-2baaea2f9730","n":"左手指月","p":"/storage/20240915/7Ii5CsRUpvsIMOgBBle2CqQ0h0MyOD3P9dgzdroo.jpg","v":861,"t":"music"},{"i":"9de25b80-cf99-4438-ae5e-00e85faa75ae","n":"白狐","p":"/storage/20250103/p5lhn6QZGd2zqHOiOQMvWPHSccYUsQeetWRbRzBg.jpg","v":858,"t":"music"},{"i":"9d16b3e6-6cd7-4481-b7f8-9765edfb706e","n":"谢谢你","p":"/storage/20240924/L66TXENo3nplVK6O0uStOSEmDa296rGgvKa3hYGh.jpg","v":821,"t":"music"},{"i":"9e54e9eb-1eb9-4b8e-809f-cf10922672ca","n":"特别的人","p":"/storage/20250301/GzdkuEk1BXsMJvXPrT2UfdY0Hf3lAVaOzdIHhg93.jpg","v":821,"t":"music"},{"i":"9d3c52e4-a59c-4674-8996-b5ad0dcbbe03","n":"静夜思","p":"/storage/20241013/TqZ9kMWOgYDKCmaJyjiEm40CxhEX9ZjdUUchBpaI.jpg","v":808,"t":"music"},{"i":"9d0c9e17-082e-4c09-b182-0fe0018bcc58","n":"我是不是该安静的走开","p":"/storage/20240919/C0SEryEFrHdSqGryTqr7deWOGhh4nhePwcKpkbK2.jpg","v":802,"t":"music"},{"i":"9d043079-f903-4784-901d-4f89f1c33d23","n":"大海","p":"/storage/20240915/MDihULcZApfMJVMOlVGpfBRX0bgT02y4BYsUvcqw.jpg","v":776,"t":"music"},{"i":"9d040f5c-17f9-4d2f-b162-05fd725014e4","n":"忐忑","p":"/storage/20240915/NJxpPCCJA5tHCIHUdrq4FdYelQJSMHhnJoAoZXce.jpg","v":766,"t":"music"},{"i":"9d04fe31-6639-4bc5-95f9-4d0b4431da28","n":"千千阕歌","p":"/storage/20240915/TAmq0EtUU2i3low1J7Xu1FotrbtICGNkvAnQG8FD.jpg","v":765,"t":"music"},{"i":"9cfeac76-dc46-4fb2-823a-5b6729c2da02","n":"罗刹海市","p":"/storage/20240912/3PD32jsKpYjf6wmlyM7Df8y3buX5ksKyIyVonUZ3.jpg","v":748,"t":"music"},{"i":"9d16c58a-88ac-4d75-b1d9-65b86f421b4e","n":"翩翩","p":"/storage/20240924/TeAR9MQomyEta48QanEWBmRhNOO79iASjccUSNUv.jpg","v":744,"t":"music"},{"i":"9d04a16c-b479-46db-9c30-d4b995eef022","n":"星星点灯","p":"/storage/20240915/AjuXsqG37xWEdwFYdp9u4onfR2BEqoAefP3GLIFH.jpg","v":734,"t":"music"},{"i":"9d05fd58-e045-4563-b56b-da4c529c62b5","n":"为爱痴狂","p":"/storage/20240916/R63bJ9dewiDnrQeUFEeiAJcKY0bLCOcnn0UToWQj.jpg","v":724,"t":"music"},{"i":"9d04cd9f-8eef-40ab-9d94-946233bf3cc2","n":"大约在冬季","p":"/storage/20240915/gtnkG1y06GeOah8sbBBY5c0Cr1aTjGz2Qa96ceP6.jpg","v":719,"t":"music"},{"i":"9d040b2a-55d1-4dee-a16a-17462b303ab9","n":"难念的经","p":"/storage/20240915/NlZxSCNMWSLUpsIC9zj7GdsJzt1pmTwg29vaPn6h.jpg","v":694,"t":"music"},{"i":"9d042504-995b-4999-9ccd-9a19e65c17bb","n":"忘情水","p":"/storage/20240915/w9bJeppxkNZRJb4lVQbryz6DmPlCx12c1LIAEjuB.jpg","v":693,"t":"music"},{"i":"9d04c80c-a232-4591-ba34-3032e954b1b7","n":"爱如潮水","p":"/storage/20240915/mwwUqUyRcYFyW0NUmnuftoEjvH4TrWNbQjYZ76Ny.jpg","v":683,"t":"music"},{"i":"9d16c7a9-4bdd-4972-8fa8-6dfb637d43b2","n":"珠儿","p":"/storage/20240924/9Aw9gW6AceFKLW3AVakjongTArbm8dv4AIyMSinh.jpg","v":661,"t":"music"},{"i":"9d060122-ec48-4860-a746-01395d437654","n":"阳光总在风雨后","p":"/storage/20240916/fhuRJQYcMvvd0JrRVNz21EpJfoVqkGOKbCT32lnA.jpg","v":644,"t":"music"},{"i":"9d0604f3-e0d2-42cf-b331-ff1b17ba80f5","n":"城里的月光","p":"/storage/20240916/1uzTMJyV3vBuaCZSqrcaRzx95MLpkFmipMGcSOnt.jpg","v":593,"t":"music"},{"i":"9d00cb8d-7ef3-4df7-a6dc-d675ec109f37","n":"凉凉","p":"/storage/20240913/ZOwVmySRO0ez9BlOsxh74JC5k7VqM692lYWTfHbk.jpg","v":589,"t":"music"},{"i":"9d0cc014-b9d5-4c11-9f4e-879eb2a3c3db","n":"后海酒吧","p":"/storage/20240919/WACfdwujecyn7RmKcauki7bHZq10IiO5GENN7M8U.jpg","v":576,"t":"music"},{"i":"9d049357-a705-4bc7-aeeb-800c02a894f1","n":"传奇","p":"/storage/20240915/OkQCOSWh9z2TNKqz4riN36jANDMXwQJqDOXSfR90.jpg","v":572,"t":"music"},{"i":"9dbb1fd6-0930-45b1-9a65-0ef30ba1794e","n":"大东北我的家乡","p":"/storage/20241215/DOllTVun0CBEBBr2aFBB5u4SaNjUZmjHkXXxGLMv.jpg","v":564,"t":"music"},{"i":"9d041ea9-7f55-4b21-a74b-8c1454c664e3","n":"青藏高原","p":"/storage/20240915/Ve5r9XKNxSSbxrnupdKi6mFa3f3lS3KFk9qQb4k4.jpg","v":561,"t":"music"},{"i":"9d16b96f-6b76-474f-bc2c-0b0b6cb7e707","n":"永远的兄弟","p":"/storage/20240924/OZqqdp6ybyhoazka741eRd3rfrtK6tHozXSgzV2R.jpg","v":552,"t":"music"},{"i":"9d34fdee-8787-48dc-8940-a094202df491","n":"命中有你","p":"/storage/20241009/40erRwv3IFHVeamP5OYYeOE0QiTLgyJumPd5VQPY.jpg","v":512,"t":"music"},{"i":"9d16a54f-52bc-41fb-8d99-62821cbda100","n":"2002年的第一场雪","p":"/storage/20240924/bDx5AoYEcbEiz2PiiEgabLj9hqLXul8unH3VtEdH.jpg","v":508,"t":"music"},{"i":"9d0cacaf-b6e3-4b9d-a70a-89d851fd05e7","n":"我想有个家","p":"/storage/20240919/GYVntBj7bHjBcU7nrEd1WGvDsLzQJNXGZdrEjYVD.jpg","v":489,"t":"music"},{"i":"9d16a95c-148f-4235-8763-5bb40e7b5e29","n":"西海情歌","p":"/storage/20240924/jnJEiNApOt7ih4m4cHma5WJPwZToCspyedL0EnE4.jpg","v":484,"t":"music"},{"i":"9d081de2-0187-4b76-b79c-0cd1d141604d","n":"但愿人长久","p":"/storage/20240917/BTIerRM6HlY1Z7JLEumcSNVVtIef2cJmyNWVP6UX.jpg","v":470,"t":"music"},{"i":"9e84ce59-8618-4804-bd98-63927fe35047","n":"突然的自我","p":"/storage/20250325/ar0J5ODUpDrD8m1cXM1ZaXnWnXYbols84OX3qy3Z.jpg","v":465,"t":"music"},{"i":"9d0c996a-6064-41a9-af95-ed641a089990","n":"一场游戏一场梦","p":"/storage/20240919/R1u43MT4vgJWW6gAOs4X1ILt7Fmu7SuPUTRqQsKG.jpg","v":454,"t":"music"},{"i":"9d030216-904f-46e6-aa08-c5b3143b1060","n":"青花瓷","p":"/storage/20240914/paYiRyaOosWRSWjXT4tZxAoZmEBJ2eSQZd8TYoOs.jpg","v":448,"t":"music"},{"i":"9d05f881-ce0b-471f-b742-998d8e18ab32","n":"我愿意","p":"/storage/20240916/DP4G9FkBz0e3IcNn2F6FPyY6nMvcagwKh8hBV03Q.jpg","v":447,"t":"music"},{"i":"9e8b026b-76db-4961-bd76-4827f34629bc","n":"平凡日子里的挣扎","p":"/storage/20250328/U9mPxwwK90fbOXyT18WeaIjZPAwSM3Rc9E0OYc2j.jpg","v":387,"t":"music"},{"i":"9d16b0d2-9e2c-4d5e-ade9-f19fcd9e58f5","n":"披着羊皮的狼","p":"/storage/20240924/HAlshNxZPYqJZQPog77LxgQ4u0l2H32ErqdLtWlt.jpg","v":372,"t":"music"},{"i":"9d05f5c5-358c-4b6e-896c-9c3aab6f3edd","n":"容易受伤的女人","p":"/storage/20240916/b6tBGT7Xa3ftukZ1eH2REknEAciyyStcjVWpaAWA.jpg","v":370,"t":"music"},{"i":"9d060d04-24df-4e06-a2be-2ac05c2c1368","n":"一路上有你","p":"/storage/20240916/MsMk5yoetGjf1fmj91EvkLn2Cp6lRA57cL17Mblu.jpg","v":366,"t":"music"},{"i":"9d0ca38b-80e8-4f95-8c12-bec66cd01fa5","n":"笨小孩","p":"/storage/20240919/Al4PE0UTeUeZTwRGbKA88bll6lN5SkGGOr7JWfQu.jpg","v":365,"t":"music"},{"i":"9e0a31cc-24c0-4aaa-bccd-cfc539009052","n":"原来你也在这里","p":"/storage/20250123/WbqORpLrxxXtrjrVIOm8ytNsc1ALXED2oJGtcHMj.jpg","v":363,"t":"music"},{"i":"9d16ac8f-a8a6-467a-9ef6-236b09e5b9ef","n":"冲动的惩罚","p":"/storage/20240924/lW3ZMz7xVCsxh151r3Ivomeb6ygdrc1SVPWsmHWh.jpg","v":357,"t":"music"},{"i":"9d042976-cf3e-4791-a073-13ee91020195","n":"海阔天空","p":"/storage/20240915/rNcnFA68yqXszeQURr1q4TQR4uk0pfJECOqcvwTb.jpg","v":326,"t":"music"},{"i":"9d04caaa-ac47-4562-acac-b0ec8d6dfec7","n":"挪威的森林","p":"/storage/20240915/uvijvbTE6imD23y6Pwyu5IDDQMm1uIp69UPIkVxf.jpg","v":319,"t":"music"},{"i":"9d05035d-c720-4b36-bd3e-00cfc3a812ce","n":"童年","p":"/storage/20240915/PV5LodBHtQannEr7wMs7IGkvTy1ufSCWRd3ytUrI.jpg","v":314,"t":"music"},{"i":"9e3e66f1-7c27-4762-b9c5-f559e0f49772","n":"太想念","p":"/storage/20250218/SW0MS3Jfc8TpZpH6Pa3DhY8bXHrGPGXpz7twLehp.jpg","v":312,"t":"music"},{"i":"9d0c4542-2da1-4495-a2e8-1cf29b80f824","n":"爱的代价","p":"/storage/20240919/v3QPHAB7zLZYZ2azXxXZLaPWZC4Q56irivhKjvx6.jpg","v":304,"t":"music"},{"i":"9d16b755-c939-41d2-b835-a478af72bbe2","n":"喀什噶尔胡杨","p":"/storage/20240924/a7mFnWHrB5Q7Prt77fEk80x2emG5mfsSDhfpySzU.jpg","v":289,"t":"music"},{"i":"9d03f3d8-d681-4be9-8a72-68ab8e722ed3","n":"天堂","p":"/storage/20240915/aATHXXnaIsVRxqoumP4EGJosVqTHvaFn4MKbxYXh.jpg","v":280,"t":"music"},{"i":"9d049628-673c-4375-afa9-00dcd06ee38d","n":"红豆","p":"/storage/20240915/LSegZG8UOrNnJ13jwXqvMVJp3V9UHhhetYdrISGk.jpg","v":280,"t":"music"},{"i":"9d16bbd6-bb6f-4e13-8e92-cb5794194536","n":"手心里的温柔","p":"/storage/20240924/2bRvAEL1GssCByyFtFppbA5n7wauHSidhvJbEeuT.jpg","v":278,"t":"music"},{"i":"9e467cc3-b968-4ff4-bd5d-a7cf753e6659","n":"当爱已成往事","p":"/storage/20250222/Oua3awubdz4mZjd4igsO7AgNbQL1lJ85Xk24JDOB.jpg","v":276,"t":"music"},{"i":"9d3c4d05-4633-4879-8ed7-f9613947c735","n":"法海你不懂爱","p":"/storage/20241013/QV8yMvHx7rCjVCQ8PKzKjFO6UCIna6JezCI2pQ5h.jpg","v":261,"t":"music"},{"i":"9d0caa62-cb1c-44f0-b30e-3d56e733df4e","n":"狼","p":"/storage/20240919/d5fivA8juu3v6De8Lb84XwujYY1esymupKSnmA7S.jpg","v":258,"t":"music"},{"i":"9d0ca582-5df5-49f7-9abb-c3f1182a6026","n":"让我欢喜让我忧","p":"/storage/20240919/7j2lFnceGnJwsrIjSf3NpPqMw7LYgHoJdFhDVvLL.jpg","v":254,"t":"music"},{"i":"9d04a3e0-ccef-4eba-8676-1880defd0c0f","n":"浪人情歌","p":"/storage/20240915/yJa2K9ofoQBH69tz2ncTohxo2DUnEZno5ISBG19K.jpg","v":253,"t":"music"},{"i":"9d05efc6-679d-47ee-879e-8d4b0a5ceb1e","n":"你怎么舍得我难过","p":"/storage/20240916/jwsHmdHGFjeE0VgiSbAPtyN64l9MpWDCjgWKktEK.jpg","v":251,"t":"music"},{"i":"9e54f3c2-2f07-4413-8db3-acb01dfe7542","n":"爱爱爱","p":"/storage/20250301/gVZBqKuIRBhp95amSAUaVSfZkxd8Kxzoky7SrVa7.jpg","v":249,"t":"music"},{"i":"9d0498de-383f-43c3-b55f-1458df28bbe1","n":"吻别","p":"/storage/20240915/0gA7wLTbWXV4FtkCrAL2dotxHyoe2PJxEoJR3cpE.jpg","v":245,"t":"music"},{"i":"9d049bdc-93ae-4670-afd9-99b569ab239a","n":"明天你是否依然爱我","p":"/storage/20240915/Z2CxiPI4OqePBnVXyhuwdbqjcxbVIoHRknXBPjv3.jpg","v":241,"t":"music"},{"i":"9e4af824-69ba-4625-a325-cca8fd134758","n":"酒杯里的泪","p":"/storage/20250224/zA5zlEMmXyGzbq15tjiWlDQZNaLLqXFaHcRrCPiC.jpg","v":241,"t":"music"},{"i":"9d16bde9-3588-49ac-ac90-d4f936bdf65c","n":"花妖","p":"/storage/20240924/nIv208jo0bI4eC2OTeTCLtxO5cUrpVTwCzplFgPd.jpg","v":240,"t":"music"},{"i":"9d03eec7-db2d-4a00-920f-9346b97115ac","n":"刀剑如梦","p":"/storage/20240915/iIGzzF1zlTrZxZl6APMlXWJuJreTJzsL6lvodxcZ.jpg","v":231,"t":"music"},{"i":"9d0ca871-fcee-4ef2-9ea8-7adf7604d8ce","n":"花心","p":"/storage/20240919/hD1ZeVdHaH9w32Jn5FxCXPXv5tWDIg8c9XjKRUn9.jpg","v":231,"t":"music"},{"i":"9d042dec-f683-4151-8a95-b6770fadd8b7","n":"再回首","p":"/storage/20240915/E3QhfxUt95YpgMWgb40CWrESEvnUMeDg7Dmigm6t.jpg","v":230,"t":"music"},{"i":"9d0c8a0b-b1e1-42c9-93d9-61ea6887ba5d","n":"至少还有你","p":"/storage/20240919/bWRhlArSwRt5x65DmnzNB4yeTj9t8elLkbC1POmT.jpg","v":230,"t":"music"},{"i":"9d0cceee-5ae3-41e9-b69c-d13ae472645b","n":"红枣树","p":"/storage/20240919/nSGz48r3r9dcT9onig6nx7SlZkT2qWoNMfvIbfpc.jpg","v":229,"t":"music"},{"i":"9d061d4a-0078-46d1-8ab5-db4fdb7cb371","n":"晚秋","p":"/storage/20240916/rcGFqGGctx1mOIQSAqAGISAT72Dkvwp3QhCkHXlU.jpg","v":224,"t":"music"},{"i":"9d3c4f7e-bce1-4281-afbe-f161c0722d71","n":"金箍棒","p":"/storage/20241013/MhDSZzAXcy5Dnnt7tlv4XH86O3nMqELLU3vUhNrt.jpg","v":222,"t":"music"},{"i":"9d05fb01-4f0d-41c6-a5ed-2f31ff47efd2","n":"千纸鹤","p":"/storage/20240916/oKdW9G5tvixdGkmADIefOLzXurzWWh01HVtHPuHB.jpg","v":213,"t":"music"},{"i":"9e54e6bc-1ca7-450b-bbff-411f26f7a3d2","n":"三人游","p":"/storage/20250301/YZhsLt32x7shf53SMG2D6gfNO9MC0UHkC00cgVtX.jpg","v":208,"t":"music"},{"i":"9d0c491d-f574-4873-b648-ebbdf4cfd030","n":"沧海一声笑","p":"/storage/20240919/a9DlKrlXFzI6nwwHaEWWU11hfYyBfNHjxhdAXBlm.jpg","v":206,"t":"music"},{"i":"9d0c8d01-641e-4fef-a2a5-48fa9ae2a217","n":"无地自容","p":"/storage/20240919/pzMLUmidEfhHhpxHEwU7PNaXsVK9hof60lhGs5dm.jpg","v":197,"t":"music"},{"i":"9e3e4570-d940-467d-9b3d-36beb7f211a6","n":"小小","p":"/storage/20250218/W8FpoMWrdS25McMv8NUqLbo3J0K7ko0UYLEPqRob.jpg","v":190,"t":"music"},{"i":"9d0c422e-3d12-4e09-bd44-ee76a3f14b4a","n":"男儿当自强","p":"/storage/20240919/FPzy05V32MOjfU0I7yBn1gCTLxYAIGFZQbwmzUQt.jpg","v":188,"t":"music"},{"i":"9de254f0-fde8-4d81-bc0c-2f2004849bbc","n":"求佛","p":"/storage/20250103/CYSHkHHTxCYJy6fz2mundnleafNdAGhpfZsx23Aj.jpg","v":183,"t":"music"},{"i":"9e54f93d-558f-45db-a410-632043a70552","n":"红豆 (方大同)","p":"/storage/20250301/lN1XHSpZSvwOkJDPS0F1grtuC2gyTqwBNdN4U2Cq.jpg","v":182,"t":"music"},{"i":"9d041c1e-bbdf-4324-973b-7562bfb6b1fe","n":"拯救","p":"/storage/20240915/Vs0pF5MUcRUrN4ekWkvOdQ0slVt15vblLCVKXKTG.jpg","v":181,"t":"music"},{"i":"9e3e5c2b-9fdc-40e8-a080-b1bb3fd3c35a","n":"暧昧","p":"/storage/20250218/X5D7dNdyOFFDKvoXnOfk6tC4bMQcUG2wvnfwgUXa.jpg","v":179,"t":"music"},{"i":"9d40fde0-0907-423d-90b8-7eba6dbe4112","n":"凡人歌","p":"/storage/20241015/W3j4borjhnbfpAFDj4VZFYMGOjMvVPwVHOpf2KQf.jpg","v":177,"t":"music"},{"i":"9daf1b77-f458-4567-9850-2fce76dfd242","n":"七月七日晴","p":"/storage/20241209/bPjfeVX6wgXfw8wPPDdyst44Sh93OjHcxx9pf4cw.jpg","v":177,"t":"music"},{"i":"9d0607f1-073e-48fc-9fd8-0001cbd5977e","n":"同桌的你","p":"/storage/20240916/gkhpyQjMJ0Y4nZ9jhbKLOWkzz7uRFUtTjdWsRIaY.jpg","v":176,"t":"music"},{"i":"9db2cefb-28da-4148-969e-5273c1a14584","n":"听闻远方有你","p":"/storage/20241211/fqkFOqEUfHIDrUUl8NGPE4Rw3o8YqEsex9AWKIuC.jpg","v":175,"t":"music"},{"i":"9e54f761-a177-4e69-9193-a0095d1043a9","n":"春风吹","p":"/storage/20250301/g8DF6rfza3Pk295zMkwkSsGpdQhpkglRIqkhB4Gs.jpg","v":170,"t":"music"},{"i":"9e3e635e-466c-447a-b426-26d3c1de16fb","n":"那年的情书","p":"/storage/20250218/TfUphYLWan1B40d6iRoVbnvlNRmCeD6dlxYKxqRG.jpg","v":168,"t":"music"},{"i":"9d0cc629-9b1a-4389-beff-bd2dcbb5a1d4","n":"酒醉的蝴蝶","p":"/storage/20240919/FpRGp891XRFQ0j4HTTlf1mX75FJihtgMCwqkYa5Y.jpg","v":159,"t":"music"},{"i":"9d0cc394-8446-4baf-9499-d00583d5865e","n":"老妹儿","p":"/storage/20240919/jTL2k0cSSFlQrZOOs2MA01IgeCkzTrNnMKGLTjZV.jpg","v":156,"t":"music"},{"i":"9e4c10dd-a257-49e6-934c-f6ede73eb247","n":"千万不能爱上你","p":"/storage/20250225/CzpJBuMZ1jhvV5MIWSWTTegW0FFsajVBCUqdcS0t.jpg","v":156,"t":"music"},{"i":"9e7929b9-a0b3-40ad-86a6-7cd910027991","n":"你永远不懂我","p":"/storage/20250319/QrqICgAjD3ApmJgBAH6if2HreOPFwFaXJLBNP7Vl.jpg","v":156,"t":"music"},{"i":"9e992937-3d9a-4017-b22d-24bb846bdb3e","n":"领悟","p":"/storage/20250404/svXoQhyXJFzBVHts0pZRR1lxiZ0ezoYAZOSdZPO3.jpg","v":154,"t":"music"},{"i":"9cfeeb5f-2906-4e7a-878f-832ccdfa22a4","n":"神医嫡女","p":"/storage/20240912/qG477wHWidB3fb3wqs0sYlo5YZl9sBjRvrh6RTXD.jpg","v":1955,"t":"audiobooks"},{"i":"9d1b0a5a-f5d8-483b-b13d-be4d934a38d6","n":"天医凤九","p":"/storage/20240926/wyXHU8DSHcO7NUEGjnTIHDxl9gWkKBv9z0ik0vPS.jpg","v":1579,"t":"audiobooks"},{"i":"9d1b0608-8099-44c7-bd02-6db7ca337da5","n":"神医毒妃","p":"/storage/20240926/fplRVwGuaylisEMLX7b2shQ8cMv7Nt6s25SmKBeh.jpg","v":1428,"t":"audiobooks"},{"i":"9d06ace2-0a53-41a7-a1fe-460b166951ed","n":"鬼吹灯1 精绝古城","p":"/storage/20240916/U5WUT8HxP84eDutZF3doqqvb68lnJAxD2yQ5hQOX.jpg","v":1252,"t":"audiobooks"},{"i":"9d06b6e7-faf7-447d-bdbd-7f315f7da075","n":"鬼吹灯2 龙岭迷窟","p":"/storage/20240916/A5T0NIJC7SqCgeckGwKEJsFhC8l6q4FZ1o9N6uhu.jpg","v":1235,"t":"audiobooks"},{"i":"9d1b0ee6-dfe3-4358-b07e-5bf9602f1eaa","n":"雪中悍刀行","p":"/storage/20240926/fJd00Q7tYsvGjcN2kho603wprgxNHdlvU1VjOv82.jpg","v":1167,"t":"audiobooks"},{"i":"9d11ffc3-9c12-4a15-999c-3ba6d84abd81","n":"盗墓笔记1 七星鲁王宫","p":"/storage/20240922/Jpoe7nn9Q8PuFtRv6Y6ArtdPwimBIeuDQ1pbrVqN.jpg","v":1162,"t":"audiobooks"},{"i":"9d89d6f0-fb2c-4b90-814a-a6a0fe581ca6","n":"天才小药妃","p":"/storage/20241120/pnaKZy1yJFtEvt8jIuI4VetKwQAbb9nzrLWQo5DA.jpg","v":1155,"t":"audiobooks"},{"i":"9d171ab9-d922-4ea2-9521-5af307628a70","n":"国色生香","p":"/storage/20240924/m2dnlQEdXlWQjgjSMc2vkf0Ok7N9ZOKc0GjKoyYq.jpg","v":1083,"t":"audiobooks"},{"i":"9d2f3cf2-4d59-4104-be6a-1156870313f6","n":"家有王妃初长成","p":"/storage/20241006/xpfNLFS8c7lQ1mu9rfZaWYiF9AumJEKmZ70iCbw7.jpg","v":1015,"t":"audiobooks"},{"i":"9d09cab4-a5f0-408a-89b9-6f9bc097ac62","n":"鬼吹灯续集1 圣泉寻踪","p":"/storage/20240918/hbUvFMoIhKP11FXTODF3eM1wEllKy3h302DIIN6K.jpg","v":872,"t":"audiobooks"},{"i":"9d06f86f-29e5-4350-a977-f6f098fb2496","n":"鬼吹灯8 巫峡棺山","p":"/storage/20240916/4fMV9aTixtiTeoLr70G6YBJLTPAX9xDSFP8dKYcO.jpg","v":841,"t":"audiobooks"},{"i":"9d226d8a-031c-47fa-bbf9-722e35e50169","n":"花颜策","p":"/storage/20240930/H8WOcQC2iT3kn0vdTQ6dheczGcU0Fmk2D5dNo5iY.jpg","v":778,"t":"audiobooks"},{"i":"9d06cdcd-8cce-413f-9205-9092ba9c7b0b","n":"鬼吹灯4 昆仑神宫","p":"/storage/20240916/QaHvxZr5nsqS1v6rl1UaB1YB97lTBs6s60zCvaW0.jpg","v":728,"t":"audiobooks"},{"i":"9d2f3ac2-2a08-4260-a311-a61ddbf957d3","n":"冷王毒宠医妃","p":"/storage/20241006/mdQohk1RpxaziavpwWWjRnHlZjlSgQEF8QPonFwi.jpg","v":720,"t":"audiobooks"},{"i":"9d121378-d306-4f40-90ab-6c6c617ed4d2","n":"盗墓笔记3 云顶天宫","p":"/storage/20240922/9SNLzxNsgOjmrJHfPLiwSE9Sc44ZULqztpoJ3blU.jpg","v":697,"t":"audiobooks"},{"i":"9d06bf1c-6265-4a56-bc0f-f77862ec4ff4","n":"鬼吹灯3 云南虫谷","p":"/storage/20240916/iNM2A2zyCccpZu7qKgrvi09L9RaEq46MOLYOLUTF.jpg","v":677,"t":"audiobooks"},{"i":"9d1210ef-829e-420f-bdf3-a66eedb48e02","n":"盗墓笔记2 秦岭神树","p":"/storage/20240922/uNNLhIf35Wxq8LnryNt7RkVeRH2IFQgCzMThMwqN.jpg","v":655,"t":"audiobooks"},{"i":"9d121fef-f7c3-4dca-a2c9-f79dd8a4fe51","n":"盗墓笔记8 大结局（上）","p":"/storage/20240922/zRTtWlGVjTym82QY2MJTimrKs3t6W4SU9tdZOoqs.jpg","v":534,"t":"audiobooks"},{"i":"9d1219ce-4211-4280-a650-cea793649fd5","n":"盗墓笔记6 阴山古楼","p":"/storage/20240922/Axj3uEWcASzgpHobCu65o8uz6BL2ibD2I8FyAstT.jpg","v":526,"t":"audiobooks"},{"i":"9d89d065-fa08-44dc-9464-555eb87332b7","n":"盛宠之嫡女医妃","p":"/storage/20241120/VhGQo5vx8nDxgFnq5ZEM5u1ujiiGdK6qYOYcNSd8.jpg","v":524,"t":"audiobooks"},{"i":"9d09d37a-0c2f-4877-84f8-739ba50c77f8","n":"鬼吹灯续集3 山海妖冢","p":"/storage/20240918/uJZvUMgfxXF7N24POFI7m3sNlvkNsz4ctULYFcPB.jpg","v":520,"t":"audiobooks"},{"i":"9d06d960-6135-4988-b57a-9d3f1adea57d","n":"鬼吹灯6 南海归墟","p":"/storage/20240916/DsumfzNESiFbNN65RVL6gFRDoRTRoHeAEHNQjdGF.jpg","v":512,"t":"audiobooks"},{"i":"9d121d0d-af7c-42f6-8fad-c1c6cbeda171","n":"盗墓笔记7 邛笼石影","p":"/storage/20240922/OnRYvDuDRxpLwUZpmtR5gAM6XXIo14VnJk3ZlASo.jpg","v":506,"t":"audiobooks"},{"i":"9d06f132-e6d5-4973-9964-ed19389402de","n":"鬼吹灯7 怒晴湘西","p":"/storage/20240916/vqiKMalwry3wbyrjskr96TPux1uiAMuHynwGxY0L.jpg","v":500,"t":"audiobooks"},{"i":"9d09d05a-43f3-4833-8a16-ecad33293902","n":"鬼吹灯续集2 抚仙毒蛊","p":"/storage/20240918/hSir1A6V5spsISKEEl0DGUb9IGSPdsKt8XJF4xAr.jpg","v":416,"t":"audiobooks"},{"i":"9d76f6d4-a6a5-4f33-9b55-88d9e7a7804c","n":"神医魔后","p":"/storage/20241111/SbTcl5KFuVUwqrKscOq0z56Zkly3YJQIcRkk7tLX.jpg","v":404,"t":"audiobooks"},{"i":"9d06d3af-d00e-4648-827e-a0c33e4b9fe4","n":"鬼吹灯5 黄皮子坟","p":"/storage/20240916/8ImFcIWWRNK7rmrcodTla6WuKN15ES1ALKITXsYc.jpg","v":394,"t":"audiobooks"},{"i":"9d1215b3-2d48-4e0c-a037-65964f866376","n":"盗墓笔记4 蛇沼鬼城","p":"/storage/20240922/6lFLUn6aBMSiBWeEuaYOlqSf0jq4v0zp2BMG8lRd.jpg","v":371,"t":"audiobooks"},{"i":"9d09d89f-6dee-454b-a455-c9d564c429ca","n":"鬼吹灯续集4 湘西疑陵","p":"/storage/20240918/yhrcBW0ctmMPrt8Qxt8bL6WLrcFcECi7H92cX4Sg.jpg","v":358,"t":"audiobooks"},{"i":"9d181d17-ae64-4bcb-83f8-8bd66901e0d0","n":"盗墓笔记8 大结局（下）","p":"/storage/20240925/QfJU67UwiNpQbOr1kmFcVGql4tzsDxbo2GCvfvYg.jpg","v":356,"t":"audiobooks"},{"i":"9d1217c3-93f9-4962-8f63-59fcb81ff7d8","n":"盗墓笔记5 谜海归巢","p":"/storage/20240922/tUf08Y0oIMsT2PIOBkzBe29IJWk2vJ8OA27gnhGa.jpg","v":355,"t":"audiobooks"},{"i":"9d8b0ac7-2539-4276-8d16-365e53c64cad","n":"择天记","p":"/storage/20241121/mEQUbFaxyyW3IuOYQXbYloNoNCYPVRX3wqWe4US4.jpg","v":283,"t":"audiobooks"},{"i":"9e11dcfd-a0b0-4cdd-afa0-15950cf47e61","n":"锦绣皇后","p":"/storage/20250127/MgGhkYIbG00X2jMg8AXU0dooBOGqqionUkZSe3kY.jpg","v":217,"t":"audiobooks"},{"i":"9d89d9a2-1b39-4412-bc33-f0c72cef63f3","n":"天才小毒妃","p":"/storage/20241120/4SNelwstcDEZvGWptMtCsNXN9mzQCPWwL2T34Cjn.jpg","v":208,"t":"audiobooks"},{"i":"9d8b02e6-9df9-4a61-b71a-14dc0c366adf","n":"赘婿","p":"/storage/20241121/1DQwLX1nnF9R7CfsW0A1MBQmmjNeuvjYNcDKxWod.jpg","v":161,"t":"audiobooks"},{"i":"9d2f378b-da1c-4450-bb89-4b55ae616d0f","n":"重生八零：媳妇有点辣","p":"/storage/20241006/n7NlzQL1cSqLh8rgoylSJrI9fnNhWPIF5sCxR0fw.png","v":140,"t":"audiobooks"},{"i":"9d8b0d4b-7aef-4f1e-ad0d-d09fb56705d1","n":"凡人修仙传","p":"/storage/20241121/h6ljYVsCygZXmkOJIX97U5vA1Uwpa2hiNL57a69c.jpg","v":95,"t":"audiobooks"},{"i":"9d8b0812-7ab3-4d23-a686-9a10fffd80a0","n":"庆余年","p":"/storage/20241121/zsH7T9M4bDS2CbYs6oLlpaWwzNXxttDGz0cp98Ok.jpg","v":92,"t":"audiobooks"},{"i":"9d1017b7-2a82-4c87-beab-9262b55198df","n":"白眉大侠","p":"/storage/20240921/6ofWUBgCbh0a9gHUUrpI8BdNxcGZ7oUsUgvKlxS4.jpg","v":1277,"t":"storytelling"},{"i":"9d1303f8-9931-4f00-9a3e-4673d30c3a03","n":"岳飞传","p":"/storage/20240922/gd9VckeMkjdmItHwJsR4srUXVUDmIGlEihwcFL36.jpg","v":1245,"t":"storytelling"},{"i":"9d0a0ed5-7501-4660-a99e-5505a5dcb2f2","n":"三国演义","p":"/storage/20240918/TcT33fUEJkXM4odRifPou9qac2e5tISQtV54w7BB.jpg","v":1216,"t":"storytelling"},{"i":"9cfccf26-78fe-4561-8145-3609442b2575","n":"童林传","p":"/storage/20240911/vkgRDKcxKLb4sUlFm2m5asCh8zZ5uG2rY9RBjTnJ.jpg","v":1108,"t":"storytelling"},{"i":"9d1a311e-16b0-44f7-a71d-d0638fa95b4c","n":"薛家将","p":"/storage/20240926/pd1ehiVrxwg9Xt9i8DFK9hR0ZMJBWPy5ySlr3dMr.jpg","v":1096,"t":"storytelling"},{"i":"9d0bc9b4-a3b2-4d91-bd9c-1c2478c861bb","n":"杨家将","p":"/storage/20240919/gerTkNjmEaDRA5qP8r3ZDoUcHIin3qu8gptiAZQx.jpg","v":1033,"t":"storytelling"},{"i":"9d141350-6bfe-415c-9f62-5ebd2f6e8d0c","n":"封神演义","p":"/storage/20240923/MWd785jYWKyXalhjgLOrHRUeVNGJhDQKhewwpXHo.jpg","v":1011,"t":"storytelling"},{"i":"9d1f1a78-e53e-4f29-b80c-606de0aca0e6","n":"呼家将","p":"/storage/20240928/H4xpbwicUgUoR0Cu3KXT2iZBAiu511uDXq9yjHmp.jpg","v":977,"t":"storytelling"},{"i":"9d163286-7e2f-4445-9ceb-1b6006c4ad5f","n":"西游记","p":"/storage/20240924/8TdeacxQUqUKORHpdFQv9fquiAtTTVnVnfvU9Bcf.jpg","v":933,"t":"storytelling"},{"i":"9d0bd2e4-7017-4481-97e7-ea8b4d957dc1","n":"东汉演义","p":"/storage/20240919/0PseoWubizQ8lo3B9SkloQVJ5iRYtDWyz0RCg9Aj.jpg","v":907,"t":"storytelling"},{"i":"9d896869-aff2-432c-a462-2db3c50f66f8","n":"破晓记","p":"/storage/20241120/50SzMBZzO7DZ4fz05Oh7gfNyuTP0WBlSMBoxNpsZ.jpg","v":904,"t":"storytelling"},{"i":"9d28c7fd-844e-40e4-bfe4-6484610948cc","n":"大明演义","p":"/storage/20241003/XQOoJKY3ldLX74DicnD1zQXy0BWkVK3rhQxGKIah.jpg","v":829,"t":"storytelling"},{"i":"9d33374e-71a7-4eac-92ae-ea287af282d5","n":"赵武灵王","p":"/storage/20241008/1LmvgoSoox5L86JsypdqDApOTCMkAWGQiBLbs02I.jpg","v":815,"t":"storytelling"},{"i":"9d895ca2-2825-45d4-9b68-56a0ca093df3","n":"清官于成龙","p":"/storage/20241120/Z57Hg8ChDWQRiNJG7iX8z1TwsQSderAWsh4ja7NC.jpg","v":791,"t":"storytelling"},{"i":"9d896ca0-9636-4eef-a833-78b70dec2a8f","n":"曾国藩","p":"/storage/20241120/GAvyT7y22LVlEfk79xlWgmhB3WwwfF2iu2k3l2QG.jpg","v":767,"t":"storytelling"},{"i":"9d897b4c-a4e4-4ead-9676-51328a654e41","n":"说唐后传","p":"/storage/20241120/zFbXjGcgBgpt1AK4Dp7wYVCeOITh3HHgGyuKFD6V.jpg","v":749,"t":"storytelling"},{"i":"9d897e7a-4f79-477f-82e2-01dd73a55574","n":"海青天","p":"/storage/20241120/UncbK0hdFPwgj3duZy51W7C7yiJPwYRuZoje6zJ8.jpg","v":639,"t":"storytelling"},{"i":"9d1ff0a3-9a03-43dc-93e9-fe59bdf8b419","n":"乱世枭雄","p":"/storage/20240929/gH6EX2fYzvUXu7zQYGr6wAuxnK8CmcjWArfyhqrk.jpg","v":614,"t":"storytelling"},{"i":"9d8977a9-0bf8-4f81-9200-e10cef4be27c","n":"天京血泪","p":"/storage/20241120/kqZXCDdWRVapZwXVas8JVu9LTbCsUsvugsKkWPha.jpg","v":611,"t":"storytelling"},{"i":"9d8963c4-ae87-4852-8d84-ea4c359f0fa4","n":"宏碧缘","p":"/storage/20241120/CHWeOJq8aUfoKueABCte49ZWpxHMHT5BDI8y9hjm.jpg","v":609,"t":"storytelling"},{"i":"9d151028-9727-4800-a3fb-090291d3cccb","n":"水浒传","p":"/storage/20240923/LsUkkvGBm8kspGqjp5GbHv3w533PYU7yqpNTcRYs.jpg","v":591,"t":"storytelling"},{"i":"9d1a1761-8551-44f0-af08-7f525d1e9ddc","n":"薛刚反唐","p":"/storage/20240926/U0C9dxP5jj4K3yGytN1re0ml7GzHTl4CslvBuUGe.jpg","v":563,"t":"storytelling"},{"i":"9d89659f-e2bb-4ef2-bfdc-dadf9d3c8405","n":"话说台湾","p":"/storage/20241120/G7QUiSSZlwGSQ5lFYL8Vdn5mEIIB3IBILaqBDon4.jpg","v":559,"t":"storytelling"},{"i":"9d1b2296-496b-4697-9abf-13c7849aaf4b","n":"隋唐演义","p":"/storage/20240926/kgXje5AxelrSNOiwVGfaiOtAx9ez0tda0pr4eBgt.jpg","v":553,"t":"storytelling"},{"i":"9d1a500f-d9c7-4a6a-98de-4f471f7c2b9d","n":"薛丁山征西","p":"/storage/20240926/9n30HcqQ0oI8bXTeyp9IyJsxHtnd2Aw9Luxw9xQU.jpg","v":502,"t":"storytelling"},{"i":"9d2128cc-8977-4983-891c-c7af05ff7c86","n":"铁伞怪侠","p":"/storage/20240929/7zjsYSZHEihLu3Rr9rHT1Xaw18Ufs0mC0D8e3nG9.jpg","v":486,"t":"storytelling"},{"i":"9d897c2e-68a8-409e-8850-d222e02af688","n":"杨幺传","p":"/storage/20241120/aEZgeBL28CdmgaRuLa9x8FXY49Q53v4OV7njGSv9.jpg","v":469,"t":"storytelling"},{"i":"9d8969e3-aa8d-4538-ab98-69c107a3bc70","n":"三侠五义","p":"/storage/20241120/jPGc2GgjbHjnNGxxUxQeyzslJnm2BYFh9tw8ZuVt.jpg","v":442,"t":"storytelling"},{"i":"9d13d6c5-e4ea-40cd-bc8c-580327f99c8f","n":"红楼梦","p":"/storage/20240923/6TxoCgK2b8DU8s6lb17OqwnxBmdaemEh14xoKKIZ.jpg","v":385,"t":"storytelling"},{"i":"9d896b1a-3c7b-46e5-8eb2-9a9632af2fa8","n":"刘伶传奇","p":"/storage/20241120/kByVB9G0wvpWeZ1s7JvgYxJbAS3QjdJ8CawuhV3n.jpg","v":346,"t":"storytelling"},{"i":"9d895f34-6da9-411c-9a2a-82506b82ec5a","n":"大唐惊雷","p":"/storage/20241120/biSo1aPElg7fwsx1e0bQKgJtjMaTTtG6VmS3dBY1.jpg","v":333,"t":"storytelling"},{"i":"9d897a5a-e63c-417b-9158-ad10f221062c","n":"深宫惊变","p":"/storage/20241120/mTVv5J9pSJMSi1PHIVHF1IOaxsfNR4wPtJOUnKN8.jpg","v":295,"t":"storytelling"},{"i":"9d332651-b12a-4b08-ac6e-a2dfe79e1283","n":"古今奇案","p":"/storage/20241008/4ZFakko74O88wYdQRBeE2kYtxcI1wxioeIT3JCKv.jpg","v":274,"t":"storytelling"},{"i":"9d8980d2-93df-4dfd-b951-10082c112157","n":"西楚霸王","p":"/storage/20241120/4N1AG3lfWcL8aqfGnr8Mosypc9391SumuO18UebW.jpg","v":239,"t":"storytelling"},{"i":"9d897915-b2fa-4d92-a016-11865ce2534c","n":"侠侣情仇","p":"/storage/20241120/RfbTW5pmSMLtA6khRTEExQyMSMYx3jbnPEIVaohJ.jpg","v":130,"t":"storytelling"},{"i":"9d895b76-9507-4598-a1ae-e3936239a3d8","n":"言归正传","p":"/storage/20241120/sWa7WQqjZ2n4aO5LZvkdM2uOnn0tdRjZ2riBuDVn.jpg","v":108,"t":"storytelling"},{"i":"9d8966aa-95cf-4df5-9239-96e1cd40378a","n":"清末风云录","p":"/storage/20241120/moaHtQjD8fksKeETClekg0LX7I3j4piTedFbnU81.jpg","v":100,"t":"storytelling"},{"i":"9d896793-a506-47a6-af86-fb25b571b34a","n":"清官册","p":"/storage/20241120/IQP3lr0CabNODRaN92EmGlxmtJxBpuvSkI2vgGMP.jpg","v":88,"t":"storytelling"},{"i":"9d895e21-2f83-42f0-9ba5-e882a654b889","n":"百年风云","p":"/storage/20241120/x3LfOjXC3MXBnbgFgGQYSxd9xcmMCO3DK10qU5d8.jpg","v":87,"t":"storytelling"},{"i":"9d8959a1-cdbd-4d87-ae0c-858f7724cb3c","n":"三侠剑","p":"/storage/20241120/pK4PhsV4xtQLR9CCecMZ7TRmJdME2QpTguKWRNXx.jpg","v":77,"t":"storytelling"},{"i":"9d0e3b55-fa7c-4a20-8895-2c9d98b926cd","n":"东游记","p":"/storage/20240920/DctrW0ZHrpTch1sDWBHPIkjDzXL440Faw0R4RH8Z.jpg","v":582,"t":"crosstalk"},{"i":"9d0e2b20-391f-4924-8fc3-6fca58509958","n":"败家子","p":"/storage/20240920/VhnV6dXTTh0PIFfGJvKApt1Kj0fo0hLSE5M8If7s.jpg","v":546,"t":"crosstalk"},{"i":"9d0e3829-4003-4860-a00d-686c99e8f96e","n":"扒马褂","p":"/storage/20240920/ho0bawZIupEhqVdZoCSLW50spA1FZ6agwOGq4DqV.jpg","v":534,"t":"crosstalk"},{"i":"9d111113-0f36-467b-a438-dcb4b98fcf0a","n":"小偷公司","p":"/storage/20240921/vd83DyvGozU8kBbNT5eijRASTgdmPZN40WTOHnQX.jpg","v":380,"t":"crosstalk"},{"i":"9d0e30c8-3125-49e2-b27e-1ca52448fa82","n":"怯富贵","p":"/storage/20240920/8RCPGbZgEvcnJqmQfFqZWrxZDR32Rum1vB3UC7E1.jpg","v":372,"t":"crosstalk"},{"i":"9d11157f-76ae-43e5-b422-e1db1985e904","n":"瞧这俩爹","p":"/storage/20240921/RGvs5p1c7wGsNmiv0OQ3Q30ZyFi3d7A6lZmO1ReM.jpg","v":286,"t":"crosstalk"},{"i":"9d049eec-acb2-4ae4-9101-e946319f2446","n":"水手","p":"/storage/20240915/WaCsEMMeVyUapaKf5jPCbGGQ6KESwp3TwEv7nmT6.jpg","v":152,"t":"music"},{"i":"9d061930-2b69-4121-92ca-5d603c677e7e","n":"味道","p":"/storage/20240916/3nt3hNYONrBTWXRCNdLpPer6BFL5RuN8A1v24Aad.jpg","v":152,"t":"music"},{"i":"9d0cbd04-b7c6-45b6-a37f-ea80e91cf646","n":"东方之珠","p":"/storage/20240919/IOwiveVEylAbPoMMXWHXKaHzpIN7eCEovsXq5wUy.jpg","v":147,"t":"music"},{"i":"9e4c1db8-a537-45d9-bf26-b7583af954e1","n":"离别的眼泪","p":"/storage/20250225/DPrO0GbkCbT7VDOWRGNXuXKixE3Xx1f1tXvCK6F9.jpg","v":144,"t":"music"},{"i":"9e0a34db-ce11-45f5-bea2-cebf6423304b","n":"亲爱的你怎么不在我身边","p":"/storage/20250123/HvsYPvbu2NzckQpvFISuzGoOTNgoAtt9q7LUS2Rr.jpg","v":143,"t":"music"},{"i":"9e54f59e-8f15-4d3b-b356-4389f1c4976c","n":"Love Song","p":"/storage/20250301/jeH4zln4F7eGkaiPZvKGflrtL8cpLRe5EsgQtzGZ.jpg","v":142,"t":"music"},{"i":"9d34ebfe-4a63-455a-aeee-95628ec76c56","n":"让泪化作相思雨","p":"/storage/20241009/ZArmf7Lv2S6CvBI9o9Gbvf1QKOfGZ0x3bIaa0Djd.jpg","v":136,"t":"music"},{"i":"9d04c528-d974-4024-bcc9-7c8b2877024b","n":"我很丑，可是我很温柔","p":"/storage/20240915/IHPLjTihmLwWj7oL28TnDPexNrJqXdtvZ8QLIbyz.jpg","v":128,"t":"music"},{"i":"9e468c84-510e-4e77-9dec-60267bc0fb8e","n":"用余生忘记你","p":"/storage/20250222/X13RpHjIkGICK9ajNIX9R8CoRWdLIqeUVmWWZuzN.jpg","v":125,"t":"music"},{"i":"9e088b0d-1843-4d97-9d47-684ecdf67f2f","n":"孤独患者","p":"/storage/20250122/Dh0vF0oND7ClAeirbGSBUGzEOShDPfGTfl8oKUvM.jpg","v":122,"t":"music"},{"i":"9e3e4bd2-9288-426f-a0e0-28cfe1811d55","n":"烟霞","p":"/storage/20250218/V7EpiaHK4lXnMUbvUnWBUCNsWgMqtNLx7fxvpdsn.jpg","v":115,"t":"music"},{"i":"9d0615f4-b689-47e1-8909-5bb802ee7eba","n":"爱江山更爱美人","p":"/storage/20240916/v07Cuo3gtsbjGjpRVOQytw2DqPRniuqfrIoa1jP4.jpg","v":113,"t":"music"},{"i":"9e3e6953-4141-4c8f-9c06-30f3c3576653","n":"恋曲1990","p":"/storage/20250218/h33qgT79btPumAe6R30yLe0gFdNly5O5MHyhNvko.jpg","v":111,"t":"music"},{"i":"9db153f5-1ddc-489e-89c3-4c7b216314b4","n":"离别开出花","p":"/storage/20241210/3g9hMSwGmnBRTWYw6m2XzDSYhtPrmVsFJczJChLB.jpg","v":108,"t":"music"},{"i":"9e681494-2c0d-4e01-b103-4f5778210d40","n":"世界赠予我的","p":"/storage/20250311/tEr7uYa6JTd88KZbPn0l8paJZ7KZZBRe6o8B8ehv.jpg","v":106,"t":"music"},{"i":"9e0a28e0-41c9-4baf-afd2-7276fb748d3e","n":"当你老了","p":"/storage/20250123/uMwLu0JiQkuN7QXFM7DnOj5s38s0Foker068f4ru.jpg","v":105,"t":"music"},{"i":"9db15753-784d-45cf-a6a1-853360e518f4","n":"情难断","p":"/storage/20241210/NVAIaVdPJF8iQUKybzRJdtX5XAghB3i82d7baApO.jpg","v":93,"t":"music"},{"i":"9db15042-4bc4-444a-bf3a-adde53b03929","n":"年少的你啊","p":"/storage/20241210/JQm4wl8XGxK3Wo8oIErji9t0H634XcjhG477AvB3.jpg","v":89,"t":"music"},{"i":"9e46914e-a388-4f11-a56f-447094eff763","n":"可可托海的牧羊人","p":"/storage/20250222/uY8w4wfmjtO7ZSKuVV1k1qb1wbV5qqqNkK2gBdGJ.jpg","v":89,"t":"music"},{"i":"9d05eaa0-b188-4588-9b54-6b0caf79bbb1","n":"宝贝对不起","p":"/storage/20240916/t3XCGErxpS1L65AbpfuGpmWNdNXC0HoyhL561lzi.jpg","v":88,"t":"music"},{"i":"9e991dc8-535f-4eac-bd5f-2a0c898734b0","n":"漂洋过海来看你","p":"/storage/20250404/Ie1PMB1ChF1yXvigXQgDfYPFiHk8IwhxcANIBesK.jpg","v":86,"t":"music"},{"i":"9e0a2c63-802c-4b89-a937-a13313b4070a","n":"南方姑娘","p":"/storage/20250123/uYBLKotmZiQDu0TJ4V9hBoNrTj03kekQVi6gWsHP.jpg","v":82,"t":"music"},{"i":"9d04a783-1a22-46b0-8b37-8333d9a55f54","n":"红日","p":"/storage/20240915/GUkDwPtumJKRcTgExTHzp1a9yBE76xlSoZ5GMCab.jpg","v":77,"t":"music"},{"i":"9e9b4043-be35-4d1c-9ce1-42cce309bb63","n":"可惜我两手空空","p":"/storage/20250405/WcshaUdFhKJv8SeDIKnRV7U5ntpN4i2mbozZuQbz.jpg","v":72,"t":"music"},{"i":"9e5cc9f2-7a2a-4f78-b6b5-7e110aaaf21c","n":"旧的不去新的不来","p":"/storage/20250305/fF1mK2o4aj1qDS4ZEVjwETiTQKGXTebnv5RVoNAU.jpg","v":70,"t":"music"},{"i":"9d0ca06c-1847-472f-bed0-9b8942212ca1","n":"雨一直下","p":"/storage/20240919/kfZruQTsJy0qFb3Hc58uW5OvUCJZqng5bjEb3UrA.jpg","v":64,"t":"music"},{"i":"9d0c4d73-85a6-4b21-b094-bdf49e1a1bd6","n":"特别的爱给特别的你","p":"/storage/20240919/JeDJ04vqiEp92zfYSypClcHQNGXpCGw9BsqVD7Ja.jpg","v":42,"t":"music"},{"i":"9e76688b-d811-438b-8af7-ee7b4dbb29f8","n":"五十岁的年纪","p":"/storage/20250318/QeGnyQO5wrUFd7QpmKF40KX9Ud1yjAVj4X4I6ue5.jpg","v":40,"t":"music"},{"i":"9e7920a3-1448-46e6-a876-62eaad4a512a","n":"红尘情歌","p":"/storage/20250319/AhittgBkkW1bPMcwCBslW43WlSzljN2fmmcM3uIC.jpg","v":27,"t":"music"},{"i":"9e78dc8f-9fca-4c4d-bfd2-b0cccde2845b","n":"我的快乐就是想你","p":"/storage/20250319/RSvdJasvdSGae7IN9w1C9rPb4XZDzdPKhWOL7KY9.jpg","v":23,"t":"music"},{"i":"9e78d725-8b74-4a04-8e38-c93efff28ea7","n":"想你的心好苦","p":"/storage/20250319/z9s6SUq34yKVUQM8YdfAamLAL3aW57g77ORB4QCh.jpg","v":22,"t":"music"},{"i":"9e78e30f-f8ae-497d-8f5f-4cd548f1b06d","n":"等你等了那么久","p":"/storage/20250319/G3F29c1URpnadtSNjFrxYJiG4vbgkxUkjUQ5JSOJ.jpg","v":22,"t":"music"},{"i":"9e0a2530-5932-4433-82b8-8a02edd5b813","n":"安和桥","p":"/storage/20250123/or01L8yfBFhrRxIkA9VTCAyoKff9vXEPY364KPdz.jpg","v":18,"t":"music"},{"i":"9e4c0c1c-35f7-4d25-9f4e-b56f59ce7ae6","n":"在最美的时光遇见你","p":"/storage/20250225/4Q30Oh1V3aq6aw9vUkzgENUzcB2EVfRz5dHlZrqg.jpg","v":14,"t":"music"},{"i":"9e9930ee-af1e-44ca-bd9b-7148b3ef42f3","n":"开始懂了","p":"/storage/20250404/Xm10nazdMUfWekxp9Yy7TSAI9NEsn8GdNlcPPx0a.jpg","v":12,"t":"music"},{"i":"9e0a2157-af16-4192-905b-e9197eace0d9","n":"北京东路的日子","p":"/storage/20250123/uhUc48B8RIypwsfQuYOQ2HS6VCpoPS4fwT5F957u.jpg","v":10,"t":"music"},{"i":"9e78f0bf-7fba-4dbd-9bce-ccc168d285ea","n":"哭砂","p":"/storage/20250319/AhUi9qWw1Hjs2Cl1pSvtKUKH6Ch1O6TJy4OvtQrh.jpg","v":10,"t":"music"},{"i":"9e3e4e1d-7fa3-45c0-bc6f-e476180cdb02","n":"儿时","p":"/storage/20250218/yFY8TBTfgrpgx90uDriWKt9QeeSepszMax2ZpT8p.jpg","v":8,"t":"music"},{"i":"9e3e507c-63c6-4fbd-9c35-a4869712bcc1","n":"采茶纪","p":"/storage/20250218/dfyKimysU1PdHjgtL6Q5IxfSATEOhYhT6OhU4DSQ.jpg","v":8,"t":"music"},{"i":"9e3e5664-a09f-4313-9f18-914bfa8f8cbb","n":"阿婆说","p":"/storage/20250218/RH1X0WF0w7wPuulZFnDW20e9GHklHPJD3wmrQbq6.jpg","v":8,"t":"music"},{"i":"9e9925c9-43cb-4452-9f2d-ab51eafef10f","n":"我怀念的","p":"/storage/20250404/nKCNGbj8zCPq6L8RlfmBlH4A8BlDjgmo7rWSM9Fk.jpg","v":7,"t":"music"},{"i":"9e3e6cc1-502c-40ad-8394-99bfe5b07f2c","n":"等你爱我","p":"/storage/20250218/BzVqIR2XG2toDJRJowUuq00JNMBBSEUh6Yo7DQ70.jpg","v":6,"t":"music"},{"i":"9e4c1572-90ab-40c9-97bb-16955ada4c24","n":"最远的你是我最近的爱","p":"/storage/20250225/nghIqqJpV5yW2qhbVf67X0vy4yBjhL8AP8uxPdsh.jpg","v":6,"t":"music"},{"i":"9e4aa95d-bd7c-4f10-b482-578a98bc808f","n":"小苹果","p":"/storage/20250224/qcYh8msjvNQUayoAEkVrHTO325NOMRUWxf4s1MSY.jpg","v":5,"t":"music"},{"i":"9e8ef558-a39f-4e1d-bd5b-1626a6709a6a","n":"骇河街","p":"/storage/20250330/FEeqB1UIKvFVHdBwAqJgKt8COqMsD8iPqjC2pKvR.jpg","v":5,"t":"music"},{"i":"9ef18ae7-cf47-433b-9a18-a3257491f1a1","n":"爱情转移","p":"/storage/20250518/8biHSU6C9PvtFTifpuHKR0Lx3ln01d58PinKOLOi.jpg","v":5,"t":"music"},{"i":"9e8eee45-0894-4781-bbc5-2c1e4ee1106e","n":"青春告别诗","p":"/storage/20250330/R8mlZ0w0zJcyzVfnxPdZyDSoVX0mqVvt3KlG6YhP.jpg","v":4,"t":"music"},{"i":"9e992bb4-20a8-496b-9938-452b7fe49ea8","n":"最熟悉的陌生人","p":"/storage/20250404/G6h8jEuhjImM03x5fD3s8Xd6sAFxClIGy3396uYL.jpg","v":4,"t":"music"},{"i":"9e3e5f4c-668d-4d89-861a-7200db169f84","n":"我的滑板鞋","p":"/storage/20250218/TJ0wwyfih60265jhfmAWkxgznXOTx2rofUnLCxHq.jpg","v":3,"t":"music"},{"i":"9e5cc551-e032-4af1-a78f-c550abe86269","n":"陪伴","p":"/storage/20250305/SmTmcOlKXaGwVx8nF5WzdYyHptkxIDFWHLWigzuU.jpg","v":3,"t":"music"},{"i":"9e9921ae-7b25-406f-ba85-ed7cc94813be","n":"当我想你的时候","p":"/storage/20250404/DWBTWmxzAQ5r0ztraK0M79W4RoCCFgcrKgbHpKYx.jpg","v":3,"t":"music"},{"i":"9e5cc153-6516-43a6-8aa6-9dc986cc007e","n":"心锁","p":"/storage/20250305/eINy0kenlATpgalBfYOIQbHJezZ9OfjG2kIrovNZ.jpg","v":2,"t":"music"}],"sg":{"i":"9d0a0ed5-7501-4660-a99e-5505a5dcb2f2","n":"三国演义","p":"20240918/TcT33fUEJkXM4odRifPou9qac2e5tISQtV54w7BB.jpg","d":"评书《三国演义》是袁阔成创作的长篇评书。主要讲述东汉末年，黄巾起义，天下大乱，董卓废少帝，拥立献帝，独掌朝政。曹操大败袁绍，统一北方。刘备三顾茅庐，终得诸葛亮出山相助，遂联合东吴孙权，形成了三分天下局面。孙权为夺回荆州，与曹操结盟。诸葛亮六出祁山欲收复中原，最终病殁五丈原。刘禅软弱，终为司马氏所灭。西晋灭吴，三国归于一统。\n评书《三国演义》以魏、蜀、吴三国的兴亡为线索，描绘了汉末至晋统一的一百年间历史，描述了魏、蜀、吴三国之间的政治和军事斗争，对当时动乱的社会状况有所反映，塑造了刘备、诸葛亮、曹操、孙权、周瑜、关羽、张飞等众多的人物。表现出鲜明的儒家仁政思想。同时也遣责了军阀混战及暴君的苛政，寄托了人民渴求明君仁政、社会安定的愿望。\n袁阔成以独特的视角，对历史事件和历史人物进行演义和评说。评书《三国演义》在艺术结构、人物命运和重要事件的表述和处理，因为说书人艺术功力的不同，表现上也有所不同。袁阔成的评书《三国演义》，吸收南北评书评话的众家优长，形成独家特色，得到广泛的好评。","a":"袁阔成","tot":366,"e":[["001","鞭督邮刘备走代州"],["002","竖宦作乱董卓进京"],["003","杀丁原认贼做父"],["004","谋董卓孟德献刀"],["005","中牟县陈宫捉放曹"],["006","讨董卓曹操诏群英"],["007","虎牢关三英战吕布"],["008","藏玉玺坚背盟约"],["009","起内讧讨贼成泡影"],["010","王司徒巧使连环计"],["011","董卓伏诛万民同庆"],["012","治国失策王允附城"],["013","报父仇曹操战徐州"],["014","吕奉先濮阳烧曹操"],["015","败吕布孟德平山东"],["016","张翼德醉酒失徐州"],["017","孙伯符江东战刘繇"],["018","破刘繇孙策定江东"],["019","吕奉先射戟救刘备"],["020","失小沛刘备投曹操"],["021","战宛城曹操失爱将"],["022","吕奉先徐州胜袁术"],["023","曹孟德初战袁公禄"],["024","下邳城曹操战吕布"],["025","困吕布水淹下邳城"],["026","吕奉先命丧白门楼"],["027","许田围猎曹操僭越"],["028","藏血诏董国舅遇险"],["029","巧试探煮酒论英雄"],["030","离虎穴刘备诛袁术"],["031","斩车胄刘备得徐州"],["032","弥正平裸衣骂曹操"],["033","借刀讲黄祖杀弥衡"],["034","吉太医下毒泄机密"],["035","失徐州刘备投袁绍"],["036","屯土山关公约三事"],["037","爱英才曹操收关羽"],["038","关云长矢志忠刘备"],["039","救白马关公斩颜良"],["040","诛文丑刘备访云长"],["041","挂印封金关羽寻兄"],["042","辞曹操灞桥挑袍"],["043","东岭关刀挑孔秀"],["044","展神勇连闯三关"],["045","过五关千里走单骑"],["046","汝南寻兄义收周仓"],["047","斩蔡阳兄弟释疑"],["048","古城会张飞赔罪"],["049","杀许贡孙策捐命"],["050","招贤纳士仲谋守业"],["051","官渡陈兵曹备战"],["052","审时设事龙争虎斗"],["053","弃袁绍许攸投曹操"],["054","许攸献计火烧乌巢"],["055","错用计袁绍失官渡"],["056","十面埋伏血战仓亭"],["057","失汝南刘备投刘表"],["058","决漳河曹操得冀州"],["059","追穷冠曹操征乌恒"],["060","平北方兴造铜雀台"],["061","伊籍传信玄德脱险"],["062","进襄阳刘备再遇险"],["063","马跃檀溪刘备访贤"],["064","遇良才刘备得单福"],["065","巧用兵单福得樊城"],["066","彷笔迹程昱赚徐母"],["067","徐元直走马荐诸葛"],["068","戒徐庶徐母全大义"],["069","顾茅芦遇司马徽"],["070","二顾茅芦会黄浩然"],["071","三顾茅芦三分天下"],["072","奉母命孙权伐黄祖"],["073","收甘宁孙权定夏口"],["074","刘公子巧赚诸葛亮"],["075","未雨绸缪孔明治兵"],["076","夏候惇领兵战新野"],["077","博望坡诸葛初用兵"],["078","除异已曹操杀孔融"],["079","蔡氏乱政失九郡"],["080","烧新野曹军丧胆"],["081","得荆襄曹操除刘琮"],["082","追刘备血战长坂坡"],["083","赵子龙单骑救阿斗"],["084","喝断桥粱惊曹兵"],["085","玄德奔命投江夏"],["086","子敬江夏探虚实"],["087","孔明险险走柴桑郡"],["088","诸葛亮舌战群儒"],["089","集贤堂老将陈大义"],["090","说仲谋孙刘联手"],["091","外事不决问周郎"],["092","巧用计孔明说二乔"],["093","定乾坤兴兵拒曹"],["094","将帅和程普请罪"],["095","探虚实糜竺犒三军"],["096","三江口刘玄德赴宴"],["097","初交战东吴胜曹"],["098","群英会蒋干中计"],["099","将计就计除蔡瑁"],["100","周公瑾设计难孔明"],["101","神机妙算草船借箭"],["102","戏中戏曹刘孙斗智"],["103","苦肉计老黄盖受刑"],["104","阚德润密献诈降书"],["105","探虚实蒋干再过江"],["106","庞士元巧授连环计"],["107","大江高歌孟德明志"],["108","万事俱备只欠东风"],["109","七星坛孔明借东风"],["110","赵子龙神箭退吴兵"],["111","破曹兵孙刘战长江"],["112","烧赤壁黄盖建头功"],["113","张文远舍命救曹操"],["114","曹孟德兵败走华容"],["115","华容道关羽释曹操"],["116","庆胜利魏蜀吴鼎立"],["117","获全胜江东宴群臣"],["118","三击掌孙刘争荆襄"],["119","战南郡周瑜中箭"],["120","诸葛亮一气周瑜"],["121","鲁子敬初讨荆州"],["122","孔明小计取零陵"],["123","取桂阳子龙拒婚"],["124","战长沙关黄对刀"],["125","鲁子敬二讨荆州"],["126","吕范荆州牵红线"],["127","玄德就亲赴南徐"],["128","赵子龙依计访国老"],["129","吴国太甘露寺相亲"],["130","计中计龙凤呈祥"],["131","图享乐不思霸业"],["132","夫喝妇随回荆州"],["133","斥吴将郡主助玄德"],["134","诸葛亮二气周公瑾"],["135","铜雀台曹操宴文武"],["136","魏蜀吴荆襄齐用计"],["137","诸葛亮三气周公瑾"],["138","一代天骄巴丘陨命"],["139","哭知音诸葛亮吊孝"],["140","鲁子敬为主举贤才"],["141","庞士元耒阳理政"],["142","识大贤玄德拜凤雏"],["143","玉带恨曹操杀马腾"],["144","报父仇马孟起发兵"],["145","马曹对垒潼关大战"],["146","渭水避箭虎痴救主"],["147","许褚裸衣战马超"],["148","曹操抺书疑韩遂"],["149","收韩遂曹操定西凉"],["150","探许都张永年受辱"],["151","赴荆州张松献图"],["152","刘备统兵取西川"],["153","会刘璋虚设鸿门宴"],["154","赵子龙截江夺阿斗"],["155","濡须口孙曹会战"],["156","庞统兵取涪陵关"],["157","魏延争功失小计"],["158","黄忠一箭救文长"],["159","庞统命丧落凤坡"],["160","关羽受命守荆州"],["161","张翼德计取严颜"],["162","孔明定计擒张任"],["163","马超攻打葭萌关"],["164","战马超孔明激将"],["165","张飞挑灯战马超"],["166","马超明义投刘备"],["167","马孟起领兵收刘璋"],["168","刘玄德自领益州牧"],["169","诸葛亮定法治蜀"],["170","孙仲谋再索荆州"],["171","诸葛谨荆州讨三郡"],["172","关云长单刀赴会"],["173","取汉中曹操伐张鲁"],["174","曹孟德西征定汉中"],["175","张辽威震逍遥津"],["176","甘宁百骑劫曹营"],["177","曹孟德自封魏王"],["178","讨曹操五臣死节"],["179","二老将大败张郃"],["180","黄汉升计夺天荡山"],["181","曹孟德发兵救汉中"],["182","定军山黄忠激曹将"],["183","黄汉升刀劈夏候渊"],["184","突敌阵子龙抖雄风"],["185","渡汉水王平投西蜀"],["186","诸葛亮妙计得汉中"],["187","说鸡肋曹操疑杨修"],["188","争王位兄弟暗用计"],["189","论家事魏王斩杨修"],["190","曹孟德退兵斜谷口"],["191","刘玄德晋位汉王"],["192","满宠江东说孙权"],["193","关公拒婚伤东吴"],["194","费祎荆州送印绶"],["195","奉军令关羽取襄阳"],["196","庞令明抬榇战关羽"],["197","为争功鸣金制肘"],["198","关云长水淹七军"],["199","庞德死命报曹操"],["200","战樊城关羽中箭"],["201","刮骨疗毒神医惊叹"],["202","司马懿设计间孙权"],["203","孙权识才拜吕蒙"],["204","陆逊妙计助子明"],["205","吕子明白衣渡江"],["206","献公安二将降江东"],["207","徐公明勇夺十二寨"],["208","关云长败走麦城"],["209","搬救兵廖化求刘封"],["210","诸葛瑾麦城说关羽"],["211","弃孤城父子双突围"],["212","关二爷罗汉峪归天"],["213","献首级孙权上表"],["214","计中计厚葬云长"],["215","玄德血泪祭关羽"],["216","评功论过话云长"],["217","将计就计封孙权"],["218","阿瞒疑心斩华陀"],["219","巨星陨落孟德归天"],["220","一世挥鞭筑魏疆"],["221","动干戈兄弟争权"],["222","诸葛亮智除刘封"],["223","废献帝曹丕登基"],["224","刘备正位继大统"],["225","报兄仇翼德起兵"],["226","范疆张达刺张飞"],["227","雪弟恨先主兴兵"],["228","孙权上表降曹歪"],["229","魏主坐山观虎斗"],["230","显神威汉升舍命"],["231","追吴兵误走山庄"],["232","报父仇关兴斩潘璋"],["233","杀马忠糜芳请罪"],["234","拒西蜀阚泽荐才"],["235","仲谋纳谏授重权"],["236","守江口陆逊拜帅"],["237","忍辱负重陆逊用计"],["238","陈重兵连营七百里"],["239","探虚实陆逊初用兵"],["240","陆伯言大火烧连营"],["241","彝陵战刘玄德惨败"],["242","赵子龙夔关救刘备"],["243","八封阵惊退陆伯言"],["244","遥寄夫君郡主投江"],["245","谏曹丕老臣尽忠心"],["246","白帝城刘备托孤"],["247","扶刘禅后主继位"],["248","司马懿献计取西川"],["249","诸葛亮安居平五路"],["250","守江东孙权拒出兵"],["251","邓伯苗大义说东吴"],["252","难张温秦宓逞天辨"],["253","曹丕南下伐曹兵"],["254","吴蜀联盟拒曹兵"],["255","丞相亲征平四郡"],["256","离间计高定除雍凯"],["257","孔明马谡议南中"],["258","孟获劫营失三将"],["259","诸葛亮一擒孟获"],["260","南中五泸水筑城"],["261","访猎户马岱渡河"],["262","诸葛亮二擒孟获"],["263","诸葛亮三擒孟获"],["264","诸葛亮三纵孟获"],["265","诸葛亮四擒孟获"],["266","诸葛亮四纵孟获"],["267","秃龙洞主助孟获"],["268","万安隐士救蜀兵"],["269","诸葛亮五擒孟获"],["270","诸葛亮五纵孟获"],["271","银坑山赵云擒祝融"],["272","六擒六纵南中王"],["273","查地形孔明定计"],["274","烧藤甲七擒孟获"],["275","祭泸水汉相班师"],["276","托后事曹丕晏驾"],["277","华歆谗言侮司马"],["278","伐中原武候上表"],["279","诸葛亮出祁山"],["280","常胜将军显神威"],["281","再上表二出祁山"],["282","老将生擒夏候懋"],["283","姜维请令战赵云"],["284","姜维中计失天水"],["285","失三城姜维归降"],["286","武乡候骂死王朗"],["287","曹真偷营失三军"],["288","司马懿复出拜都督"],["289","司马懿克日擒孟获"],["290","马谡讨令守街亭"],["291","马谡拒谏失街亭"],["292","夺街亭魏延中计"],["293","设空城孔明弄险"],["294","武候扶琴退仲达"],["295","赵云断后保蜀军"],["296","败而整旅赞赵云"],["297","孔明挥泪斩马谡"],["298","诸葛亮上表自贬"],["299","周鲂断发赚曹休"],["300","赵去谢世谥顺平"],["301","再上表二出祁山"],["302","破曹兵姜维祚降"],["303","袭陈仓武候取胜"],["304","仲谋登基称帝"],["305","下国书孙刘再联盟"],["306","诸葛亮出祁山"],["307","司马懿探病接帅印"],["308","引蛇出洞诱仲达"],["309","孔明用计败张郃"],["310","染重病诸葛加兵"],["311","曹真司马打赌分兵"],["312","先锋廖化败曹真"],["313","气曹真诸葛用计"],["314","斗阵法棋逢对手"],["315","误军粮苟安投魏"],["316","阉臣谗言诬丞相"],["317","增灶减兵惑仲达"],["318","诸葛亮五出祁山"],["319","出陇上诸葛妆神"],["320","抡收表两军斗智"],["321","欲劫反中连环弩"],["322","木门道魏延诱张"],["323","误军机谎报军情"],["324","明大义恩威并施"],["325","诸葛亮六出祁山"],["326","负重任费祎说孙权"],["327","持久战蜀魏对峙"],["328","诸葛亮造术牛流马"],["329","武乡候汉中屯田"],["330","泄机密上方谷屯粮"],["331","司马懿兵困上方谷"],["332","红粉女妆辱仲达"],["333","识谋略仲达破计"],["334","五丈原诸葛禳星"],["335","诸葛重病托后事"],["336","鞠躬尽瘁孔明巡营"],["337","陨大星孔明归天"],["338","武候术像退司马"],["339","杨魏延姜奖表章"],["340","孔明预伏锦囊计"],["341","马岱遵计斩魏延"],["342","诸葛大名垂宇宙"],["343","公孙渊兵败丧襄平"],["344","司马懿祚病赚曹爽"],["345","司马围困洛阳城"],["346","曹爽仲达争兵权"],["347","司马仪教子归天"],["348","孙权病逝石头城"],["349","邓艾挂帅拒姜维"],["350","诸葛诞讨司马昭"],["351","姜维邓艾双斗智"],["352","黄皓受贿调姜维"],["353","刘禅昏庸信奸佞"],["354","司马昭试君刺曹髦"],["355","袭祁山姜维困邓艾"],["356","姜伯约避祸屯田"],["357","钟会分兵汉中道"],["358","兵退剑阁保成都"],["359","邓士载偷度阴平"],["360","葛诸诞战死绵竹"],["361","献成都刘禅降魏"],["362","司马昭一计除三将"],["363","废曹奂司马炎称帝"],["364","息干戈羊祜退陆抗"],["365","降孙皓三分归一统"],["366","三国演义后记"]]}};
+  const LG = {
+    base: "https://legend-audios.com",
+    cat: LG_BOOT || { types: [], albums: [], sg: null },
+    seg: "storytelling",
+    q: "",
+    urlCache: {},
+    bound: false
+  };
+  const LG_TYPE_ORDER = ["storytelling", "audiobooks", "crosstalk", "music"];
+
+  function lgPic(p) {
+    if (!p) return "";
+    if (/^https?:\/\//i.test(p)) return p;
+    return LG.base + (p.indexOf("/storage/") === 0 ? p : "/storage/" + p);
+  }
+  function lgMedia(path) {
+    return encodeURI(LG.base + "/storage/" + path);
+  }
+  function lgFmtV(v) {
+    v = Number(v) || 0;
+    if (v >= 10000) return (v / 10000).toFixed(1) + "万";
+    return String(v);
+  }
+  function lgKindOf(t) {
+    if (t === "storytelling") return "ps";
+    if (t === "crosstalk") return "xs";
+    if (t === "audiobooks") return "book";
+    return "";
+  }
+  async function lgApi(path) {
+    let last = null;
+    for (let i = 0; i < 6; i++) {
+      try {
+        const res = await fetch(LG.base + path, { headers: { Accept: "application/json" } });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const d = await res.json();
+        if (d && d.status === 200) return d.data;
+        throw new Error("bad payload");
+      } catch (e) {
+        last = e;
+        await new Promise(r => setTimeout(r, Math.min(900 * (i + 1), 5000)));
+      }
+    }
+    throw last || new Error("legend api failed");
+  }
+  async function lgResolvePath(t) {
+    if (t.lgPath) return t.lgPath;
+    if (t.lgId && LG.urlCache[t.lgId]) { t.lgPath = LG.urlCache[t.lgId]; return t.lgPath; }
+    const d = await lgApi("/api/episodes/" + encodeURIComponent(t.lgId));
+    const p = d && d.url;
+    if (!p) throw new Error("no media url");
+    LG.urlCache[t.lgId] = p;
+    t.lgPath = p;
+    return p;
+  }
+  async function lgDownload(t) {
+    try {
+      const p = await lgResolvePath(t);
+      const a = document.createElement("a");
+      a.href = lgMedia(p);
+      a.target = "_blank";
+      a.rel = "noopener";
+      try {
+        const base = (typeof safeName === "function")
+          ? safeName(t.artist + " - " + t.name) : (t.name || "audio");
+        a.download = base + ".mp3";
+      } catch (_) {}
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => a.remove(), 4000);
+      toast("已唤起下载；若浏览器直接播放，可用菜单保存到本地");
+      return true;
+    } catch (e) {
+      toast("下载地址获取失败，请稍后再试");
+      return false;
+    }
+  }
+  function lgTrack(e, album) {
+    const num = e.episodeNum || e.num || "";
+    const nm = e.episodeName || e.name || "";
+    const n = parseInt(num, 10);
+    let name;
+    if (nm) name = num ? ("第" + n + "集 " + nm) : String(nm);
+    else if (num) name = "第" + n + "集";
+    else name = (album && album.name) || "单集";
+    const actor = (album && (album.actor || (album.actors || []).map(x => x.name).join(" / "))) || "";
+    return {
+      id: "lg_" + (e.id || num),
+      server: "legend",
+      lgId: e.id || "",
+      lgPath: e.url || e.path || "",
+      name: name,
+      artist: actor || (album && album.name) || "传奇书场",
+      pic: lgPic(album && album.poster),
+      lgAlbum: album && album.id,
+      lgAlbumName: album && album.name
+    };
+  }
+  function lgCoverNode(p, name) {
+    const cover = el("div", "pl-cover");
+    const u = lgPic(p);
+    if (u) {
+      const img = document.createElement("img");
+      img.loading = "lazy";
+      img.src = u;
+      img.alt = "";
+      img.addEventListener("error", () => {
+        img.remove();
+        cover.classList.add("is-ph");
+        cover.textContent = (name || "书").slice(0, 1);
+      });
+      cover.appendChild(img);
+    } else {
+      cover.classList.add("is-ph");
+      cover.textContent = (name || "书").slice(0, 1);
+    }
+    return cover;
+  }
+
+  function renderLegend() {
+    const segBox = $("#lgSeg");
+    if (segBox) {
+      segBox.innerHTML = "";
+      const types = (LG.cat.types || []).slice().sort((a, b) =>
+        LG_TYPE_ORDER.indexOf(a.a) - LG_TYPE_ORDER.indexOf(b.a));
+      if (!types.some(t => t.a === LG.seg)) LG.seg = "storytelling";
+      types.forEach(t => {
+        const b = el("button", "seg" + (t.a === LG.seg ? " is-on" : ""), t.n);
+        b.type = "button";
+        b.dataset.lg = "seg";
+        b.dataset.t = t.a;
+        segBox.appendChild(b);
+      });
+    }
+    renderLegendGrid();
+  }
+
+  function renderLegendGrid() {
+    const grid = $("#lgGrid");
+    if (!grid) return;
+    const q = (LG.q || "").trim().toLowerCase();
+    let list;
+    if (q) {
+      list = (LG.cat.albums || []).filter(a => (a.n || "").toLowerCase().includes(q));
+    } else {
+      list = (LG.cat.albums || []).filter(a => a.t === LG.seg);
+    }
+    list = list.slice().sort((a, b) => (b.v || 0) - (a.v || 0));
+    grid.innerHTML = "";
+    if (!list.length) {
+      grid.innerHTML = '<p class="empty">没有匹配的专辑，换个书名试试。</p>';
+      return;
+    }
+    list.forEach(a => {
+      const card = el("button", "pl-card");
+      card.type = "button";
+      card.appendChild(lgCoverNode(a.p, a.n));
+      const cnt = el("span", "pl-count", lgFmtV(a.v) + " 播放");
+      card.firstChild.appendChild(cnt);
+      card.appendChild(el("p", "pl-name", a.n));
+      card.appendChild(el("p", "pl-desc", a.typeName || "传奇书场"));
+      card.addEventListener("click", () => openLegendAlbum(a.i));
+      grid.appendChild(card);
+    });
+  }
+
+  async function openLegendAlbum(id) {
+    const sg = LG.cat.sg;
+    const isSg = !!(sg && id === sg.i);
+    const meta = (LG.cat.albums || []).find(a => a.i === id);
+    showView("list");
+    S.listFrom = "lg";
+    S.lgKind = isSg ? "ps" : lgKindOf(meta && meta.t);
+    const dl = $("#listDl"), fv = $("#listFav");
+    if (dl) dl.style.display = "none";
+    if (fv) fv.style.display = "none";
+    $("#listName").textContent = isSg ? sg.n : (meta ? meta.n : "传奇书场");
+    $("#listMeta").textContent = "正在加载集数…";
+    $("#listCover").innerHTML = "";
+    $("#listTracks").innerHTML = '<p class="empty">正在拉取回目…</p>';
+
+    let album = null, eps = [];
+    try {
+      if (isSg) {
+        album = { id: sg.i, name: sg.n, poster: sg.p, actor: sg.a, typeAlias: "storytelling" };
+        eps = sg.e.map(pair => ({
+          id: "sg-" + pair[0], episodeNum: pair[0], episodeName: pair[1],
+          url: "storytelling/三国演义/" + pair[0] + ".mp3"
+        }));
+      } else {
+        album = await lgApi("/api/albums/" + encodeURIComponent(id));
+        S.lgKind = lgKindOf(album.typeAlias || (meta && meta.t));
+        const secs = (album.episodeSections || []).map(x => x.value);
+        let ix = 0;
+        const worker = async () => {
+          while (ix < secs.length) {
+            const rng = secs[ix++];
+            try {
+              const arr = await lgApi("/api/albums/" + encodeURIComponent(id) +
+                "/getSectionEpisodes?range=" + encodeURIComponent(rng));
+              (arr || []).forEach(e => eps.push(e));
+            } catch (_) {}
+          }
+        };
+        await Promise.all([worker(), worker(), worker()]);
+      }
+    } catch (e) {
+      $("#listMeta").textContent = "加载失败";
+      $("#listTracks").innerHTML =
+        '<p class="empty">传奇书场接口暂时不稳定，请返回后重试。</p>';
+      return;
+    }
+
+    const byKey = new Map();
+    eps.forEach(e => byKey.set(String(e.episodeNum || e.num || e.id), e));
+    const arr = Array.from(byKey.values()).sort((a, b) =>
+      (parseInt(a.episodeNum || a.num, 10) || 0) - (parseInt(b.episodeNum || b.num, 10) || 0));
+
+    if (!arr.length) {
+      $("#listMeta").textContent = "没有拉到集数";
+      $("#listTracks").innerHTML = '<p class="empty">这个专辑暂时没有可用集数。</p>';
+      return;
+    }
+
+    const actor = album.actor ||
+      ((album.actors || []).map(x => x.name).filter(Boolean).join(" / "));
+    const pl = {
+      key: "lg:" + id,
+      name: album.name,
+      pic: lgPic(album.poster),
+      kind: S.lgKind || "ps",
+      lg: true
+    };
+    const tracks = arr.map(e => lgTrack(e, album));
+    openListData(pl, tracks);
+    $("#listMeta").textContent =
+      (actor ? actor + " · " : "") + "共 " + tracks.length + " 集 · 传奇书场";
+    if (dl) dl.style.display = "none";
+    if (fv) fv.style.display = "none";
+  }
+
+  function renderLgHit(q) {
+    const box = $("#lgHit");
+    if (!box) return;
+    box.innerHTML = "";
+    const k = (q || "").trim();
+    if (!k) return;
+    const low = k.toLowerCase();
+    const hits = [];
+    const sg = LG.cat.sg;
+    if (sg && (sg.n.toLowerCase().includes(low) || k.indexOf("三国") >= 0 || k.indexOf("袁阔成") >= 0)) {
+      hits.push({ i: sg.i, n: sg.n, p: sg.p, a: sg.a, tot: sg.tot });
+    }
+    (LG.cat.albums || []).forEach(a => {
+      if (a.n && a.n.toLowerCase().includes(low) && !hits.some(h => h.i === a.i)) hits.push(a);
+    });
+    if (!hits.length) return;
+
+    box.appendChild(el("div", "lg-hit-title", "传奇书场 · 名家原声"));
+    hits.slice(0, 4).forEach(a => {
+      const c = el("button", "lg-hit-card");
+      c.type = "button";
+      const cov = lgCoverNode(a.p, a.n);
+      cov.classList.remove("pl-cover");
+      cov.classList.add("lg-hit-cover");
+      c.appendChild(cov);
+      const mid = el("span", "lg-hit-meta");
+      mid.appendChild(el("strong", null, a.n));
+      mid.appendChild(el("em", null,
+        (a.a ? a.a + " · " : "") + (a.tot ? "全" + a.tot + "集" : "传奇有声")));
+      c.appendChild(mid);
+      c.appendChild(el("span", "lg-hit-go", "收听 ›"));
+      c.addEventListener("click", () => openLegendAlbum(a.i));
+      box.appendChild(c);
+    });
+  }
+
+  function lgHomeCard() {
+    const sg = LG.cat.sg;
+    const c = el("button", "xs-card");
+    c.type = "button";
+    const cover = el("span", "xs-cover");
+    cover.style.overflow = "hidden";
+    const img = document.createElement("img");
+    img.src = lgPic(sg.p);
+    img.loading = "lazy";
+    img.style.cssText = "width:100%;height:100%;object-fit:cover";
+    img.addEventListener("error", () => { img.remove(); cover.classList.add("is-ph"); cover.textContent = "三国"; });
+    cover.appendChild(img);
+    c.appendChild(cover);
+    c.appendChild(el("p", "xs-name", "袁阔成·三国演义"));
+    c.appendChild(el("p", "xs-tip", "传奇书场 · 366回全本"));
+    c.addEventListener("click", () => openLegendAlbum(sg.i));
+    return c;
+  }
+
+  function initLegend() {
+    if (LG.bound) return;
+    LG.bound = true;
+    document.addEventListener("click", (e) => {
+      const b = e.target.closest ? e.target.closest("[data-lg]") : null;
+      if (!b) return;
+      const act = b.dataset.lg;
+      if (act === "back") showView("xsp");
+      else if (act === "more") showView("lg");
+      else if (act === "open-sg") openLegendAlbum(LG.cat.sg.i);
+      else if (act === "seg") { LG.seg = b.dataset.t; renderLegend(); }
+    });
+    document.addEventListener("input", (e) => {
+      if (e.target && e.target.id === "lgSearch") {
+        LG.q = e.target.value;
+        renderLegendGrid();
+      }
+    });
+  }
+  initLegend();
+
+
   /* ---------------- 我创建的歌单 ---------------- */
   function saveMine() { store.set(LS.mine, S.mine); }
 
@@ -1755,7 +2077,7 @@
     const pl = mineById(id);
     if (!pl) return;
     const meta = { key: "mine:" + id, name: pl.name, desc: pl.tracks.length + " 首 · 自建歌单", kind: "mine" };
-    showView("list");
+    showView("list");{const _ld=$("#listDl"),_fv=$("#listFav");if(_ld)_ld.style.display="";if(_fv)_fv.style.display="";}
     S.curList = meta;
     $("#listName").textContent = pl.name;
     $("#listMeta").textContent = "共 " + pl.tracks.length + " 首 · 自建歌单";
@@ -1912,6 +2234,7 @@
 
   async function downloadOne(t, quiet) {
     if (!t) return false;
+    if (t.server === "legend") return lgDownload(t);
     if (isDownloaded(t)) { if (!quiet) toast("这首已经下过了"); return true; }
     if (isIOS) {
       const a = document.createElement("a");
@@ -2496,14 +2819,25 @@
     statPlay(t);
     saveLast(true);
 
-    let url = api(MIRRORS[0], "url", t.server, t.id, "br=" + S.br);
+    let url;
+    try {
+      url = t.server === "legend"
+        ? lgMedia(await lgResolvePath(t))
+        : api(MIRRORS[0], "url", t.server, t.id, "br=" + S.br);
+    } catch (e) {
+      if (S.track && S.track.id === t.id) toast("这一集地址没取到，可换一集或稍后重试");
+      return;
+    }
+    if (!S.track || S.track.id !== t.id) return;
     audio.playbackRate = S.speed;
     audio.dataset.tid = String(t.id);
+    audio.dataset.lgErr = "";
     audio.src = url;
     /* 注意：不 await play()。线路不通时这个 promise 会一直悬着，
        等到它会连带把后面的兜底和歌词一起卡死。 */
     audio.play().catch(async () => {
       if (!S.track || S.track.id !== t.id) return;
+      if (t.server === "legend") { toast("这集加载失败，试试下一集"); return; }
       if (await blobFallback(t, 0)) return;
       audio.src = api(MIRRORS[1], "url", t.server, t.id, "br=" + S.br);
       audio.play().catch(async () => {
@@ -2552,6 +2886,7 @@
   }
   function armStallGuard(t) {
     clearStallGuard();
+    if (t && t.server === "legend") return;
     stallTimer = setTimeout(async () => {
       stallTimer = null;
       if (!S.track || S.track.id !== t.id) return;
@@ -2601,6 +2936,12 @@
     if (!audio.src) return;
     const t = S.track;
     if (!t) return;
+    if (t.server === "legend") {
+      if (audio.dataset.lgErr === String(t.id)) return;
+      audio.dataset.lgErr = String(t.id);
+      toast("这集播放出错，可能是源站抖动，可重试或换一集");
+      return;
+    }
     const alt = audio.src.includes("qijieya") ? MIRRORS[1] : MIRRORS[0];
     const target = api(alt, "url", t.server, t.id, "br=" + S.br);
     if (audio.dataset.retried === target) { toast("这首播不了，跳过"); next(true); return; }
@@ -2658,6 +2999,8 @@
     const mc = $("#miniCover");
     mc.innerHTML = t.pic ? `<img src="${t.pic}" alt="">` : "";
     $("#lfSub").textContent = t.name + " — " + t.artist;
+    const brTxt0 = $("#pvBrTxt");
+    if (brTxt0) brTxt0.textContent = t.server === "legend" ? "原声" : brLabel(S.br);
     syncFavBtn();
     syncPlayUI();
     $("#tCur").textContent = "0:00";
@@ -2713,9 +3056,21 @@
     return false;
   }
 
+  function lgLyricLines(t) {
+    const alb = t && t.lgAlbumName ? "《" + t.lgAlbumName + "》" : "传奇书场";
+    return { now: (t && t.artist ? t.artist + " · " : "") + alb, next: "有声节目暂无逐字歌词，静心聆听即可" };
+  }
   async function loadLyric(t) {
     S.lyrics = [];
     renderLyricFull();
+    if (t && t.server === "legend") {
+      const L = lgLyricLines(t);
+      $("#pvLyricNow").textContent = L.now;
+      $("#pvLyricNext").textContent = L.next;
+      const p1 = $("#pvLyricP1"), p2 = $("#pvLyricP2"), n2 = $("#pvLyricN2");
+      if (p1) p1.textContent = ""; if (p2) p2.textContent = ""; if (n2) n2.textContent = "";
+      return;
+    }
     $("#pvLyricNow").textContent = "纯音乐，请欣赏";
     $("#pvLyricNext").textContent = "";
     try {
@@ -2743,8 +3098,14 @@
     if (!list.length) {
       if (force) {
         if (p2) p2.textContent = ""; if (p1) p1.textContent = "";
-        now.textContent = "纯音乐，请欣赏";
-        nx.textContent = ""; if (n2) n2.textContent = "";
+        if (S.track && S.track.server === "legend") {
+          const L = lgLyricLines(S.track);
+          now.textContent = L.now; nx.textContent = L.next;
+        } else {
+          now.textContent = "纯音乐，请欣赏";
+          nx.textContent = "";
+        }
+        if (n2) n2.textContent = "";
       }
       return;
     }
@@ -2778,7 +3139,9 @@
     const box = $("#lfInner");
     box.innerHTML = "";
     if (!S.lyrics.length) {
-      box.innerHTML = '<p class="empty">纯音乐或暂无歌词</p>';
+      box.innerHTML = S.track && S.track.server === "legend"
+        ? '<p class="empty">传奇书场 · 本节目暂无逐字字幕</p>'
+        : '<p class="empty">纯音乐或暂无歌词</p>';
       return;
     }
     S.lyrics.forEach((l, i) => {
@@ -2949,7 +3312,7 @@
   }
 
   /* ---------------- 视图 ---------------- */
-  const VIEWS = ["home", "list", "xsp", "mine", "search", "set", "artist", "pls", "rank", "square", "dl", "minepl", "stat"];
+  const VIEWS = ["home", "list", "xsp", "lg", "mine", "search", "set", "artist", "pls", "rank", "square", "dl", "minepl", "stat"];
   function showView(name) {
     VIEWS.forEach(v => {
       const n = $("#view-" + v);
@@ -2961,6 +3324,7 @@
     if (name === "search") applySearchTab();
     if (name === "stat") renderStat();
     if (name === "xsp" && !$("#xsTracks").children.length) renderXsp();
+    if (name === "lg") renderLegend();
     if (name === "set") updateSleepUI();
     if (name === "artist") {
       $("#artistSub").textContent = S.index ? "曲库 " + S.index.length + " 首里排出来的" : "榜单加载中…";
@@ -3038,6 +3402,7 @@
       box.innerHTML = "";
       arBox.innerHTML = "";
       if (plBox) plBox.innerHTML = "";
+      try { renderLgHit(""); } catch (e) {}
       tip.textContent = "输入关键词，在全库曲目里找";
       return;
     }
@@ -3046,6 +3411,7 @@
     box.innerHTML = "";
     arBox.innerHTML = "";
     const low = k.toLowerCase();
+    try { renderLgHit(k); } catch (e) {}
 
     const plHits = ALL.filter(p => {
       const hay = ((p.name || "") + " " + (p.desc || "") + " " + (p.cat || "")).toLowerCase();
@@ -3318,7 +3684,10 @@
       openPlayer();
     });
 
-    $("#listBack").addEventListener("click", () => showView("home"));
+    $("#listBack").addEventListener("click", () => {
+      if (S.listFrom === "lg") { S.listFrom = ""; showView("lg"); }
+      else showView("home");
+    });
     $("#statEntry").addEventListener("click", () => showView("stat"));
     $("#recentPlayAll").addEventListener("click", () => {
       const list = (S.recent || []).slice();
@@ -3407,6 +3776,7 @@
     $("#catDown").addEventListener("click", () => { $("#catSheet").hidden = true; });
     $("#pvList").addEventListener("click", () => { $("#queue").hidden = false; renderQueue(); });
     $("#pvQuality").addEventListener("click", () => {
+      if (S.track && S.track.server === "legend") { toast("传奇书场为源站原声，无需切换音质"); return; }
       const order = [128, 192, 320, 740, 999];
       S.br = order[(order.indexOf(S.br) + 1) % order.length];
       store.set(LS.br, S.br);
@@ -3435,7 +3805,7 @@
       store.set(LS.br, S.br);
       syncQuality();
       toast("音质已设为 " + b.textContent.replace(/\s+/g, " ").trim());
-      if (S.track) {
+      if (S.track && S.track.server !== "legend") {
         const t = S.track, pos = audio.currentTime;
         audio.src = api(MIRRORS[0], "url", t.server, t.id, "br=" + S.br);
         audio.currentTime = pos;
@@ -3596,7 +3966,7 @@
   function syncQuality() {
     $$("#qualityRow .opt").forEach(b => b.classList.toggle("is-on", +b.dataset.br === S.br));
     const t = $("#pvBrTxt");
-    if (t) t.textContent = brLabel(S.br);
+    if (t) t.textContent = (S.track && S.track.server === "legend") ? "原声" : brLabel(S.br);
   }
 
   const MODE_NAME = { list: "列表循环", one: "单曲循环", shuffle: "随机播放" };

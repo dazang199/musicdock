@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>音乐坞 · 随身版</title>
-<meta name="description" content="音乐坞随身版 4.22：有声书场编排整理，按播放热度排序，修正名不副实专辑，粤语版本明确标注。">
+<meta name="description" content="音乐坞随身版 4.23：新增传奇书场，接入袁阔成《三国演义》366回全本与233部评书小说相声，支持选集续播。">
 <meta name="theme-color" content="#0f1013" id="themeColor">
 <link rel="preconnect" href="https://api.qijieya.cn" crossorigin>
 <link rel="dns-prefetch" href="https://api.qijieya.cn">
@@ -207,6 +207,16 @@
       <button class="ghost-btn" id="xsSong" type="button"><svg><use href="#i-clock"/></svg>播完本曲</button>
       <button class="pill-btn" id="xsSleep" type="button"><svg><use href="#i-clock"/></svg>定时</button>
     </div>
+    <button class="lg-hero" data-lg="open-sg" type="button">
+      <img src="https://legend-audios.com/storage/20240918/TcT33fUEJkXM4odRifPou9qac2e5tISQtV54w7BB.jpg" alt="袁阔成三国演义">
+      <span class="lh-body">
+        <span class="lh-badge">传奇书场 · 366 回全本</span>
+        <strong>袁阔成《三国演义》</strong>
+        <em>最经典普通话完整版 · 选集 / 续播 / 跳过片头</em>
+      </span>
+      <span class="lh-go">收听</span>
+    </button>
+    <button class="lg-all" data-lg="more" type="button">浏览传奇书场全库 233 部（评书 · 小说 · 相声 · 音乐） ›</button>
     <div class="seg-row seg-scroll" id="xspSeg">
       <button class="seg is-on" data-seg="xs" type="button">相声</button>
       <button class="seg" data-seg="ps" type="button">评书</button>
@@ -217,6 +227,18 @@
     <div class="grid2" id="xsGrid"></div>
     <div class="sec-head"><h2 id="xsAllHead">全部段子</h2><span class="sec-tip" id="xsCount">—</span></div>
     <div class="track-list" id="xsTracks"></div>
+  </section>
+
+  <!-- 传奇书场 -->
+  <section class="view" id="view-lg" hidden>
+    <div class="page-head">
+      <button class="back-btn" data-lg="back" type="button" aria-label="返回"><svg><use href="#i-back"/></svg></button>
+      <h1>传奇书场</h1>
+      <p class="page-sub">袁阔成等名家 · 评书 / 小说 / 相声 / 音乐</p>
+    </div>
+    <input id="lgSearch" class="lg-search" type="search" placeholder="搜书名，如 三国、白眉大侠、盗墓">
+    <div class="seg-row seg-scroll" id="lgSeg"></div>
+    <div class="grid2" id="lgGrid"></div>
   </section>
 
   <!-- 我的 -->
@@ -311,11 +333,17 @@
       <input id="searchInput" type="search" placeholder="搜索曲名、歌手" autocomplete="off">
       <button class="clear-btn" id="searchClear" type="button" aria-label="清空"><svg><use href="#i-close"/></svg></button>
     </div>
+    <div id="lgHit"></div>
     <div class="sec-head" id="hisHead"><h2>搜索历史</h2><button class="link-btn" id="clearHis" type="button">清空</button></div>
     <div class="chips" id="hisChips"></div>
     <button class="xsp-entry" id="toXsp" type="button">
       <span class="xe-ico"><svg><use href="#i-mic"/></svg></span>
       <span class="xe-txt"><strong>有声书场</strong><em>相声 · 评书 · 图书 · 课堂 · 播客</em></span>
+      <span class="mine-go"><svg><use href="#i-back"/></svg></span>
+    </button>
+    <button class="xsp-entry" data-lg="more" type="button" style="margin-top:10px">
+      <span class="xe-ico"><svg><use href="#i-mic"/></svg></span>
+      <span class="xe-txt"><strong>传奇书场</strong><em>袁阔成三国演义 366 回 · 评书小说相声全库</em></span>
       <span class="mine-go"><svg><use href="#i-back"/></svg></span>
     </button>
     <div class="sec-head"><h2>热门搜索</h2></div>
@@ -389,10 +417,10 @@
 
     <div class="set-block">
       <h3>关于</h3>
-      <div class="row-line"><span>版本</span><span class="muted" id="verTxt">4.22</span></div>
+      <div class="row-line"><span>版本</span><span class="muted" id="verTxt">4.23</span></div>
       <div class="row-line"><span>离线外壳</span><button class="link-btn" id="checkUpdate" type="button">检查更新</button></div>
       <div class="row-line"><span>强制刷新</span><button class="link-btn" id="hardReload" type="button">清缓存并重载</button></div>
-      <p class="about">音乐坞 · 随身版 4.22<br>播放资源来自公开音乐镜像，仅供个人试听。喜欢的歌请支持正版。</p>
+      <p class="about">音乐坞 · 随身版 4.23（传奇书场）<br>音乐来自公开镜像、有声来自公开站点，仅供个人试听；喜欢请支持正版。</p>
     </div>
   </section>
 
