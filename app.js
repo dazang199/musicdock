@@ -8,7 +8,7 @@
     "https://api.injahow.cn/meting/"
   ];
 
-  const VERSION = "4.25";
+  const VERSION = "4.26";
 
   const ALL = [
     /* ---- 榜单：进轻索引，首屏必拉 ---- */
@@ -170,7 +170,8 @@
     his: "mdv3_his", plfav: "mdv3_plfav",
     last: "mdv3_last", speed: "mdv3_speed", lfz: "mdv3_lfz", lrc: "mdv3_lrc",
     mine: "mdv4_mine", dl: "mdv4_dl", dlbr: "mdv4_dlbr", stat: "mdv3_stat",
-    prog: "mdv3_prog_v16", intro: "mdv3_intro_v17"
+    prog: "mdv3_prog_v16", intro: "mdv3_intro_v17",
+    lrcOff: "mdv4_lrcoff_v1"
   };
   /* 歌单缓存 30 天；分片索引走 IndexedDB，容量比 localStorage 大得多 */
   const TTL = 30 * 24 * 3600 * 1000;
@@ -303,6 +304,8 @@
     dlBusy: false,
     dlPause: false,
     prog: store.get(LS.prog, {}),
+    lrcOffMap: store.get(LS.lrcOff, {}),
+    lrcOff: 0,
     ctxKey: "",
     listReverse: false,
     hlTid: ""
@@ -3118,6 +3121,9 @@
     });
     const disc = $("#pvDisc");
     if (disc) disc.classList.toggle("is-playing", playing);
+    const needle = $("#pvNeedle");
+    if (needle) needle.classList.toggle("is-playing", playing);
+    renderPvSub();
     syncRowHighlight();
   }
 
@@ -3125,7 +3131,7 @@
     const t = S.track;
     if (!t) return;
     $("#pvTitle").textContent = t.name;
-    $("#pvArtist").textContent = t.artist;
+    renderPvSub();
     $("#miniTitle").textContent = t.name;
     $("#miniArtist").textContent = t.artist;
     const cover = $("#pvCover");
@@ -3193,12 +3199,79 @@
     return false;
   }
 
+  /* 4.26 播放页副标题：歌手 + 队列序号（对应 24/27） */
+  function renderPvSub() {
+    const t = S.track;
+    const a = $("#pvArtist");
+    if (!t || !a) return;
+    let s = t.artist || "";
+    if (S.queue && S.queue.length > 1 && S.qIndex >= 0) {
+      s += (s ? " · " : "") + (S.qIndex + 1) + "/" + S.queue.length;
+    }
+    a.textContent = s;
+  }
+
+  /* 4.26 歌词偏移校准：按曲目记忆；正值=歌词延后（歌词比人声快时调） */
+  function lrcTrackKey(t) {
+    t = t || S.track;
+    return t ? (t.server || "x") + "::" + (t.id != null ? t.id : "") : "";
+  }
+  function lrcOffsetFor(t) {
+    const k = lrcTrackKey(t);
+    const v = k ? +(S.lrcOffMap || {})[k] : 0;
+    return isFinite(v) ? v : 0;
+  }
+  function saveLrcOffMap() {
+    try {
+      const keys = Object.keys(S.lrcOffMap || {});
+      if (keys.length > 600) keys.slice(0, keys.length - 600).forEach(k => { delete S.lrcOffMap[k]; });
+      store.set(LS.lrcOff, S.lrcOffMap);
+    } catch {}
+  }
+  function updateLrcOffUI() {
+    const el = $("#lfOffVal");
+    if (el) {
+      const v = S.lrcOff || 0;
+      el.textContent = (v > 0 ? "+" : "") + v.toFixed(1) + "s";
+    }
+  }
+  function adjustLrcOff(d) {
+    if (!S.lyrics || !S.lyrics.length) { toast("当前没有可校准的歌词"); return; }
+    let v = Math.round(((S.lrcOff || 0) + d) * 10) / 10;
+    v = Math.max(-5, Math.min(5, v));
+    S.lrcOff = v;
+    const k = lrcTrackKey();
+    if (k) {
+      if (Math.abs(v) < 0.05) delete S.lrcOffMap[k];
+      else S.lrcOffMap[k] = v;
+      saveLrcOffMap();
+    }
+    updateLrcOffUI();
+    S.lyricAt = -1;
+    syncLyric(true);
+    toast(Math.abs(v) < 0.05
+      ? "歌词偏移已复位"
+      : (v > 0 ? "歌词延后 " : "歌词提前 ") + Math.abs(v).toFixed(1) + " 秒");
+  }
+  function resetLrcOff() {
+    if (!S.lyrics || !S.lyrics.length) { toast("当前没有可校准的歌词"); return; }
+    S.lrcOff = 0;
+    const k = lrcTrackKey();
+    if (k) { delete S.lrcOffMap[k]; saveLrcOffMap(); }
+    updateLrcOffUI();
+    S.lyricAt = -1;
+    syncLyric(true);
+    toast("歌词偏移已复位");
+  }
+
   function lgLyricLines(t) {
     const alb = t && t.lgAlbumName ? "《" + t.lgAlbumName + "》" : "传奇书场";
     return { now: (t && t.artist ? t.artist + " · " : "") + alb, next: "有声节目暂无逐字歌词，静心聆听即可" };
   }
   async function loadLyric(t) {
     S.lyrics = [];
+    S.lrcOff = lrcOffsetFor(t);
+    updateLrcOffUI();
     renderLyricFull();
     if (t && t.server === "legend") {
       const L = lgLyricLines(t);
@@ -3249,7 +3322,7 @@
     const t = audio.currentTime;
     let idx = -1;
     for (let i = 0; i < list.length; i++) {
-      if (list[i].t <= t + 0.15) idx = i; else break;
+      if (list[i].t + (S.lrcOff || 0) <= t + 0.15) idx = i; else break;
     }
     if (idx === S.lyricAt && !force) return;
     S.lyricAt = idx;
@@ -3287,7 +3360,7 @@
       n.type = "button";
       n.dataset.t = String(l.t);
       n.addEventListener("click", () => {
-        audio.currentTime = l.t;
+        audio.currentTime = l.t + (S.lrcOff || 0);
         if (audio.paused) audio.play().catch(() => {});
         S.lyricAt = -1;
         syncLyric(true);
@@ -3971,6 +4044,14 @@
     $("#resumeBtn").addEventListener("click", resumeLast);
     $("#lfMinus").addEventListener("click", () => stepLfz(-1));
     $("#lfPlus").addEventListener("click", () => stepLfz(1));
+    $("#lfOffBtn").addEventListener("click", () => {
+      if (!S.lyrics || !S.lyrics.length) { toast("当前是纯音乐或有声节目，没有逐字歌词可校准"); return; }
+      const bar = $("#lfOffBar");
+      if (bar) bar.hidden = !bar.hidden;
+    });
+    document.querySelectorAll("#lfOffBar [data-off]").forEach(b =>
+      b.addEventListener("click", () => adjustLrcOff(+b.dataset.off)));
+    $("#lfOffReset").addEventListener("click", resetLrcOff);
 
     $("#clearCache").addEventListener("click", () => {
       ALL.forEach(pl => store.del(LS.pl(pl.key)));

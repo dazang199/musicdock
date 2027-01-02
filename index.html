@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>音乐坞 · 随身版</title>
-<meta name="description" content="音乐坞随身版 4.25：传奇评书、小说、相声按类融入有声书场，袁阔成三国366回与218部名家有声全集，支持续播提示、播讲人搜索与选集。">
+<meta name="description" content="音乐坞随身版 4.26：黑胶唱针沉浸播放页、队列序号、歌词偏移校准与顺滑歌词动效；含传奇评书小说相声218部全集与续播。">
 <meta name="theme-color" content="#0f1013" id="themeColor">
 <link rel="preconnect" href="https://api.qijieya.cn" crossorigin>
 <link rel="dns-prefetch" href="https://api.qijieya.cn">
@@ -422,10 +422,10 @@
 
     <div class="set-block">
       <h3>关于</h3>
-      <div class="row-line"><span>版本</span><span class="muted" id="verTxt">4.25</span></div>
+      <div class="row-line"><span>版本</span><span class="muted" id="verTxt">4.26</span></div>
       <div class="row-line"><span>离线外壳</span><button class="link-btn" id="checkUpdate" type="button">检查更新</button></div>
       <div class="row-line"><span>强制刷新</span><button class="link-btn" id="hardReload" type="button">清缓存并重载</button></div>
-      <p class="about">音乐坞 · 随身版 4.25（名家有声融入版）<br>音乐来自公开镜像、有声来自公开站点，仅供个人试听；喜欢请支持正版。</p>
+      <p class="about">音乐坞 · 随身版 4.26（黑胶唱针 · 歌词校准版）<br>音乐来自公开镜像、有声来自公开站点，仅供个人试听；喜欢请支持正版。</p>
     </div>
   </section>
 
@@ -532,9 +532,31 @@
   </header>
 
   <div class="pv-body">
-    <div class="pv-disc" id="pvDisc">
-      <img id="pvCover" alt="">
-      <span class="disc-ring"></span>
+    <div class="pv-disc-wrap">
+      <div class="pv-disc" id="pvDisc">
+        <img id="pvCover" alt="">
+        <span class="disc-ring"></span>
+      </div>
+      <span class="pv-needle" id="pvNeedle" aria-hidden="true">
+        <svg viewBox="0 0 64 96" fill="none">
+          <defs>
+            <linearGradient id="ndArm" x1="20" y1="14" x2="48" y2="68" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#f2f4f8"/><stop offset=".5" stop-color="#aab0bc"/><stop offset="1" stop-color="#71767f"/>
+            </linearGradient>
+            <radialGradient id="ndPivot" cx=".38" cy=".34" r=".8">
+              <stop stop-color="#f4f6fa"/><stop offset=".55" stop-color="#9aa1ad"/><stop offset="1" stop-color="#5b6069"/>
+            </radialGradient>
+          </defs>
+          <path d="M46 13 L23 64" stroke="url(#ndArm)" stroke-width="5.5" stroke-linecap="round"/>
+          <g transform="rotate(24 21 74)">
+            <rect x="13.5" y="63" width="15" height="23" rx="3.6" fill="url(#ndArm)"/>
+            <rect x="18.6" y="84" width="4.6" height="7" rx="1.4" fill="#4a4e56"/>
+          </g>
+          <circle cx="46" cy="12" r="10.5" fill="url(#ndPivot)"/>
+          <circle cx="46" cy="12" r="3.6" fill="#33373e"/>
+          <circle cx="43.4" cy="9.4" r="2" fill="rgba(255,255,255,.75)"/>
+        </svg>
+      </span>
     </div>
 
     <button class="pv-lyric-box" id="openLyric" type="button">
@@ -575,8 +597,17 @@
   <header class="sheet-head">
     <button class="icon-btn" id="lfDown" type="button" aria-label="收起"><svg><use href="#i-down"/></svg></button>
     <div class="sheet-head-txt"><strong>歌词</strong><span id="lfSub">—</span></div>
-    <div class="lf-zoom"><button class="icon-btn lf-z" id="lfMinus" type="button" aria-label="缩小">A−</button><button class="icon-btn lf-z" id="lfPlus" type="button" aria-label="放大">A+</button></div>
+    <div class="lf-zoom"><button class="icon-btn lf-z" id="lfOffBtn" type="button" aria-label="歌词校准">校准</button><button class="icon-btn lf-z" id="lfMinus" type="button" aria-label="缩小">A−</button><button class="icon-btn lf-z" id="lfPlus" type="button" aria-label="放大">A+</button></div>
   </header>
+  <div class="lf-offbar" id="lfOffBar" hidden>
+    <span class="lf-off-label">歌词快慢</span>
+    <button type="button" data-off="-0.5">−0.5</button>
+    <button type="button" data-off="-0.1">−0.1</button>
+    <b id="lfOffVal">0.0s</b>
+    <button type="button" data-off="0.1">+0.1</button>
+    <button type="button" data-off="0.5">+0.5</button>
+    <button type="button" id="lfOffReset">复位</button>
+  </div>
   <div class="lf-scroll" id="lfScroll"><div class="lf-inner" id="lfInner"></div></div>
 </div>
 

@@ -404,6 +404,19 @@ html[data-skin="paper"] .sheet-bg { filter: blur(64px) brightness(1.05) saturate
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .pv-disc { animation: none; } }
 
+/* 4.26 黑胶唱针：暂停抬起、播放落下 */
+.pv-disc-wrap { position: relative; width: fit-content; margin: 0 auto; line-height: 0; }
+.pv-needle {
+  position: absolute; top: -17px; right: -23px; width: 60px; z-index: 6;
+  pointer-events: none; transform-origin: 72% 13%;
+  transform: rotate(-25deg);
+  transition: transform .5s cubic-bezier(.34, 1.22, .5, 1);
+  filter: drop-shadow(0 7px 9px rgba(0, 0, 0, .38));
+}
+.pv-needle svg { display: block; width: 100%; height: auto; }
+.pv-needle.is-playing { transform: rotate(0deg); }
+@media (prefers-reduced-motion: reduce) { .pv-needle { transition: none; } }
+
 .pv-lyric-box {
   flex: 1; margin: 10px auto 0; max-width: 100%; display: flex; flex-direction: column;
   align-items: center; justify-content: center; gap: 10px; padding: 6px 0 0;
@@ -451,11 +464,35 @@ html[data-skin="paper"] .sheet-bg { filter: blur(64px) brightness(1.05) saturate
 .lf-inner { display: flex; flex-direction: column; gap: calc(22px * var(--lfz, 1)); }
 .lf-line {
   font-size: calc(16.5px * var(--lfz, 1)); line-height: 1.55; color: var(--text-2); text-align: center;
-  transition: color .2s, transform .2s; padding: 2px 0; opacity: .82;
+  padding: 2px 0; opacity: .78;
+  transition: color .28s ease, transform .34s cubic-bezier(.22, .8, .3, 1), opacity .28s ease, text-shadow .28s ease;
 }
-.lf-line.active { color: var(--accent); font-size: calc(19.5px * var(--lfz, 1)); font-weight: 700; transform: scale(1.02); opacity: 1; }
-.lf-zoom { position: relative; z-index: 3; display: flex; gap: 6px; }
+.lf-line.active {
+  color: var(--accent); font-size: calc(19.5px * var(--lfz, 1)); font-weight: 800;
+  transform: scale(1.04) translateY(-1px); opacity: 1;
+  text-shadow: 0 2px 22px color-mix(in srgb, var(--accent) 26%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .lf-line, .lf-line.active { transition: none; transform: none; text-shadow: none; }
+}
+.lf-zoom { position: relative; z-index: 3; display: flex; gap: 6px; flex: none; }
 .lf-z { display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; letter-spacing: .5px; width: auto; min-width: 40px; height: 32px; padding: 0 10px; border-radius: 999px; background: var(--card-2); color: var(--text); }
+#lfOffBtn { padding: 0 12px; }
+
+/* 4.26 歌词偏移校准条：窄屏均分一行，不撑破布局 */
+.lf-offbar {
+  position: relative; z-index: 3; flex: none; box-sizing: border-box; width: 100%; max-width: 100%;
+  display: flex; flex-wrap: nowrap; align-items: center; gap: 6px; padding: 4px 14px 2px;
+}
+.lf-offbar[hidden] { display: none; }
+.lf-offbar .lf-off-label { display: none; }
+.lf-offbar button {
+  flex: 1 1 0; min-width: 0; height: 32px; padding: 0 4px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
+  background: var(--card-2); color: var(--text-2); border: 1px solid var(--line);
+}
+.lf-offbar button:active { transform: scale(.94); }
+.lf-offbar #lfOffReset { flex: 0 0 auto; padding: 0 13px; color: var(--text-3); }
+.lf-offbar b { flex: 0 0 47px; text-align: center; font-size: 12.5px; color: var(--accent); font-variant-numeric: tabular-nums; }
 
 /* ---------- 队列 ---------- */
 .queue .track-list, .sleep .sleep-body { position: relative; z-index: 3; padding: 0 16px calc(20px + var(--safe-b)); flex: 1; overflow-y: auto; }
