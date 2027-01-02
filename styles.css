@@ -1853,3 +1853,35 @@ html[data-skin="kuwo"] .au-chips .chip.is-on {
 .rb-list .au-cover.tone-5 { background: linear-gradient(135deg,#5fb8d9,#3d8fc4); }
 #view-radio .rb-list .au-row.is-on { border-color: color-mix(in srgb, #e0933f 62%, var(--line-2)); }
 html[data-skin="kuwo"] #view-radio .rb-list .au-row.is-on { border-color: #ffb37a; }
+
+/* ==================== 4.41 手机端触控与文本精修 ==================== */
+/* 我的/继续收听：长标题与副标题单行省略，flex 子项允许收缩 */
+.mine-txt { min-width: 0; }
+.mine-txt strong,
+.mine-txt span {
+  display: block; min-width: 0; max-width: 100%;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+/* 文字按钮触控高度（视觉不变，热区变大） */
+.link-btn {
+  min-height: 34px; display: inline-flex; align-items: center;
+  touch-action: manipulation;
+}
+/* 迷你播放条与删除钮更好点按 */
+.mini-btn { width: 38px; height: 38px; }
+.prog-del { width: 32px; height: 32px; touch-action: manipulation; }
+.pa-item { padding: 6px 2px; touch-action: manipulation; }
+/* 统计 2×2 卡片数字在窄屏自适应，不溢出 */
+.st-cell b {
+  font-size: clamp(15px, 4.1vw, 17px); line-height: 1.3;
+  text-align: center; word-break: break-word;
+}
+/* 列表行按压反馈 */
+.mine-row { transition: background-color .15s ease; }
+.mine-row:active { background: var(--card-2); }
+/* iOS 输入框字号≥16px，聚焦时不自动放大整页 */
+@media (max-width: 719px) {
+  input[type="text"], input[type="search"], input[type="number"],
+  input[type="tel"], input[type="email"], input:not([type]),
+  textarea, select { font-size: 16px; }
+}
