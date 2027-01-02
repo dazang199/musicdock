@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>音乐坞 · 随身版</title>
-<meta name="description" content="音乐坞随身版 4.32：睡眠定时结束前自动渐弱，广播与助眠音景支持收藏续听；含 8 种实时合成环境声、全球电台搜索、Audius 免费曲库、音频工具箱、歌词校准与评书小说全集。">
+<meta name="description" content="音乐坞随身版 4.33：收音机换台模式，上一台/下一台连续切换、失效电台自动跳过；含全球电台搜索、收藏续听、睡眠渐弱、8 种助眠音景、Audius 免费曲库与音频工具箱。">
 <meta name="theme-color" content="#0f1013" id="themeColor">
 <link rel="preconnect" href="https://api.qijieya.cn" crossorigin>
 <link rel="dns-prefetch" href="https://api.qijieya.cn">
@@ -272,7 +272,9 @@
       </span>
       <span class="rn-meta"><strong id="rnName">—</strong><em id="rnState">准备中…</em></span>
       <button class="rn-fav" id="rnFav" type="button" aria-label="收藏当前电台或音景" aria-pressed="false"><svg><use href="#i-heart"/></svg></button>
+      <button class="rn-step" id="rnPrev" type="button" aria-label="上一台" hidden><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2.2v12H6zM20 6.2v11.6c0 .8-.9 1.3-1.6.9L9.6 13a1.05 1.05 0 0 1 0-1.8l8.8-5.1c.7-.4 1.6.1 1.6.9z"/></svg></button>
       <button class="rn-play" id="rnPlay" type="button" aria-label="播放/暂停"><svg><use href="#i-pause"/></svg></button>
+      <button class="rn-step" id="rnNext" type="button" aria-label="下一台" hidden><svg viewBox="0 0 24 24" fill="currentColor"><path d="M15.8 6H18v12h-2.2zM4 6.2v11.6c0 .8.9 1.3 1.6.9l8.8-5.1a1.05 1.05 0 0 0 0-1.8L5.6 5.3C4.9 4.9 4 5.4 4 6.2z"/></svg></button>
     </div>
 
     <div class="radio-sleep">
@@ -289,7 +291,7 @@
     <div class="sec-head" id="rdoFavHead" hidden><h2>我的收藏</h2><span class="sec-tip" id="rdoFavCount"></span></div>
     <div class="radio-grid" id="favRadioGrid" hidden></div>
 
-    <div class="sec-head"><h2>网络电台</h2><span class="sec-tip">连不上就换一台</span></div>
+    <div class="sec-head"><h2>网络电台</h2><span class="sec-tip">播放条可上/下台，失效自动跳过</span></div>
     <div class="radio-grid" id="radioGrid"></div>
 
     <div class="sec-head"><h2 id="rbTitle">全球电台搜索</h2><span class="sec-tip" id="rbCount">公开目录</span></div>
@@ -557,10 +559,10 @@
 
     <div class="set-block">
       <h3>关于</h3>
-      <div class="row-line"><span>版本</span><span class="muted" id="verTxt">4.32</span></div>
+      <div class="row-line"><span>版本</span><span class="muted" id="verTxt">4.33</span></div>
       <div class="row-line"><span>离线外壳</span><button class="link-btn" id="checkUpdate" type="button">检查更新</button></div>
       <div class="row-line"><span>强制刷新</span><button class="link-btn" id="hardReload" type="button">清缓存并重载</button></div>
-      <p class="about">音乐坞 · 随身版 4.32（渐弱休眠版）<br>音乐来自公开镜像、Audius 开放接口、radio-browser 公开目录与有声站点，助眠音景为本机实时合成；仅供个人试听，喜欢请支持正版。</p>
+      <p class="about">音乐坞 · 随身版 4.33（收音机换台版）<br>音乐来自公开镜像、Audius 开放接口、radio-browser 公开目录与有声站点，助眠音景为本机实时合成；仅供个人试听，喜欢请支持正版。</p>
     </div>
   </section>
 

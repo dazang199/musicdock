@@ -8,7 +8,7 @@
     "https://api.injahow.cn/meting/"
   ];
 
-  const VERSION = "4.32";
+  const VERSION = "4.33";
 
   const ALL = [
     /* ---- 榜单：进轻索引，首屏必拉 ---- */
@@ -4453,6 +4453,7 @@
   let rdoAudio = null, rdoAC = null, rdoGain = null, rdoCur = null, rdoStatus = "";
   let rdoSleepTimer = null, rdoSleepEnd = 0;
   let rdoFxTimer = null, rdoFxGen = 0;
+  let rdoQueue = [], rdoQi = -1, rdoFailStreak = 0, rdoSkipTimer = null;
 
   function rdoPlaying() {
     if (!rdoCur) return false;
@@ -4671,13 +4672,28 @@
     const a = new Audio();
     a.preload = "none";
     a.volume = RDO_VOL;
-    a.addEventListener("playing", () => rdoRender());
+    a.addEventListener("playing", () => {
+      rdoFailStreak = 0;
+      if (rdoSkipTimer) { clearTimeout(rdoSkipTimer); rdoSkipTimer = null; }
+      rdoRender();
+    });
     a.addEventListener("pause", () => rdoRender());
     a.addEventListener("waiting", () => rdoSetState("正在缓冲…"));
     a.addEventListener("error", () => {
       if (rdoCur && rdoCur.type === "radio") {
-        rdoSetState("这台暂时连不上，换一台试试");
-        toast("电台连接失败，换一台吧");
+        const failId = rdoCur.id;
+        if (rdoQueue.length > 1 && rdoFailStreak < 6) {
+          rdoFailStreak++;
+          rdoSetState("连不上，自动换下一台…");
+          if (rdoSkipTimer) clearTimeout(rdoSkipTimer);
+          rdoSkipTimer = setTimeout(() => {
+            rdoSkipTimer = null;
+            if (rdoCur && rdoCur.id === failId && !rdoPlaying()) rdoStep(1);
+          }, 800);
+        } else {
+          rdoSetState("这台暂时连不上，点下一台或换个分类");
+          toast("电台连接失败，可点下一台");
+        }
       }
       rdoRender();
     });
@@ -4690,6 +4706,23 @@
       try { rdoAudio.pause(); rdoAudio.removeAttribute("src"); rdoAudio.load(); } catch (e) {}
     }
     rdoStopNoiseGraph();
+  }
+
+  // 4.33 电台换台队列（仅电台；音景不进换台队列）
+  function rdoSetQueue(list, id) {
+    rdoQueue = (list || []).filter(x => x && x.id && x.url);
+    const k = String(id);
+    rdoQi = rdoQueue.findIndex(x => String(x.id) === k);
+    rdoFailStreak = 0;
+  }
+  function rdoStep(dir) {
+    if (rdoCur && rdoCur.type !== "radio") return;
+    if (rdoQueue.length < 2) { toast("当前列表可换的电台不足"); return; }
+    if (rdoSkipTimer) { clearTimeout(rdoSkipTimer); rdoSkipTimer = null; }
+    const n = rdoQueue.length;
+    rdoQi = rdoQi < 0 ? 0 : (rdoQi + dir + n) % n;
+    rdoFailStreak = 0;
+    rdoSelect(rdoQueue[rdoQi], "radio");
   }
 
   function rdoSelect(item, type) {
@@ -4792,7 +4825,7 @@
         const b = el("button", "r-card");
         b.type = "button"; b.dataset.id = it.id; b.dataset.type = "radio";
         b.innerHTML = rdoCardInner(it, it.name.slice(0, 1));
-        b.addEventListener("click", () => rdoSelect(it, "radio"));
+        b.addEventListener("click", () => { rdoSetQueue(RDO_STATIONS, it.id); rdoSelect(it, "radio"); });
         rg.appendChild(b);
       });
     }
@@ -4865,7 +4898,11 @@
       x.addEventListener("click", e => { e.stopPropagation(); rdoRemoveFav(it.k); });
       const cover = b.querySelector(".rc-cover");
       (cover || b).appendChild(x);
-      b.addEventListener("click", () => rdoSelect(it, it.type));
+      b.addEventListener("click", () => {
+        if (it.type === "radio") rdoSetQueue(rdoFavs.filter(f => f.type === "radio"), it.id);
+        else { rdoQueue = []; rdoQi = -1; }
+        rdoSelect(it, it.type);
+      });
       grid.appendChild(b);
     });
   }
@@ -4899,6 +4936,13 @@
         const fu = favBtn.querySelector("use");
         if (fu) fu.setAttribute("href", favOn ? "#i-heart-fill" : "#i-heart");
       }
+      const multi = rdoCur.type === "radio" && rdoQueue.length > 1;
+      ["#rnPrev", "#rnNext"].forEach(sel => {
+        const b = $(sel);
+        if (b) b.hidden = !multi;
+      });
+    } else {
+      ["#rnPrev", "#rnNext"].forEach(sel => { const b = $(sel); if (b) b.hidden = true; });
     }
     try { if (typeof rbSync === "function") rbSync(); } catch (e) {}
   }
@@ -4914,6 +4958,10 @@
     if (play) play.addEventListener("click", rdoToggle);
     const fav = $("#rnFav");
     if (fav) fav.addEventListener("click", rdoToggleFavCur);
+    const prev = $("#rnPrev");
+    if (prev) prev.addEventListener("click", () => rdoStep(-1));
+    const next = $("#rnNext");
+    if (next) next.addEventListener("click", () => rdoStep(1));
     const chips = $("#radioSleep");
     if (chips) chips.addEventListener("click", e => {
       const b = e.target.closest("[data-min]");
@@ -5266,7 +5314,10 @@
     }).join("");
     box.querySelectorAll(".rb-row").forEach(row => row.addEventListener("click", () => {
       const s = rbList[Number(row.dataset.i)];
-      if (s) rdoSelect({ id: s.uuid, name: s.name, cat: s.cat, url: s.url, tone: s.tone }, "radio");
+      if (!s) return;
+      const item = { id: s.uuid, name: s.name, cat: s.cat, url: s.url, tone: s.tone };
+      rdoSetQueue(rbList.map(x => ({ id: x.uuid, name: x.name, cat: x.cat, url: x.url, tone: x.tone })), s.uuid);
+      rdoSelect(item, "radio");
     }));
     rbSync();
   }
