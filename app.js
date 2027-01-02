@@ -8,7 +8,7 @@
     "https://api.injahow.cn/meting/"
   ];
 
-  const VERSION = "4.37";
+  const VERSION = "4.38";
 
   const ALL = [
     /* ---- 榜单：进轻索引，首屏必拉 ---- */
@@ -1734,15 +1734,18 @@
     const cfg = LG_RAIL_MAP[xseg];
     if (!cfg) { wrap.hidden = true; return; }
     const sg = LG.cat.sg;
-    let list = (LG.cat.albums || []).filter(a => {
+    const sameType = (LG.cat.albums || []).filter(a => {
       if (a.t !== cfg.t) return false;
       // 评书 tab 顶部 hero 已主推三国，横滑里去重
       if (cfg.t === "storytelling" && sg && a.i === sg.i) return false;
-      // 只推荐已内置集数、可直接播放的；源站未开放集数的不占推荐位
-      const fi0 = lgFull(a.i);
-      return !!(fi0 && fi0.e && fi0.e.length);
+      return true;
     });
-    list = list.slice().sort((a, b) => (b.v || 0) - (a.v || 0)).slice(0, 12);
+    // 4.38：已内置分集的优先；不足用高播放专辑在线补足（点开按需拉全部回目）
+    const hasEps = a => { const fi0 = lgFull(a.i); return !!(fi0 && fi0.e && fi0.e.length); };
+    const built = sameType.filter(hasEps).sort((a, b) => (b.v || 0) - (a.v || 0));
+    const builtIds = new Set(built.map(a => a.i));
+    const online = sameType.filter(a => !builtIds.has(a.i)).sort((a, b) => (b.v || 0) - (a.v || 0));
+    let list = built.concat(online).slice(0, 12);
     if (!list.length) { wrap.hidden = true; return; }
     wrap.hidden = false;
     const title = $("#lgRailTitle");
@@ -1777,7 +1780,7 @@
       if (cont) tip = "继续 · " + (cont.name || "接着听");
       else {
         const eps = fi && fi.e && fi.e.length ? fi.e.length : 0;
-        tip = [fi && fi.a ? fi.a : "", eps ? eps + "集" : ""].filter(Boolean).join(" · ") || "传奇书场";
+        tip = [fi && fi.a ? fi.a : "", eps ? eps + "集" : ""].filter(Boolean).join(" · ") || "点开加载全部回目";
       }
       c.appendChild(el("p", "xs-tip" + (cont ? " is-cont" : ""), tip));
       c.addEventListener("click", () => openLegendAlbum(a.i));
@@ -2055,7 +2058,7 @@
     });
   }
 
-  async function openLegendAlbum(id) {
+  async function openLegendAlbum(id, resumePos) {
     const sg = LG.cat.sg;
     const isSg = !!(sg && id === sg.i);
     const meta = (LG.cat.albums || []).find(a => a.i === id);
@@ -2148,6 +2151,16 @@
       (actor ? actor + " · " : "") + "共 " + tracks.length + " 集 · 传奇书场";
     if (dl) dl.style.display = "none";
     if (fv) fv.style.display = "none";
+    if (resumePos && resumePos.id != null) {
+      const ridx = tracks.findIndex(t => String(t.id) === String(resumePos.id));
+      if (ridx >= 0) {
+        playQueue(tracks, ridx, pl.name, "lg:" + id);
+        const rseek = () => { try { if (audio.duration && isFinite(audio.duration) && resumePos.pos < audio.duration - 3) audio.currentTime = resumePos.pos; } catch (_) {} };
+        audio.addEventListener("loadedmetadata", rseek, { once: true });
+        setTimeout(rseek, 1500);
+        openPlayer();
+      }
+    }
   }
 
   function renderLgHit(q) {
@@ -2628,7 +2641,71 @@
     toast("已移出我喜欢");
   }
 
+  function progAlbumTitle(key, p) {
+    if (p && p.title) return p.title;
+    try { const pl = byKey(key); if (pl && pl.name) return pl.name; } catch (_) {}
+    if (key && key.indexOf("lg:") === 0) {
+      const id = key.slice(3);
+      const a = (LG.cat.albums || []).find(x => x.i === id);
+      if (a) return a.n;
+    }
+    if (key && key.indexOf("id:") === 0) {
+      const pid = key.slice(3);
+      const a = ALL.find(x => String(x.id) === pid);
+      if (a) return a.name;
+    }
+    return (p && p.artist) || "正在收听";
+  }
+  function renderProgHistory() {
+    const head = $("#progHead"), box = $("#progList");
+    if (!head || !box) return;
+    const rows = Object.keys(S.prog || {}).map(k => ({ key: k, p: S.prog[k] }))
+      .filter(r => r.p && r.p.pos > 5 && !(r.p.dur > 30 && r.p.pos > r.p.dur - 8))
+      .sort((a, b) => (b.p.at || 0) - (a.p.at || 0))
+      .slice(0, 15);
+    if (!rows.length) { head.hidden = true; box.innerHTML = ""; return; }
+    head.hidden = false;
+    box.innerHTML = "";
+    rows.forEach(({ key, p }) => {
+      const b = el("button", "mine-row");
+      b.type = "button";
+      const ico = el("span", "mine-ico");
+      ico.innerHTML = '<svg><use href="#i-ear"/></svg>';
+      const txt = el("div", "mine-txt");
+      txt.appendChild(el("strong", "", p.name || "上一回"));
+      const sub = progAlbumTitle(key, p) + " · 听到 " + fmt(p.pos) + (p.dur > 30 ? " / " + fmt(p.dur) : "");
+      txt.appendChild(el("span", "", sub));
+      const go = el("span", "mine-go");
+      go.innerHTML = '<svg><use href="#i-back"/></svg>';
+      b.appendChild(ico); b.appendChild(txt); b.appendChild(go);
+      b.addEventListener("click", () => resumeProg(key));
+      box.appendChild(b);
+    });
+  }
+  async function resumeProg(key) {
+    const p = S.prog && S.prog[key];
+    if (!p) return;
+    if (key.indexOf("lg:") === 0) { openLegendAlbum(key.slice(3), p); return; }
+    let pl = null;
+    try { pl = byKey(key); } catch (_) {}
+    if (!pl && key.indexOf("id:") === 0) {
+      const pid = key.slice(3);
+      pl = ALL.find(a => String(a.id) === pid) || null;
+    }
+    if (!pl) { toast("原来的专辑暂时找不到了，可从最近播放里重开"); return; }
+    await openList(pl);
+    const list = S.listAll || [];
+    const idx = list.findIndex(t => String(t.id) === String(p.id));
+    if (idx < 0) { toast("这份曲目有更新，可在列表里手动选回"); return; }
+    playQueue(list, idx, pl.name, ctxKeyOf(pl));
+    const seek = () => { try { if (audio.duration && isFinite(audio.duration) && p.pos < audio.duration - 3) audio.currentTime = p.pos; } catch (_) {} };
+    audio.addEventListener("loadedmetadata", seek, { once: true });
+    setTimeout(seek, 1500);
+    openPlayer();
+  }
+
   function renderMine() {
+    renderProgHistory();
     $("#favCount").textContent = S.fav.length + " 首";
     renderTracks($("#recentList"), S.recent.slice(0, 30), { name: "最近播放" });
     renderFavList();
@@ -2918,7 +2995,7 @@
     progSaveAt = now;
     const pos = Math.floor(audio.currentTime);
     const dur = isFinite(audio.duration) && audio.duration > 0 ? Math.floor(audio.duration) : 0;
-    S.prog[key] = { id: t.id, name: t.name, artist: t.artist || "", i: S.qIndex, pos, dur, at: now };
+    S.prog[key] = { id: t.id, name: t.name, artist: t.artist || "", i: S.qIndex, pos, dur, at: now, title: (typeof S.curList === "string" ? S.curList : "") };
     store.set(LS.prog, S.prog);
   }
   function renderListResume(pl, list) {
