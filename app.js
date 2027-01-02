@@ -8,7 +8,7 @@
     "https://api.injahow.cn/meting/"
   ];
 
-  const VERSION = "4.36";
+  const VERSION = "4.37";
 
   const ALL = [
     /* ---- 榜单：进轻索引，首屏必拉 ---- */
@@ -3034,6 +3034,7 @@
   }
 
   function playQueue(list, i, from, ctxKey) {
+    resetCircuit();
     S.queue = list.slice();
     S.curList = from || null;
     S.ctxKey = ctxKey != null ? ctxKey : ctxKeyOf(from);
@@ -3079,8 +3080,7 @@
       audio.play().catch(async () => {
         if (!S.track || S.track.id !== t.id) return;
         if (await blobFallback(t, 0)) return;
-        toast("这首暂时播不了，已跳到下一首");
-        setTimeout(() => next(true), 700);
+        autoSkip("这首暂时播不了，已跳到下一首");
       });
     });
     loadLyric(t);
@@ -3095,6 +3095,40 @@
   let stallTimer = null;
   let stallBusy = false;
   let blobUrl = null;
+
+  /* 4.37 连续死链熔断：版权灰单上不再一首接一首空跳。
+     同一首的 play 拒绝 / error / 卡顿守护可能同时回调，用 skipFiredFor 去重；
+     连续 FAIL_LIMIT 首自动失败就停下，等用户手动选曲或切歌恢复。 */
+  const FAIL_LIMIT = 5;
+  let failStreak = 0;
+  let skipFiredFor = "";
+  let circuitOpen = false;
+  function notePlayOk() {
+    failStreak = 0;
+    skipFiredFor = "";
+    if (circuitOpen) circuitOpen = false;
+  }
+  function resetCircuit() {
+    failStreak = 0;
+    skipFiredFor = "";
+    circuitOpen = false;
+  }
+  function autoSkip(msg) {
+    const t = S.track;
+    if (!t || t.server === "legend") return; // 传奇书场为独立源，不自动切，避免误停
+    if (skipFiredFor === String(t.id)) return; // 同一首只自动跳一次
+    skipFiredFor = String(t.id);
+    failStreak++;
+    clearStallGuard();
+    if (failStreak >= FAIL_LIMIT) {
+      circuitOpen = true;
+      try { audio.pause(); } catch (_) {}
+      toast("连续 " + FAIL_LIMIT + " 首无法播放，已停止自动切歌；请手动选曲或切下一首，也可去收音机换个台");
+      return;
+    }
+    toast(msg || "这首暂时播不了，已跳到下一首");
+    setTimeout(() => next(true), 650);
+  }
   function clearStallGuard() {
     if (stallTimer) { clearTimeout(stallTimer); stallTimer = null; }
   }
@@ -3128,12 +3162,13 @@
       if (!S.track || S.track.id !== t.id) return;
       if (audio.currentTime > 0.4 || audio.readyState >= 2) return;
       const ok = await blobFallback(t, 0);
-      if (!ok) { toast("这首线路不通，已跳过"); setTimeout(() => next(true), 700); }
+      if (!ok) autoSkip("这首线路不通，已跳过");
     }, 4500);
   }
 
   function next(auto) {
     saveProg(true);
+    if (!auto) resetCircuit();
     if (!S.queue.length) return;
     if (S.mode === "shuffle" && S.queue.length > 1) {
       let n = S.qIndex;
@@ -3146,6 +3181,7 @@
   }
   function prev() {
     saveProg(true);
+    resetCircuit();
     if (!S.queue.length) return;
     if (audio.currentTime > 4) { audio.currentTime = 0; return; }
     S.qIndex = (S.qIndex - 1 + S.queue.length) % S.queue.length;
@@ -3180,7 +3216,7 @@
     }
     const alt = audio.src.includes("qijieya") ? MIRRORS[1] : MIRRORS[0];
     const target = api(alt, "url", t.server, t.id, "br=" + S.br);
-    if (audio.dataset.retried === target) { toast("这首播不了，跳过"); next(true); return; }
+    if (audio.dataset.retried === target) { autoSkip("这首播不了，跳过"); return; }
     audio.dataset.retried = target;
     const pos = audio.currentTime;
     audio.src = target;
@@ -3188,6 +3224,7 @@
     audio.play().catch(() => {});
   });
   audio.addEventListener("play", syncPlayUI);
+  audio.addEventListener("playing", notePlayOk);
   audio.addEventListener("pause", () => { syncPlayUI(); saveProg(true); });
   audio.addEventListener("timeupdate", () => {
     syncPlayUI();
