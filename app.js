@@ -8,7 +8,7 @@
     "https://api.injahow.cn/meting/"
   ];
 
-  const VERSION = "4.31";
+  const VERSION = "4.32";
 
   const ALL = [
     /* ---- 榜单：进轻索引，首屏必拉 ---- */
@@ -4449,7 +4449,8 @@
     { id: "white", name: "白噪音", cat: "均匀嘶声", kind: "white", tone: 0 }
   ];
   const RDO_VOL = 0.9;
-  let rdoAudio = null, rdoAC = null, rdoCur = null, rdoStatus = "";
+  const RDO_FADE_S = 20; // 定时结束前多少秒开始渐弱
+  let rdoAudio = null, rdoAC = null, rdoGain = null, rdoCur = null, rdoStatus = "";
   let rdoSleepTimer = null, rdoSleepEnd = 0;
   let rdoFxTimer = null, rdoFxGen = 0;
 
@@ -4475,6 +4476,19 @@
     rdoFxGen++;
     if (rdoFxTimer) { clearTimeout(rdoFxTimer); rdoFxTimer = null; }
     if (rdoAC) { try { rdoAC.close(); } catch (e) {} rdoAC = null; }
+    rdoGain = null;
+  }
+
+  // 取消渐弱并把电台/合成音景音量复位（手动暂停、重设定时、切台时调用）
+  function rdoRestoreVolume() {
+    if (rdoAudio) { try { rdoAudio.volume = RDO_VOL; } catch (e) {} }
+    if (rdoGain && rdoAC) {
+      try {
+        const t = rdoAC.currentTime;
+        rdoGain.gain.cancelScheduledValues(t);
+        rdoGain.gain.setValueAtTime(RDO_VOL, t);
+      } catch (e) {}
+    }
   }
 
   function rdoNoiseBuffer(ctx, kind) {
@@ -4504,6 +4518,7 @@
 
     // 所有声部统一汇到 master，做淡入与总音量
     const master = ctx.createGain();
+    rdoGain = master;
     master.gain.value = 0.0001;
     master.connect(ctx.destination);
 
@@ -4685,6 +4700,7 @@
     rdoCur = { id: item.id, name: item.name, cat: item.cat, type: type, url: item.url || "", kind: item.kind || "", tone: (item.tone == null ? 2 : item.tone) };
     if (type === "radio") {
       const a = rdoEnsureAudio();
+      a.volume = RDO_VOL;
       rdoSetState("正在连接…");
       a.src = item.url;
       a.play().catch(() => rdoSetState("浏览器拦截了自动播放，再点一下播放"));
@@ -4701,6 +4717,7 @@
     if (rdoPlaying()) {
       if (rdoCur.type === "radio") { try { rdoAudio.pause(); } catch (e) {} }
       else if (rdoAC) { rdoAC.suspend().catch(() => {}); }
+      rdoRestoreVolume();
       rdoSetState("已暂停");
     } else {
       try { audio.pause(); } catch (e) {}
@@ -4722,6 +4739,7 @@
   function rdoSetSleep(min) {
     if (rdoSleepTimer) { clearInterval(rdoSleepTimer); rdoSleepTimer = null; }
     rdoSleepEnd = min > 0 ? Date.now() + min * 60000 : 0;
+    rdoRestoreVolume();
     $$("#radioSleep .chip").forEach(c => c.classList.toggle("is-on", parseInt(c.dataset.min, 10) === min));
     if (min > 0) {
       toast(min + " 分钟后自动关闭");
@@ -4739,9 +4757,23 @@
       $$("#radioSleep .chip").forEach(c => c.classList.toggle("is-on", c.dataset.min === "0"));
       return;
     }
+    // 结束前 RDO_FADE_S 秒渐弱（电台调 HTMLAudio 音量，合成音景调总增益）
+    let fading = false;
+    if (rdoSleepEnd && rdoPlaying()) {
+      const remain = (rdoSleepEnd - Date.now()) / 1000;
+      if (remain <= RDO_FADE_S) {
+        fading = true;
+        const ratio = Math.max(0.0001, remain / RDO_FADE_S);
+        if (rdoCur.type === "radio" && rdoAudio) {
+          try { rdoAudio.volume = RDO_VOL * ratio; } catch (e) {}
+        } else if (rdoGain && rdoAC && rdoAC.state === "running") {
+          try { rdoGain.gain.setTargetAtTime(RDO_VOL * ratio, rdoAC.currentTime, 0.3); } catch (e) {}
+        }
+      }
+    }
     const st = $("#rnState");
     if (st && rdoCur) {
-      const base = rdoStatus || (rdoPlaying() ? "播放中" : "已暂停");
+      const base = fading ? "渐弱关闭中" : (rdoStatus || (rdoPlaying() ? "播放中" : "已暂停"));
       st.textContent = base + rdoSleepText();
     }
   }
