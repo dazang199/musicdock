@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>音乐坞 · 随身版</title>
-<meta name="description" content="音乐坞随身版 4.43：新增“我的导入”——批量音频直链、播客/评书 RSS 解析、本地文件多选连播，在线条目本机保存并可续听。含相声演讲扩源、续听管理、有声时长与手机端优化。">
+<meta name="description" content="音乐坞随身版 4.44 听书操控版：有声节目播放页新增快退/快进 15 秒与倍速快捷胶囊，支持手机锁屏、蓝牙耳机线控与进度拖动（Media Session）；含我的导入、RSS、相声演讲扩源与续听。">
 <meta name="theme-color" content="#0f1013" id="themeColor">
 <link rel="preconnect" href="https://api.qijieya.cn" crossorigin>
 <link rel="dns-prefetch" href="https://api.qijieya.cn">
@@ -636,10 +636,10 @@
 
     <div class="set-block">
       <h3>关于</h3>
-      <div class="row-line"><span>版本</span><span class="muted" id="verTxt">4.43</span></div>
+      <div class="row-line"><span>版本</span><span class="muted" id="verTxt">4.44</span></div>
       <div class="row-line"><span>离线外壳</span><button class="link-btn" id="checkUpdate" type="button">检查更新</button></div>
       <div class="row-line"><span>强制刷新</span><button class="link-btn" id="hardReload" type="button">清缓存并重载</button></div>
-      <p class="about">音乐坞 · 随身版 4.43（自定义导入版）<br>电台来自各广播机构直播地址与 radio-browser 公开目录（含 HLS 转发），助眠音景为本机实时合成；仅供个人试听，版权归原台所有，喜欢请支持正版。</p>
+      <p class="about">音乐坞 · 随身版 4.44（听书操控版）<br>电台来自各广播机构直播地址与 radio-browser 公开目录（含 HLS 转发），助眠音景为本机实时合成；仅供个人试听，版权归原台所有，喜欢请支持正版。</p>
     </div>
   </section>
 
@@ -817,6 +817,12 @@
     <div class="pv-seek">
       <input type="range" id="seek" min="0" max="1000" value="0" step="1" aria-label="进度">
       <div class="pv-times"><span id="tCur">0:00</span><span id="tDur">0:00</span></div>
+    </div>
+
+    <div class="pv-listen" id="pvListenCtl" hidden>
+      <button class="ls-seek" id="pvBack15" type="button" aria-label="快退15秒">−15 秒</button>
+      <button class="ls-speed" id="pvSpeedChip" type="button">1.0×</button>
+      <button class="ls-seek" id="pvFwd15" type="button" aria-label="快进15秒">＋15 秒</button>
     </div>
 
     <div class="pv-ctrl">

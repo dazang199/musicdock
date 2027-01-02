@@ -8,7 +8,7 @@
     "https://api.injahow.cn/meting/"
   ];
 
-  const VERSION = "4.43";
+  const VERSION = "4.44";
 
   const ALL = [
     /* ---- 榜单：进轻索引，首屏必拉 ---- */
@@ -3230,12 +3230,14 @@
     toast(at > 3 ? "接着上次 " + fmt(at) + " 继续" : "从这首重新开始");
   }
 
-  const SPEEDS = [1, 1.25, 1.5, 0.8];
+  const SPEEDS = [1, 1.25, 1.5, 2, 0.8];
   function speedText(v) { return (v === 1 ? "1.0" : String(v)) + "×"; }
   function applySpeed() {
     audio.playbackRate = S.speed;
     const b = $("#speedBtn");
     if (b) b.textContent = speedText(S.speed);
+    const c = $("#pvSpeedChip");
+    if (c) c.textContent = speedText(S.speed);
   }
   function cycleSpeed() {
     const i = SPEEDS.indexOf(S.speed);
@@ -3254,6 +3256,58 @@
     store.set(LS.intro, S.intro);
     applyIntro();
     toast(S.intro ? "有声节目将跳过片头 " + S.intro + " 秒" : "已关闭跳过片头");
+  }
+
+  /* ==================== 4.44 听书操控：±15s / 倍速快捷 / 锁屏耳机线控 ==================== */
+  let msState444 = "";
+  function seekBy444(delta) {
+    if (!audio.duration || !isFinite(audio.duration)) { toast("还没缓冲好，稍等再拖进度"); return; }
+    const d = audio.duration;
+    audio.currentTime = Math.max(0, Math.min(d, audio.currentTime + delta));
+    try { saveProg(true); } catch (e) {}
+  }
+  function syncListen444(playing) {
+    const box = $("#pvListenCtl");
+    if (box) box.hidden = !curIsAudioCtx();
+    if ("mediaSession" in navigator) {
+      const st = playing ? "playing" : "paused";
+      if (st !== msState444) {
+        msState444 = st;
+        try { navigator.mediaSession.playbackState = st; } catch (e) {}
+      }
+    }
+  }
+  function updateMediaMeta444() {
+    if (!("mediaSession" in navigator) || !S.track) return;
+    try {
+      const pl = S.ctxKey ? byKey(S.ctxKey) : null;
+      const isLg = S.ctxKey && S.ctxKey.indexOf("lg:") === 0;
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: S.track.name || "音乐坞",
+        artist: S.track.artist || "",
+        album: (pl && pl.name) || (isLg ? "传奇书场" : "") || ""
+      });
+    } catch (e) {}
+  }
+  function setupMediaSession444() {
+    if (!("mediaSession" in navigator)) return;
+    try {
+      const ms = navigator.mediaSession;
+      ms.setActionHandler("play", () => audio.play().catch(() => {}));
+      ms.setActionHandler("pause", () => audio.pause());
+      ms.setActionHandler("previoustrack", () => prev());
+      ms.setActionHandler("nexttrack", () => next(true));
+      try { ms.setActionHandler("seekbackward", d => seekBy444(-((d && d.seekOffset) || 15))); } catch (e) {}
+      try { ms.setActionHandler("seekforward", d => seekBy444((d && d.seekOffset) || 15)); } catch (e) {}
+      try {
+        ms.setActionHandler("seekto", d => {
+          if (d && isFinite(d.seekTime)) {
+            audio.currentTime = d.seekTime;
+            try { saveProg(true); } catch (e) {}
+          }
+        });
+      } catch (e) {}
+    } catch (e) {}
   }
 
   function applyLrcAuto() {
@@ -3502,6 +3556,7 @@
     if (needle) needle.classList.toggle("is-playing", playing);
     renderPvSub();
     syncRowHighlight();
+    syncListen444(playing);
   }
 
   function updateNowPlaying() {
@@ -3509,6 +3564,7 @@
     if (!t) return;
     $("#pvTitle").textContent = t.name;
     renderPvSub();
+    updateMediaMeta444();
     $("#miniTitle").textContent = t.name;
     $("#miniArtist").textContent = t.artist;
     const cover = $("#pvCover");
@@ -4420,6 +4476,11 @@
     $("#speedBtn").addEventListener("click", cycleSpeed);
     $("#introBtn").addEventListener("click", cycleIntro);
     applyIntro();
+    const bBack15 = $("#pvBack15"), bFwd15 = $("#pvFwd15"), bChip444 = $("#pvSpeedChip");
+    if (bBack15) bBack15.addEventListener("click", () => seekBy444(-15));
+    if (bFwd15) bFwd15.addEventListener("click", () => seekBy444(15));
+    if (bChip444) bChip444.addEventListener("click", cycleSpeed);
+    setupMediaSession444();
     $("#lrcScrollBtn").addEventListener("click", toggleLrcAuto);
     $("#resumeBtn").addEventListener("click", resumeLast);
     $("#lfMinus").addEventListener("click", () => stepLfz(-1));
