@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>音乐坞 · 随身版</title>
-<meta name="description" content="音乐坞随身版 4.42：新增马三立/侯宝林/马志明相声经典与《开讲啦》名家演讲逐首核验连播，有声“课堂”升级为“演讲”。含续听单删/清空、有声时长、曲艺直播、手机端触控优化。">
+<meta name="description" content="音乐坞随身版 4.43：新增“我的导入”——批量音频直链、播客/评书 RSS 解析、本地文件多选连播，在线条目本机保存并可续听。含相声演讲扩源、续听管理、有声时长与手机端优化。">
 <meta name="theme-color" content="#0f1013" id="themeColor">
 <link rel="preconnect" href="https://api.qijieya.cn" crossorigin>
 <link rel="dns-prefetch" href="https://api.qijieya.cn">
@@ -230,6 +230,7 @@
       <span class="lh-go">收听</span>
     </button>
     <button class="lg-all" data-lg="more" type="button">浏览传奇书场全库 233 部（评书 · 小说 · 相声 · 音乐） ›</button>
+    <button class="lg-all imp-entry" id="importOpen" type="button">＋ 导入自己的音频 · 直链 / 播客 RSS / 本地文件</button>
     <div class="seg-row seg-scroll" id="xspSeg">
       <button class="seg is-on" data-seg="xs" type="button">相声</button>
       <button class="seg" data-seg="ps" type="button">评书</button>
@@ -635,10 +636,10 @@
 
     <div class="set-block">
       <h3>关于</h3>
-      <div class="row-line"><span>版本</span><span class="muted" id="verTxt">4.42</span></div>
+      <div class="row-line"><span>版本</span><span class="muted" id="verTxt">4.43</span></div>
       <div class="row-line"><span>离线外壳</span><button class="link-btn" id="checkUpdate" type="button">检查更新</button></div>
       <div class="row-line"><span>强制刷新</span><button class="link-btn" id="hardReload" type="button">清缓存并重载</button></div>
-      <p class="about">音乐坞 · 随身版 4.42（相声演讲扩源版）<br>电台来自各广播机构直播地址与 radio-browser 公开目录（含 HLS 转发），助眠音景为本机实时合成；仅供个人试听，版权归原台所有，喜欢请支持正版。</p>
+      <p class="about">音乐坞 · 随身版 4.43（自定义导入版）<br>电台来自各广播机构直播地址与 radio-browser 公开目录（含 HLS 转发），助眠音景为本机实时合成；仅供个人试听，版权归原台所有，喜欢请支持正版。</p>
     </div>
   </section>
 
@@ -677,6 +678,39 @@
   <div class="ms-body">
     <input id="newPlName" type="text" placeholder="比如：开车路上听的" maxlength="18" autocomplete="off">
     <button class="pill-btn solid wide" id="newPlOk" type="button">创建</button>
+  </div>
+</div>
+
+<!-- 4.43 我的导入 -->
+<div class="sheet mini-sheet" id="importSheet" hidden>
+  <div class="sheet-bg"></div>
+  <header class="sheet-head">
+    <button class="icon-btn" id="impDown" type="button" aria-label="收起"><svg><use href="#i-down"/></svg></button>
+    <div class="sheet-head-txt"><strong>导入我的音频</strong><span>直链 / 播客 RSS / 本地文件，仅保存在本机</span></div>
+    <button class="link-btn" id="impOpenList" type="button">列表</button>
+  </header>
+  <div class="ms-body">
+    <div class="imp-block">
+      <label for="impBatch">批量直链（每行一条，可写“名称 + 链接”）</label>
+      <textarea id="impBatch" placeholder="郭德纲相声 https://example.com/a.mp3&#10;https://example.com/b.m4a"></textarea>
+      <div class="imp-row"><button class="pill-btn solid wide" id="impBatchAdd" type="button">添加链接</button></div>
+    </div>
+    <div class="imp-sep"></div>
+    <div class="imp-block">
+      <label for="impRss">播客 / 评书 RSS 订阅地址</label>
+      <input id="impRss" type="text" inputmode="url" placeholder="https://example.com/rss 或 feed.xml" autocomplete="off">
+      <div class="imp-row"><button class="ghost-btn wide" id="impRssAdd" type="button">解析并导入前 60 集</button></div>
+      <p class="imp-hint" id="impRssState">读取 RSS 受浏览器跨域限制，会自动尝试公共代理；单集播放始终走原始音频直链。</p>
+    </div>
+    <div class="imp-sep"></div>
+    <div class="imp-block">
+      <label>本地音频文件（多选，仅本次打开内播放）</label>
+      <div class="imp-file"><input id="impFiles" type="file" accept="audio/*,.mp3,.m4a,.aac,.flac,.wav,.ogg" multiple></div>
+      <p class="imp-hint">文件不会上传、不写入列表；刷新页面后需重新选择。在线链接与 RSS 条目保存在本机浏览器。</p>
+    </div>
+    <div class="imp-sep"></div>
+    <div class="imp-list-head"><strong>已保存的在线导入</strong></div>
+    <div class="track-list" id="impList"></div>
   </div>
 </div>
 

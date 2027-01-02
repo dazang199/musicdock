@@ -8,7 +8,7 @@
     "https://api.injahow.cn/meting/"
   ];
 
-  const VERSION = "4.42";
+  const VERSION = "4.43";
 
   const ALL = [
     /* ---- 榜单：进轻索引，首屏必拉 ---- */
@@ -339,7 +339,8 @@
     last: "mdv3_last", speed: "mdv3_speed", lfz: "mdv3_lfz", lrc: "mdv3_lrc",
     mine: "mdv4_mine", dl: "mdv4_dl", dlbr: "mdv4_dlbr", stat: "mdv3_stat",
     prog: "mdv3_prog_v16", intro: "mdv3_intro_v17",
-    lrcOff: "mdv4_lrcoff_v1"
+    lrcOff: "mdv4_lrcoff_v1",
+    custom: "mdv4_custom_v1"
   };
   /* 歌单缓存 30 天；分片索引走 IndexedDB，容量比 localStorage 大得多 */
   const TTL = 30 * 24 * 3600 * 1000;
@@ -515,6 +516,16 @@
   /* 单歌单：内存 → IndexedDB → localStorage 旧缓存 → 网络 */
   const memCache = new Map();
   const pendingLoad = new Map();
+
+  /* 4.43 我的导入数据层：在线直链/RSS 持久化，本地文件仅会话 */
+  const CUSTOM_KEY = "custom443";
+  const CUSTOM_PL = { key: CUSTOM_KEY, name: "我的导入·链接与播客", mark: "导", server: "custom", kind: "book", tier: "shard", desc: "直链 · 播客RSS · 本地文件" };
+  function customRead() { try { const a = store.get(LS.custom, []); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+  function customWrite(a) { store.set(LS.custom, a); try { memCache.delete(CUSTOM_KEY); } catch (e) {} }
+  function customToTrack(x) { return { id: x.id, server: "custom", name: x.name, artist: x.artist || "我的导入", url: x.url, direct: true, dur: x.dur || 0 }; }
+  function customTracks() { return customRead().map(customToTrack); }
+  ALL.push(CUSTOM_PL);
+
   async function loadPlaylist(pl, force) {
     if (!force && memCache.has(pl.key)) return memCache.get(pl.key);
     if (!force && pendingLoad.has(pl.key)) return pendingLoad.get(pl.key);
@@ -525,6 +536,11 @@
       }));
       memCache.set(pl.key, localItems);
       return localItems;
+    }
+    if (pl.key === CUSTOM_KEY) {
+      const customItems = customTracks();
+      memCache.set(CUSTOM_KEY, customItems);
+      return customItems;
     }
     if (!force) {
       const c = await idbGet(pl.key);
@@ -1621,8 +1637,15 @@
     syncPlFavBtn(pl);
     const list = await safeLoad(pl);
     if (!list.length) {
-      $("#listMeta").textContent = "没有拉到曲目";
-      $("#listTracks").innerHTML = '<p class="empty">这个歌单暂时拉不到，回上一页再试一次。</p>';
+      if (pl.key === CUSTOM_KEY) {
+        $("#listMeta").textContent = "0 条";
+        $("#listTracks").innerHTML = '<p class="empty">还没有导入音频。<br>支持批量直链、播客 RSS 与本地文件。</p><div class="imp-empty-cta"><button class="pill-btn solid" id="impEmptyBtn" type="button">去导入</button></div>';
+        const eb = $("#impEmptyBtn");
+        if (eb) eb.addEventListener("click", () => { const ob = $("#importOpen"); if (ob) ob.click(); });
+      } else {
+        $("#listMeta").textContent = "没有拉到曲目";
+        $("#listTracks").innerHTML = '<p class="empty">这个歌单暂时拉不到，回上一页再试一次。</p>';
+      }
       return;
     }
     paintListCover(pl, list);
@@ -1778,7 +1801,7 @@
   "xs436": 1000000
 };
   const AUDIO_YUE = new Set(["c417x0"]);
-  const AUDIO_PIN = new Set(["gd435", "xs436", "xs442", "c442talk"]); // 4.35/4.36 内置连播池置顶
+  const AUDIO_PIN = new Set(["gd435", "xs436", "xs442", "c442talk", "custom443"]); // 4.35/4.36 内置连播池置顶
   const AUDIO_KINDS = ["xs", "ps", "book", "course", "pod"];
   const AUDIO_KIND_LABEL = { xs: "相声", ps: "评书", book: "图书", course: "课堂", pod: "播客" };
   const PL_KIND_LABEL = Object.assign(
@@ -3122,6 +3145,7 @@
     const key = S.ctxKey;
     const t = S.track;
     if (!key || !t || S.qIndex < 0) return;
+    if (t.ephemeral) return;
     if (audio.dataset.tid && audio.dataset.tid !== String(t.id)) return;
     if (!isFinite(audio.currentTime) || audio.currentTime < 2) return;
     const now = Date.now();
@@ -3269,9 +3293,11 @@
 
     let url;
     try {
-      url = t.server === "legend"
-        ? lgMedia(await lgResolvePath(t))
-        : api(MIRRORS[0], "url", t.server, t.id, "br=" + S.br);
+      url = (t.direct || (t.url && t.server !== "legend"))
+        ? t.url
+        : t.server === "legend"
+          ? lgMedia(await lgResolvePath(t))
+          : api(MIRRORS[0], "url", t.server, t.id, "br=" + S.br);
     } catch (e) {
       if (S.track && S.track.id === t.id) toast("这一集地址没取到，可换一集或稍后重试");
       return;
@@ -3285,6 +3311,7 @@
        等到它会连带把后面的兜底和歌词一起卡死。 */
     audio.play().catch(async () => {
       if (!S.track || S.track.id !== t.id) return;
+      if (t.direct) { autoSkip("这个导入链接暂时播不了，已跳到下一条"); return; }
       if (t.server === "legend") { toast("这集加载失败，试试下一集"); return; }
       if (await blobFallback(t, 0)) return;
       audio.src = api(MIRRORS[1], "url", t.server, t.id, "br=" + S.br);
@@ -3367,7 +3394,7 @@
   }
   function armStallGuard(t) {
     clearStallGuard();
-    if (t && t.server === "legend") return;
+    if (t && (t.server === "legend" || t.direct)) return;
     stallTimer = setTimeout(async () => {
       stallTimer = null;
       if (!S.track || S.track.id !== t.id) return;
@@ -3423,6 +3450,12 @@
       if (audio.dataset.lgErr === String(t.id)) return;
       audio.dataset.lgErr = String(t.id);
       toast("这集播放出错，可能是源站抖动，可重试或换一集");
+      return;
+    }
+    if (t.direct) {
+      if (audio.dataset.dirErr === String(t.id)) return;
+      audio.dataset.dirErr = String(t.id);
+      toast("导入的音频加载失败，可能链接已失效或被源站限制");
       return;
     }
     const alt = audio.src.includes("qijieya") ? MIRRORS[1] : MIRRORS[0];
@@ -5890,6 +5923,182 @@
 
   document.addEventListener("DOMContentLoaded", init);
   if (document.readyState !== "loading") init();
+
+  /* ==================== 4.43 我的导入：批量直链 / 播客RSS / 本地文件 ==================== */
+  function impUid(prefix) {
+    return prefix + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  }
+  function impParseLine(line) {
+    const m = line.match(/https?:\/\/[^\s,，|]+/);
+    const url = m ? m[0] : "";
+    if (!url) return null;
+    let name = line.replace(url, "")
+      .replace(/^[\s\-–—|,，:：]+|[\s\-–—|,，:：]+$/g, "").trim();
+    if (!name) {
+      try { name = decodeURIComponent(url.split("?")[0].split("/").pop() || ""); } catch (e) { name = ""; }
+    }
+    name = (name || "导入音频").replace(/\.(mp3|m4a|aac|wav|flac|ogg|opus)$/i, "").slice(0, 80);
+    return { id: impUid("cus_"), name: name, artist: "我的导入", url: url };
+  }
+  function impAddItems(items) {
+    const cur = customRead();
+    const have = new Set(cur.map(x => x.url));
+    let n = 0;
+    (items || []).forEach(it => {
+      if (it && it.url && !have.has(it.url)) { have.add(it.url); cur.push(it); n++; }
+    });
+    if (n) customWrite(cur);
+    return n;
+  }
+  function impRenderList() {
+    const box = $("#impList");
+    if (!box) return;
+    const items = customRead();
+    box.innerHTML = "";
+    if (!items.length) {
+      box.innerHTML = '<p class="empty">还没有在线导入。粘贴直链或解析 RSS 后保存在本机。</p>';
+      return;
+    }
+    items.slice().reverse().forEach(it => {
+      const row = el("div", "mine-row imp-row-item");
+      const ico = el("span", "mine-ico"); ico.textContent = "导";
+      const txt = el("span", "mine-txt");
+      txt.appendChild(el("strong", null, it.name));
+      txt.appendChild(el("span", null, (it.artist || "我的导入") + " · 点击打开并连播"));
+      const del = el("button", "prog-del imp-del");
+      del.type = "button"; del.setAttribute("aria-label", "删除"); del.textContent = "✕";
+      del.addEventListener("click", e => {
+        e.stopPropagation();
+        customWrite(customRead().filter(x => x.id !== it.id));
+        impRenderList();
+      });
+      row.appendChild(ico); row.appendChild(txt); row.appendChild(del);
+      row.addEventListener("click", () => {
+        const sh = $("#importSheet"); if (sh) sh.hidden = true;
+        openList(CUSTOM_PL);
+      });
+      box.appendChild(row);
+    });
+  }
+  async function impFetchText(url) {
+    try {
+      const r = await fetch(url, { cache: "no-store" });
+      if (r.ok) {
+        const tx = await r.text();
+        if (tx && tx.length > 20) return tx;
+      }
+    } catch (e) {}
+    const proxies = [
+      "https://api.allorigins.win/raw?url=" + encodeURIComponent(url),
+      "https://corsproxy.io/?url=" + encodeURIComponent(url)
+    ];
+    let last = "公共代理暂不可用";
+    for (const p of proxies) {
+      try {
+        const r = await fetch(p, { cache: "no-store" });
+        if (r.ok) {
+          const tx = await r.text();
+          if (tx && tx.length > 20 && /<(rss|feed|\?xml)/i.test(tx)) return tx;
+          last = "代理返回的不是 RSS 内容";
+        } else { last = "代理 HTTP " + r.status; }
+      } catch (e) { last = String((e && e.message) || e); }
+    }
+    throw new Error(last);
+  }
+  function impParseRss(xml) {
+    const doc = new DOMParser().parseFromString(xml, "text/xml");
+    if (doc.querySelector("parsererror")) throw new Error("RSS 格式解析失败");
+    const titleEl = doc.querySelector("channel > title") || doc.querySelector("title");
+    const feedTitle = (titleEl && titleEl.textContent || "播客导入").trim();
+    let nodes = Array.from(doc.querySelectorAll("item"));
+    if (!nodes.length) nodes = Array.from(doc.querySelectorAll("entry"));
+    const out = [];
+    nodes.forEach(node => {
+      const tEl = node.querySelector("title");
+      const title = (tEl && tEl.textContent || "未命名单集").trim();
+      let url = "";
+      const enc = node.querySelector("enclosure");
+      if (enc) url = enc.getAttribute("url") || "";
+      if (!url) {
+        const links = Array.from(node.querySelectorAll("link"));
+        const au = links.find(l =>
+          l.getAttribute("rel") === "enclosure" ||
+          /audio/i.test(l.getAttribute("type") || ""));
+        if (au) url = au.getAttribute("href") || au.getAttribute("url") || "";
+      }
+      if (url) out.push({ id: impUid("cus_"), name: title.slice(0, 90), artist: feedTitle.slice(0, 40), url: url });
+    });
+    return { title: feedTitle, items: out.slice(0, 60) };
+  }
+  function initImport443() {
+    const openBtn = $("#importOpen");
+    const sheet = $("#importSheet");
+    if (!openBtn || !sheet) return;
+    const close = () => { sheet.hidden = true; };
+    openBtn.addEventListener("click", () => { impRenderList(); sheet.hidden = false; });
+    const down = $("#impDown");
+    if (down) down.addEventListener("click", close);
+    sheet.addEventListener("click", e => { if (e.target === sheet) close(); });
+    const listBtn = $("#impOpenList");
+    if (listBtn) listBtn.addEventListener("click", () => { close(); openList(CUSTOM_PL); });
+
+    const batch = $("#impBatch"), batchBtn = $("#impBatchAdd");
+    if (batch && batchBtn) batchBtn.addEventListener("click", () => {
+      const items = batch.value.split(/\n+/).map(s => impParseLine(s.trim())).filter(Boolean);
+      if (!items.length) { toast("没识别到 http(s) 音频链接"); return; }
+      const n = impAddItems(items);
+      batch.value = "";
+      impRenderList();
+      toast(n ? ("已添加 " + n + " 条到我的导入") : "这些链接都已在列表里");
+      if (n) { close(); openList(CUSTOM_PL); }
+    });
+
+    const rss = $("#impRss"), rssBtn = $("#impRssAdd"), state = $("#impRssState");
+    if (rss && rssBtn) rssBtn.addEventListener("click", async () => {
+      const u = rss.value.trim();
+      if (!/^https?:\/\//.test(u)) { toast("请粘贴 http(s) 开头的 RSS 地址"); return; }
+      rssBtn.disabled = true;
+      const oldTxt = rssBtn.textContent;
+      rssBtn.textContent = "解析中…";
+      if (state) state.textContent = "正在获取订阅，跨域时会尝试公共代理，可能稍慢…";
+      try {
+        const xml = await impFetchText(u);
+        const parsed = impParseRss(xml);
+        if (!parsed.items.length) throw new Error("这个订阅里没找到音频单集");
+        const n = impAddItems(parsed.items);
+        if (state) state.textContent = "";
+        rss.value = "";
+        toast(parsed.title + "：新增 " + n + " 集（最多前 60 集）");
+        impRenderList();
+        if (n) { close(); openList(CUSTOM_PL); }
+      } catch (e) {
+        if (state) state.textContent = "获取失败：" + ((e && e.message) || e) + "。可改用批量直链，或换一个 RSS 源。";
+      } finally {
+        rssBtn.disabled = false;
+        rssBtn.textContent = oldTxt;
+      }
+    });
+
+    const files = $("#impFiles");
+    if (files) files.addEventListener("change", () => {
+      const fs = Array.from(files.files || []);
+      if (!fs.length) return;
+      const tracks = fs.map(f => ({
+        id: impUid("loc_"),
+        name: f.name.replace(/\.[^.]+$/, ""),
+        artist: "本地文件",
+        url: URL.createObjectURL(f),
+        direct: true,
+        ephemeral: true
+      }));
+      close();
+      playQueue(tracks, 0, "本地文件", CUSTOM_KEY);
+      try { openPlayer(); } catch (e) {}
+      toast("本次打开内连播 " + tracks.length + " 个本地文件，刷新后需重新选择");
+      files.value = "";
+    });
+  }
+  initImport443();
 })();
 
 
