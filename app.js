@@ -8,7 +8,7 @@
     "https://api.injahow.cn/meting/"
   ];
 
-  const VERSION = "4.33";
+  const VERSION = "4.34";
 
   const ALL = [
     /* ---- 榜单：进轻索引，首屏必拉 ---- */
@@ -4428,6 +4428,7 @@
      独立音频通路：电台走单独 Audio，白噪音用 WebAudio 实时合成，
      不进入主播放队列 / 续播 / 歌词逻辑；与主播放器单向互斥。 */
   const RDO_STATIONS = [
+    { id: "cnr1", name: "中国之声", cat: "央广新闻", url: "https://lhttp.qtfm.cn/live/15318317/64k.mp3", tone: 0 },
     { id: "cri-old", name: "CRI 怀旧金曲", cat: "经典老歌", url: "https://lhttp.qingting.fm/live/5022038/64k.mp3", tone: 0 },
     { id: "asiafm", name: "Asia FM 亚洲音乐台", cat: "流行音乐", url: "https://lhttp.qingting.fm/live/5022405/64k.mp3", tone: 4 },
     { id: "classic947", name: "上海经典 947", cat: "古典音乐", url: "https://lhttp.qingting.fm/live/267/64k.mp3", tone: 2 },
@@ -4454,6 +4455,7 @@
   let rdoSleepTimer = null, rdoSleepEnd = 0;
   let rdoFxTimer = null, rdoFxGen = 0;
   let rdoQueue = [], rdoQi = -1, rdoFailStreak = 0, rdoSkipTimer = null;
+  let rdoHls = null, rdoSrcToken = 0;
 
   function rdoPlaying() {
     if (!rdoCur) return false;
@@ -4680,32 +4682,45 @@
     a.addEventListener("pause", () => rdoRender());
     a.addEventListener("waiting", () => rdoSetState("正在缓冲…"));
     a.addEventListener("error", () => {
-      if (rdoCur && rdoCur.type === "radio") {
-        const failId = rdoCur.id;
-        if (rdoQueue.length > 1 && rdoFailStreak < 6) {
-          rdoFailStreak++;
-          rdoSetState("连不上，自动换下一台…");
-          if (rdoSkipTimer) clearTimeout(rdoSkipTimer);
-          rdoSkipTimer = setTimeout(() => {
-            rdoSkipTimer = null;
-            if (rdoCur && rdoCur.id === failId && !rdoPlaying()) rdoStep(1);
-          }, 800);
-        } else {
-          rdoSetState("这台暂时连不上，点下一台或换个分类");
-          toast("电台连接失败，可点下一台");
-        }
-      }
-      rdoRender();
+      if (rdoCur && rdoCur.type === "radio") rdoScheduleSkip(rdoCur.id);
     });
     rdoAudio = a;
     return a;
   }
 
+  function rdoDestroyHls() {
+    if (rdoHls) {
+      try { rdoHls.destroy(); } catch (e) {}
+      rdoHls = null;
+    }
+  }
+
   function rdoHaltSources() {
+    rdoSrcToken++;
+    rdoDestroyHls();
     if (rdoAudio) {
       try { rdoAudio.pause(); rdoAudio.removeAttribute("src"); rdoAudio.load(); } catch (e) {}
     }
     rdoStopNoiseGraph();
+  }
+
+  // 4.34 直播流失败统一处理：原生 error 与 hls.js fatal 共用，防抖避免连跳
+  function rdoScheduleSkip(failId) {
+    if (!rdoCur || rdoCur.type !== "radio") { rdoRender(); return; }
+    if (rdoSkipTimer) return;
+    if (rdoQueue.length > 1 && rdoFailStreak < 6) {
+      rdoFailStreak++;
+      rdoSetState("连不上，自动换下一台…");
+      rdoRender();
+      rdoSkipTimer = setTimeout(() => {
+        rdoSkipTimer = null;
+        if (rdoCur && rdoCur.id === failId && !rdoPlaying()) rdoStep(1);
+      }, 800);
+    } else {
+      rdoSetState("这台暂时连不上，点下一台或换个地区/分类");
+      toast("电台连接失败，可点下一台");
+      rdoRender();
+    }
   }
 
   // 4.33 电台换台队列（仅电台；音景不进换台队列）
@@ -4725,6 +4740,45 @@
     rdoSelect(rdoQueue[rdoQi], "radio");
   }
 
+  // 4.34 模拟调频刻度：队列按顺序均匀分布在 88.0–107.9MHz（仅交互隐喻，实为网络流）
+  let fmDragging = false;
+  function fmFreqOf(i, n) {
+    if (n <= 1) return 92.0;
+    return 88.0 + i * (19.9 / (n - 1));
+  }
+  function fmNearest(v) {
+    const n = rdoQueue.length;
+    if (n < 2) return 0;
+    let best = 0, bd = Infinity;
+    for (let i = 0; i < n; i++) {
+      const d = Math.abs(fmFreqOf(i, n) - v);
+      if (d < bd) { bd = d; best = i; }
+    }
+    return best;
+  }
+  function fmSync() {
+    const deck = $("#fmDeck");
+    if (!deck) return;
+    const multi = !!(rdoCur && rdoCur.type === "radio" && rdoQueue.length > 1);
+    deck.hidden = !multi;
+    if (!multi) return;
+    const n = rdoQueue.length;
+    const i = rdoQi < 0 ? 0 : Math.min(rdoQi, n - 1);
+    const f = fmFreqOf(i, n);
+    const dial = $("#fmDial"), freq = $("#fmFreq"), name = $("#fmName");
+    if (!fmDragging && dial) dial.value = f.toFixed(1);
+    if (!fmDragging && freq) freq.textContent = f.toFixed(1);
+    if (name) name.textContent = (rdoCur && rdoCur.name) || (rdoQueue[i] && rdoQueue[i].name) || "—";
+  }
+  function fmPreview(v) {
+    const i = fmNearest(v);
+    const f = fmFreqOf(i, rdoQueue.length);
+    const freq = $("#fmFreq"), name = $("#fmName");
+    if (freq) freq.textContent = f.toFixed(1);
+    if (name && rdoQueue[i]) name.textContent = rdoQueue[i].name;
+    return i;
+  }
+
   function rdoSelect(item, type) {
     if (rdoCur && rdoCur.type === type && rdoCur.id === item.id) { rdoToggle(); return; }
     rdoHaltSources();
@@ -4733,10 +4787,29 @@
     rdoCur = { id: item.id, name: item.name, cat: item.cat, type: type, url: item.url || "", kind: item.kind || "", tone: (item.tone == null ? 2 : item.tone) };
     if (type === "radio") {
       const a = rdoEnsureAudio();
+      const tok = ++rdoSrcToken;
       a.volume = RDO_VOL;
-      rdoSetState("正在连接…");
-      a.src = item.url;
-      a.play().catch(() => rdoSetState("浏览器拦截了自动播放，再点一下播放"));
+      rdoSetState(/\.m3u8(\?|$)/i.test(item.url) ? "正在连接直播流…" : "正在连接…");
+      const isHls = /\.m3u8(\?|$)/i.test(item.url);
+      const nativeHls = a.canPlayType && a.canPlayType("application/vnd.apple.mpegurl");
+      if (isHls && !nativeHls && window.Hls && Hls.isSupported()) {
+        rdoDestroyHls();
+        const hls = new Hls({ liveDurationInfinity: true, lowLatencyMode: false });
+        rdoHls = hls;
+        hls.loadSource(item.url);
+        hls.attachMedia(a);
+        hls.on(Hls.Events.MANIFEST_PARSED, () => {
+          if (tok === rdoSrcToken) a.play().catch(() => rdoSetState("浏览器拦截了自动播放，再点一下播放"));
+        });
+        hls.on(Hls.Events.ERROR, (ev, data) => {
+          if (tok !== rdoSrcToken) return;
+          if (data && data.fatal) rdoScheduleSkip(item.id);
+        });
+      } else {
+        rdoDestroyHls();
+        a.src = item.url;
+        a.play().catch(() => rdoSetState("浏览器拦截了自动播放，再点一下播放"));
+      }
     } else {
       rdoSetState("正在生成…");
       if (!rdoStartNoise(item.kind)) { rdoCur = null; rdoRender(); return; }
@@ -4944,6 +5017,7 @@
     } else {
       ["#rnPrev", "#rnNext"].forEach(sel => { const b = $(sel); if (b) b.hidden = true; });
     }
+    try { fmSync(); } catch (e) {}
     try { if (typeof rbSync === "function") rbSync(); } catch (e) {}
   }
 
@@ -4962,6 +5036,28 @@
     if (prev) prev.addEventListener("click", () => rdoStep(-1));
     const next = $("#rnNext");
     if (next) next.addEventListener("click", () => rdoStep(1));
+    const fmPrev = $("#fmPrev");
+    if (fmPrev) fmPrev.addEventListener("click", () => rdoStep(-1));
+    const fmNext = $("#fmNext");
+    if (fmNext) fmNext.addEventListener("click", () => rdoStep(1));
+    const fmScan = $("#fmScan");
+    if (fmScan) fmScan.addEventListener("click", () => rdoStep(1));
+    const dial = $("#fmDial");
+    if (dial) {
+      dial.addEventListener("pointerdown", () => { fmDragging = true; });
+      dial.addEventListener("input", () => fmPreview(parseFloat(dial.value) || 88));
+      dial.addEventListener("change", () => {
+        const i = fmPreview(parseFloat(dial.value) || 88);
+        fmDragging = false;
+        if (i !== rdoQi && rdoQueue[i]) {
+          rdoQi = i; rdoFailStreak = 0;
+          rdoSelect(rdoQueue[i], "radio");
+        } else {
+          fmSync();
+        }
+      });
+      dial.addEventListener("pointerup", () => { fmDragging = false; });
+    }
     const chips = $("#radioSleep");
     if (chips) chips.addEventListener("click", e => {
       const b = e.target.closest("[data-min]");
@@ -5233,8 +5329,9 @@
   let rbLoaded = false;
   let rbList = [];
 
-  function rbCat(s) {
+  function rbCat(s, isHls) {
     const parts = [];
+    if (isHls) parts.push("HLS直播");
     if (s.countrycode) parts.push(s.countrycode);
     if (s.codec) parts.push(String(s.codec).toUpperCase());
     if (s.bitrate) parts.push(s.bitrate + "k");
@@ -5249,7 +5346,8 @@
     (arr || []).forEach(s => {
       const u = s.url_resolved || s.url || "";
       if (!s.name || u.indexOf("https://") !== 0) return;
-      if (/\.m3u8(\?|$)/i.test(u)) return;
+      // 4.34 起保留 HLS（iOS 原生、其他端 hls.js）；仍剔除 http 以避免 HTTPS 混合内容拦截
+      const isHls = /\.m3u8(\?|$)/i.test(u);
       const key = u.split("?")[0];
       if (seen.has(key)) return;
       seen.add(key);
@@ -5257,7 +5355,8 @@
         uuid: s.stationuuid || u,
         name: String(s.name).trim(),
         url: u,
-        cat: rbCat(s),
+        hls: isHls,
+        cat: rbCat(s, isHls),
         tone: out.length % 6
       });
     });
@@ -5315,29 +5414,44 @@
     box.querySelectorAll(".rb-row").forEach(row => row.addEventListener("click", () => {
       const s = rbList[Number(row.dataset.i)];
       if (!s) return;
-      const item = { id: s.uuid, name: s.name, cat: s.cat, url: s.url, tone: s.tone };
-      rdoSetQueue(rbList.map(x => ({ id: x.uuid, name: x.name, cat: x.cat, url: x.url, tone: x.tone })), s.uuid);
+      const item = { id: s.uuid, name: s.name, cat: s.cat, url: s.url, tone: s.tone, hls: s.hls };
+      rdoSetQueue(rbList.map(x => ({ id: x.uuid, name: x.name, cat: x.cat, url: x.url, tone: x.tone, hls: x.hls })), s.uuid);
       rdoSelect(item, "radio");
     }));
     rbSync();
   }
 
-  async function rbLoad(q, mode) {
+  async function rbLoad(q, mode, label) {
     const box = $("#rbList");
     const cnt = $("#rbCount");
     const title = $("#rbTitle");
     if (!box) return;
-    if (title) title.textContent = mode === "top" ? "全球热门电台" : (mode === "tag" ? "分类 · " + q : "搜索：" + q);
+    const titles = {
+      top: "全球热门电台",
+      cn: "国内推荐电台",
+      region: "地区电台 · " + (label || q || ""),
+      city: "城市电台 · " + (label || q || ""),
+      tag: "分类 · " + q,
+      search: "搜索：" + q
+    };
+    if (title) title.textContent = titles[mode] || "电台目录";
     if (cnt) cnt.textContent = "";
-    box.innerHTML = '<div class="au-loading">正在连接全球电台目录…</div>';
+    box.innerHTML = '<div class="au-loading">正在连接电台目录…</div>';
     const seq = ++rbSeq;
+    const ord = "order=clickcount&reverse=true&hidebroken=true";
     let path;
-    if (mode === "top") {
-      path = "/json/stations/topclick/40?hidebroken=true";
+    if (mode === "cn") {
+      path = "/json/stations/bycountrycodeexact/CN?limit=60&" + ord;
+    } else if (mode === "region") {
+      path = "/json/stations/search?countrycode=CN&state=" + encodeURIComponent(q) + "&limit=60&" + ord;
+    } else if (mode === "city") {
+      path = "/json/stations/search?countrycode=CN&name=" + encodeURIComponent(q) + "&limit=50&" + ord;
     } else if (mode === "tag") {
-      path = "/json/stations/bytag/" + encodeURIComponent(q) + "?limit=40&order=clickcount&reverse=true&hidebroken=true";
+      path = "/json/stations/bytag/" + encodeURIComponent(q) + "?limit=40&" + ord;
+    } else if (mode === "search") {
+      path = "/json/stations/search?limit=40&" + ord + "&name=" + encodeURIComponent(q);
     } else {
-      path = "/json/stations/search?limit=40&order=clickcount&reverse=true&hidebroken=true&name=" + encodeURIComponent(q);
+      path = "/json/stations/topclick/40?hidebroken=true";
     }
     try {
       const data = await rbFetch(path);
@@ -5358,6 +5472,11 @@
     if (!rbLoaded) { rbLoaded = true; rbLoad("", "top"); }
   }
 
+  function rbClearRegion() {
+    const pv = $("#rbProvince");
+    if (pv) pv.value = "";
+    $$("#rbCityChips .chip").forEach(c => c.classList.remove("is-on"));
+  }
   function initRb() {
     const form = $("#rbForm");
     if (form) form.addEventListener("submit", ev => {
@@ -5365,6 +5484,7 @@
       const inp = $("#rbInput");
       const q = ((inp && inp.value) || "").trim();
       $$("#rbChips .chip").forEach(c => c.classList.remove("is-on"));
+      rbClearRegion();
       rbLoad(q, q ? "search" : "top");
     });
     const chips = $("#rbChips");
@@ -5372,10 +5492,47 @@
       const c = ev.target.closest(".chip");
       if (!c) return;
       $$("#rbChips .chip").forEach(x => x.classList.toggle("is-on", x === c));
+      rbClearRegion();
       const q = c.dataset.q || "";
       const inp = $("#rbInput");
-      if (inp) inp.value = q;
+      if (inp) inp.value = (c.dataset.mode === "tag") ? q : "";
       rbLoad(q, c.dataset.mode || "top");
+    });
+    const pv = $("#rbProvince");
+    if (pv) pv.addEventListener("change", () => {
+      $$("#rbChips .chip").forEach(c => c.classList.remove("is-on"));
+      $$("#rbCityChips .chip").forEach(c => c.classList.remove("is-on"));
+      const inp = $("#rbInput");
+      if (inp) inp.value = "";
+      if (pv.value) {
+        const label = pv.options[pv.selectedIndex] ? pv.options[pv.selectedIndex].textContent : pv.value;
+        rbLoad(pv.value, "region", label);
+      } else {
+        const top = document.querySelector('#rbChips .chip[data-mode="top"]');
+        if (top) top.classList.add("is-on");
+        rbLoad("", "top");
+      }
+    });
+    const cityBox = $("#rbCityChips");
+    if (cityBox) cityBox.addEventListener("click", ev => {
+      const c = ev.target.closest(".chip[data-city]");
+      if (!c) return;
+      $$("#rbChips .chip").forEach(x => x.classList.remove("is-on"));
+      if (pv) pv.value = "";
+      const on = c.classList.contains("is-on");
+      $$("#rbCityChips .chip").forEach(x => x.classList.remove("is-on"));
+      const inp = $("#rbInput");
+      if (on) {
+        if (inp) inp.value = "";
+        const top = document.querySelector('#rbChips .chip[data-mode="top"]');
+        if (top) top.classList.add("is-on");
+        rbLoad("", "top");
+      } else {
+        c.classList.add("is-on");
+        const city = c.dataset.city;
+        if (inp) inp.value = city;
+        rbLoad(city, "city", city);
+      }
     });
     rbSync();
   }

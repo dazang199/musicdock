@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>音乐坞 · 随身版</title>
-<meta name="description" content="音乐坞随身版 4.33：收音机换台模式，上一台/下一台连续切换、失效电台自动跳过；含全球电台搜索、收藏续听、睡眠渐弱、8 种助眠音景、Audius 免费曲库与音频工具箱。">
+<meta name="description" content="音乐坞随身版 4.34：收音机广播电台，全国省份与城市选台、国内主流电台、调频刻度选台、HLS 地方台支持、失效自动换台；含收藏续听、睡眠渐弱、助眠音景、Audius 曲库。">
 <meta name="theme-color" content="#0f1013" id="themeColor">
 <link rel="preconnect" href="https://api.qijieya.cn" crossorigin>
 <link rel="dns-prefetch" href="https://api.qijieya.cn">
@@ -97,7 +97,7 @@
 
     <button class="radio-entry" id="radioEntry" type="button">
       <span class="re-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 10v4M8 6.5v11M12 3.5v17M16 7v10M20 10v4"/></svg></span>
-      <span class="re-txt"><strong>广播 · 助眠</strong><em>音乐电台 · 助眠音景 · 定时关闭</em></span>
+      <span class="re-txt"><strong>收音机广播电台</strong><em>全国省市台 · 调频选台 · 助眠音景</em></span>
       <span class="re-go">进入</span>
     </button>
 
@@ -262,8 +262,8 @@
   <section class="view" id="view-radio" hidden>
     <div class="page-head">
       <button class="back-btn" id="radioBack" type="button" aria-label="返回"><svg><use href="#i-back"/></svg></button>
-      <h1>广播 · 助眠</h1>
-      <p class="page-sub">公开音乐电台 + 雨声、篝火、虫鸣等助眠音景，定时结束前自动渐弱，伴你入睡</p>
+      <h1>收音机广播电台</h1>
+      <p class="page-sub">国内主流与省市电台、调频刻度选台；另有雨声、篝火等助眠音景，定时结束前自动渐弱</p>
     </div>
 
     <div class="radio-now" id="radioNow" hidden>
@@ -288,25 +288,97 @@
       </div>
     </div>
 
+    <div class="fm-deck" id="fmDeck" hidden>
+      <div class="fm-screen">
+        <span class="fm-band">FM</span>
+        <span class="fm-freq" id="fmFreq">88.0</span><span class="fm-unit">MHz</span>
+        <span class="fm-stereo" id="fmStereo">立体声</span>
+      </div>
+      <div class="fm-name" id="fmName">选择一个电台开始调频</div>
+      <input class="fm-dial" id="fmDial" type="range" min="87.5" max="108" step="0.1" value="88" aria-label="调频刻度，松手换台">
+      <div class="fm-scale"><span>88</span><span>92</span><span>96</span><span>100</span><span>104</span><span>108</span></div>
+      <div class="fm-actions">
+        <button class="fm-btn" id="fmPrev" type="button">◀ 上一台</button>
+        <button class="fm-btn fm-scan" id="fmScan" type="button">⟳ 搜台</button>
+        <button class="fm-btn" id="fmNext" type="button">下一台 ▶</button>
+      </div>
+      <p class="fm-note">模拟调频刻度，实际为网络直播；连不上会自动搜下一个频道</p>
+    </div>
+
     <div class="sec-head" id="rdoFavHead" hidden><h2>我的收藏</h2><span class="sec-tip" id="rdoFavCount"></span></div>
     <div class="radio-grid" id="favRadioGrid" hidden></div>
 
-    <div class="sec-head"><h2>网络电台</h2><span class="sec-tip">播放条可上/下台，失效自动跳过</span></div>
+    <div class="sec-head"><h2>国内主流精选</h2><span class="sec-tip">播放条或调频面板换台，失效自动跳过</span></div>
     <div class="radio-grid" id="radioGrid"></div>
 
-    <div class="sec-head"><h2 id="rbTitle">全球电台搜索</h2><span class="sec-tip" id="rbCount">公开目录</span></div>
+    <div class="sec-head"><h2 id="rbTitle">省市电台 · 全球目录</h2><span class="sec-tip" id="rbCount">公开目录</span></div>
+
+    <div class="rb-region">
+      <div class="rb-select-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.2-7-11a7 7 0 0 1 14 0c0 5.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+        <select id="rbProvince" class="rb-select" aria-label="按省份选择电台">
+          <option value="">全国地区</option>
+          <option value="Beijing Shi">北京</option>
+          <option value="Tianjin Shi">天津</option>
+          <option value="Shanghai Shi">上海</option>
+          <option value="Chongqing Shi">重庆</option>
+          <option value="Henan Sheng">河南</option>
+          <option value="Guangdong Sheng">广东</option>
+          <option value="Zhejiang Sheng">浙江</option>
+          <option value="Jiangsu Sheng">江苏</option>
+          <option value="Shandong Sheng">山东</option>
+          <option value="Hebei Sheng">河北</option>
+          <option value="Shanxi Sheng">山西</option>
+          <option value="Shaanxi Sheng">陕西</option>
+          <option value="Sichuan Sheng">四川</option>
+          <option value="Hubei Sheng">湖北</option>
+          <option value="Hunan Sheng">湖南</option>
+          <option value="Anhui Sheng">安徽</option>
+          <option value="Fujian Sheng">福建</option>
+          <option value="Jiangxi Sheng">江西</option>
+          <option value="Liaoning Sheng">辽宁</option>
+          <option value="Jilin Sheng">吉林</option>
+          <option value="Heilongjiang Sheng">黑龙江</option>
+          <option value="Yunnan Sheng">云南</option>
+          <option value="Guizhou Sheng">贵州</option>
+          <option value="Guangxi Zhuangzu Zizhiqu">广西</option>
+          <option value="Nei Mongol Zizhiqu">内蒙古</option>
+          <option value="Xinjiang Uygur Zizhiqu">新疆</option>
+          <option value="Ningxia Huizu Zizhiqu">宁夏</option>
+          <option value="Gansu Sheng">甘肃</option>
+          <option value="Qinghai Sheng">青海</option>
+          <option value="Hainan Sheng">海南</option>
+          <option value="Xizang Zizhiqu">西藏</option>
+          <option value="Hong Kong SAR">香港</option>
+          <option value="Macau SAR">澳门</option>
+        </select>
+      </div>
+      <div class="au-chips rb-cities" id="rbCityChips">
+        <button class="chip" type="button" data-city="郑州">郑州</button>
+        <button class="chip" type="button" data-city="北京">北京</button>
+        <button class="chip" type="button" data-city="上海">上海</button>
+        <button class="chip" type="button" data-city="广州">广州</button>
+        <button class="chip" type="button" data-city="深圳">深圳</button>
+        <button class="chip" type="button" data-city="杭州">杭州</button>
+        <button class="chip" type="button" data-city="南京">南京</button>
+        <button class="chip" type="button" data-city="成都">成都</button>
+        <button class="chip" type="button" data-city="武汉">武汉</button>
+        <button class="chip" type="button" data-city="西安">西安</button>
+      </div>
+    </div>
+
     <form class="au-search" id="rbForm">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>
-      <input id="rbInput" type="search" placeholder="搜全球电台，如 jazz、新闻、北京" autocomplete="off">
+      <input id="rbInput" type="search" placeholder="搜城市或电台，如 郑州、交通广播、中国之声" autocomplete="off">
       <button class="au-search-btn" type="submit">搜索</button>
     </form>
     <div class="au-chips" id="rbChips">
-      <button class="chip is-on" type="button" data-mode="top" data-q="">热门</button>
+      <button class="chip is-on" type="button" data-mode="top" data-q="">全球热门</button>
+      <button class="chip" type="button" data-mode="cn" data-q="">国内推荐</button>
       <button class="chip" type="button" data-mode="tag" data-q="chinese">中文</button>
-      <button class="chip" type="button" data-mode="tag" data-q="pop">流行</button>
-      <button class="chip" type="button" data-mode="tag" data-q="jazz">爵士</button>
-      <button class="chip" type="button" data-mode="tag" data-q="classical">古典</button>
       <button class="chip" type="button" data-mode="tag" data-q="news">新闻</button>
+      <button class="chip" type="button" data-mode="tag" data-q="pop">音乐</button>
+      <button class="chip" type="button" data-mode="tag" data-q="classical">古典</button>
     </div>
     <div class="rb-list" id="rbList"><div class="au-loading">进入页面后加载热门电台…</div></div>
 
@@ -559,10 +631,10 @@
 
     <div class="set-block">
       <h3>关于</h3>
-      <div class="row-line"><span>版本</span><span class="muted" id="verTxt">4.33</span></div>
+      <div class="row-line"><span>版本</span><span class="muted" id="verTxt">4.34</span></div>
       <div class="row-line"><span>离线外壳</span><button class="link-btn" id="checkUpdate" type="button">检查更新</button></div>
       <div class="row-line"><span>强制刷新</span><button class="link-btn" id="hardReload" type="button">清缓存并重载</button></div>
-      <p class="about">音乐坞 · 随身版 4.33（收音机换台版）<br>音乐来自公开镜像、Audius 开放接口、radio-browser 公开目录与有声站点，助眠音景为本机实时合成；仅供个人试听，喜欢请支持正版。</p>
+      <p class="about">音乐坞 · 随身版 4.34（省市调频版）<br>电台来自各广播机构直播地址与 radio-browser 公开目录（含 HLS 转发），助眠音景为本机实时合成；仅供个人试听，版权归原台所有，喜欢请支持正版。</p>
     </div>
   </section>
 
@@ -807,6 +879,7 @@
 <div class="toast" id="toast" hidden></div>
 <audio id="audio" preload="metadata"></audio>
 <script src="lg_data.js"></script>
+<script src="hls.min.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
