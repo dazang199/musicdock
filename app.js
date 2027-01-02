@@ -8,7 +8,7 @@
     "https://api.injahow.cn/meting/"
   ];
 
-  const VERSION = "4.34";
+  const VERSION = "4.35";
 
   const ALL = [
     /* ---- 榜单：进轻索引，首屏必拉 ---- */
@@ -155,6 +155,41 @@
     { key: "c418x1", name: "春晚相声小品合集", mark: "晚", server: "netease", id: "6885529988", desc: "春晚经典小品", kind: "xs", tier: "shard" },
     { key: "c418c0", name: "道德经诵读版", mark: "道", server: "netease", id: "10078841012", desc: "《道德经》诵读", kind: "course", tier: "shard" },
     { key: "c418b0", name: "中国历史人物故事", mark: "人", server: "netease", id: "7762041220", desc: "历代帝王名士故事", kind: "book", tier: "shard" },
+
+    /* ---- 4.35 郭德纲相声扩充（构建期接口发现 + Meting 抽样/逐首核验） ---- */
+    { key: "c435x1", name: "德云社全收录·郭德纲于谦助眠", mark: "纲", server: "netease", id: "14097541060", desc: "54段 · 睡前长段连播", kind: "xs", tier: "shard" },
+    { key: "c435x2", name: "郭德纲于谦岳云鹏·高清入睡", mark: "眠", server: "netease", id: "7695408982", desc: "82段 · 名家合集", kind: "xs", tier: "shard" },
+    { key: "c435x3", name: "郭德纲相声精选·高清音质", mark: "清", server: "netease", id: "4930773955", desc: "56段 · 经典精选", kind: "xs", tier: "shard" },
+    { key: "c435x4", name: "德云社相声·催眠长段", mark: "睡", server: "netease", id: "6754647291", desc: "121段 · 助眠长音频", kind: "xs", tier: "shard" },
+    { key: "gd435", name: "郭德纲·德云社精选连播", mark: "选", server: "netease", kind: "xs", tier: "shard",
+      desc: "郭德纲于谦岳云鹏 · 26段连播", ids: [
+      ["2154228558","《给我个机会》岳云鹏 孙越","岳云鹏 · 孙越"],
+      ["2154235062","《杂学唱》岳云鹏 孙越","岳云鹏 · 孙越"],
+      ["2154230357","《看病》岳云鹏孙越","岳云鹏 · 孙越"],
+      ["2153238890","《有哲理的人》","德云社名家"],
+      ["2725397455","《马云爸爸》岳云鹏 孙越","岳云鹏 · 孙越"],
+      ["2153238077","《我的Style》（天津春晚）","德云社名家"],
+      ["2151667884","《迷一样的男人》岳云鹏 孙越","岳云鹏 · 孙越"],
+      ["2725397470","《小孙孙》 岳云鹏 孙越","岳云鹏 · 孙越"],
+      ["2151668136","《只能听一半》岳云鹏 孙越","岳云鹏 · 孙越"],
+      ["2151668122","岳云鹏 孙越 湖南元宵晚会","岳云鹏 · 孙越"],
+      ["2725353734","想唱就唱 岳云鹏 孙越","岳云鹏 · 孙越"],
+      ["2725305996","岳云鹏 孙越","岳云鹏 · 孙越"],
+      ["2725397465","《谜一样的男人》岳云鹏 孙越","岳云鹏 · 孙越"],
+      ["2725350021","岳云鹏孙越 我的爸爸是马云","岳云鹏 · 孙越"],
+      ["2725397481","《春天里》岳云鹏 孙越_","岳云鹏 · 孙越"],
+      ["28731545","我的style","德云社名家"],
+      ["2125123899","德云社-新年愿望.wav","德云社名家"],
+      ["2081593585","《好朋友》（郭德纲、于谦）","郭德纲 · 于谦"],
+      ["2076174336","《宇宙牌香烟》郭德纲 于谦","郭德纲 · 于谦"],
+      ["2076174331","《特级烧烤师》郭德纲 于谦","郭德纲 · 于谦"],
+      ["2727965185","学电台-郭德纲,于谦","郭德纲 · 于谦"],
+      ["2727755202","婚姻与家庭-郭德纲,于谦｜2010","郭德纲 · 于谦"],
+      ["28731688","白蛇传(郭德纲于谦十周年开幕)","郭德纲 · 于谦"],
+      ["2725341974","岳云鹏 郭德纲 - 唐伯虎三笑点秋香","郭德纲 · 岳云鹏"],
+      ["2725395747","《丧父之痛》岳云鹏 郭德纲","郭德纲 · 岳云鹏"],
+      ["2108512356","香水有毒—郭德纲 曹云金","郭德纲 · 曹云金"],
+    ] },
   ];
 
   /* 歌单广场分类的固定顺序 */
@@ -351,6 +386,13 @@
     if (!force && memCache.has(pl.key)) return memCache.get(pl.key);
     if (!force && pendingLoad.has(pl.key)) return pendingLoad.get(pl.key);
     const job = (async () => {
+    if (Array.isArray(pl.ids) && pl.ids.length) {
+      const localItems = pl.ids.map(x => ({
+        id: String(x[0]), server: "netease", name: x[1], artist: x[2] || "德云社名家"
+      }));
+      memCache.set(pl.key, localItems);
+      return localItems;
+    }
     if (!force) {
       const c = await idbGet(pl.key);
       if (c && c.t && Date.now() - c.t < TTL && Array.isArray(c.items) && c.items.length) {
@@ -1134,7 +1176,7 @@
   async function renderXsRow() {
     const xsRow = $("#xsRow");
     xsRow.innerHTML = "";
-    const homeKeys = ["c415x2", "c417x0", "c415p1", "c417p0", "bk4", "c417b1", "c417c0", "c417c1", "c417d0"];
+    const homeKeys = ["gd435", "c435x1", "c415x2", "c417x0", "c415p1", "c417p0", "bk4", "c417b1", "c417d0"];
     const picks = homeKeys.map(byKey).filter(Boolean);
     picks.forEach((_, i) => xsRow.appendChild(skNode("xs-card", i)));
     await Promise.all(picks.map(async pl => {
@@ -1598,16 +1640,22 @@
   "c418x0": 47181,
   "c418x1": 14749,
   "c418c0": 468685,
-  "c418b0": 12959
+  "c418b0": 12959,
+  "c435x1": 53170,
+  "c435x2": 381602,
+  "c435x3": 488034,
+  "c435x4": 326909,
+  "gd435": 100000
 };
   const AUDIO_YUE = new Set(["ps1", "c415p0", "c417x0"]);
+  const AUDIO_PIN = new Set(["gd435"]); // 4.35 内置精选连播在相声分类置顶
   const AUDIO_KINDS = ["xs", "ps", "book", "course", "pod"];
   const AUDIO_KIND_LABEL = { xs: "相声", ps: "评书", book: "图书", course: "课堂", pod: "播客" };
   const PL_KIND_LABEL = Object.assign(
     { rank: "榜单", cat: "歌单", artist: "歌手" }, AUDIO_KIND_LABEL);
   function plKindLabel(p) { return (p && (p.cat || PL_KIND_LABEL[p.kind])) || "歌单"; }
   const SEG_NAME = {
-    xs:     { unit: "段", head: "全部段子", sub: "郭德纲于谦 · 德云社 · 侯宝林等名家" },
+    xs:     { unit: "段", head: "全部段子", sub: "郭德纲于谦 · 德云社岳云鹏 · 侯宝林等名家" },
     ps:     { unit: "回", head: "全部评书", sub: "袁阔成 · 单田芳 · 刘兰芳 · 连丽如等名家" },
     book:   { unit: "集", head: "全部图书", sub: "神医嫡女 · 鬼吹灯 · 盗墓悬疑 · 名著历史" },
     course: { unit: "讲", head: "全部课程", sub: "国学经典 · 人生哲学 · 创业演讲" },
@@ -1699,6 +1747,8 @@
     renderLgRail(seg);
     const list = ALL.filter(x => x.kind === seg).sort((a, b) => {
       const ya = AUDIO_YUE.has(a.key) ? 1 : 0, yb = AUDIO_YUE.has(b.key) ? 1 : 0;
+      const pa = AUDIO_PIN.has(a.key) ? 0 : 1, pb = AUDIO_PIN.has(b.key) ? 0 : 1;
+      if (pa !== pb) return pa - pb;
       if (ya !== yb) return ya - yb;
       return (AUDIO_HOT[b.key] || 0) - (AUDIO_HOT[a.key] || 0);
     });
