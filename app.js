@@ -8,7 +8,7 @@
     "https://api.injahow.cn/meting/"
   ];
 
-  const VERSION = "4.30";
+  const VERSION = "4.31";
 
   const ALL = [
     /* ---- 榜单：进轻索引，首屏必拉 ---- */
@@ -4682,7 +4682,7 @@
     rdoHaltSources();
     try { audio.pause(); } catch (e) {}
     try { auYield(); } catch (e) {}
-    rdoCur = { id: item.id, name: item.name, cat: item.cat, type: type, url: item.url || "", kind: item.kind || "" };
+    rdoCur = { id: item.id, name: item.name, cat: item.cat, type: type, url: item.url || "", kind: item.kind || "", tone: (item.tone == null ? 2 : item.tone) };
     if (type === "radio") {
       const a = rdoEnsureAudio();
       rdoSetState("正在连接…");
@@ -4776,9 +4776,71 @@
     }
   }
 
+  /* 4.31 广播收藏：内置/全球电台与合成音景统一存本机 */
+  const RDO_FAV_KEY = "mdv4_radiofav_v1";
+  let rdoFavs = store.get(RDO_FAV_KEY, []);
+  function rdoFavKeyOf(o) { return (o.type || "radio") + "::" + o.id; }
+  function rdoFavIndex(cur) {
+    if (!cur) return -1;
+    const k = rdoFavKeyOf(cur);
+    return rdoFavs.findIndex(f => f.k === k);
+  }
+  function rdoSaveFavs() { store.set(RDO_FAV_KEY, rdoFavs); }
+  function rdoToggleFavCur() {
+    if (!rdoCur) return;
+    const i = rdoFavIndex(rdoCur);
+    if (i >= 0) {
+      rdoFavs.splice(i, 1);
+      toast("已取消收藏");
+    } else {
+      rdoFavs.unshift({
+        k: rdoFavKeyOf(rdoCur), type: rdoCur.type, id: rdoCur.id,
+        name: rdoCur.name, cat: rdoCur.cat || "", url: rdoCur.url || "",
+        kind: rdoCur.kind || "", tone: rdoCur.tone
+      });
+      if (rdoFavs.length > 80) rdoFavs.length = 80;
+      toast("已收藏，可在广播页顶部续听");
+    }
+    rdoSaveFavs();
+    rdoBuildFavs();
+    rdoRender();
+  }
+  function rdoRemoveFav(k) {
+    const i = rdoFavs.findIndex(f => f.k === k);
+    if (i < 0) return;
+    rdoFavs.splice(i, 1);
+    rdoSaveFavs();
+    rdoBuildFavs();
+    rdoRender();
+  }
+  function rdoBuildFavs() {
+    const head = $("#rdoFavHead"), grid = $("#favRadioGrid"), cnt = $("#rdoFavCount");
+    if (!grid) return;
+    const has = rdoFavs.length > 0;
+    if (head) head.hidden = !has;
+    grid.hidden = !has;
+    if (cnt) cnt.textContent = has ? (rdoFavs.length + " 个") : "";
+    grid.innerHTML = "";
+    rdoFavs.forEach(it => {
+      const b = el("button", "r-card");
+      b.type = "button";
+      b.dataset.id = it.id; b.dataset.type = it.type;
+      b.innerHTML = rdoCardInner(it, (it.name || "?").slice(0, 1));
+      const x = el("button", "rc-unfav");
+      x.type = "button";
+      x.setAttribute("aria-label", "取消收藏");
+      x.innerHTML = '<svg><use href="#i-heart-fill"/></svg>';
+      x.addEventListener("click", e => { e.stopPropagation(); rdoRemoveFav(it.k); });
+      const cover = b.querySelector(".rc-cover");
+      (cover || b).appendChild(x);
+      b.addEventListener("click", () => rdoSelect(it, it.type));
+      grid.appendChild(b);
+    });
+  }
+
   function rdoRender() {
     const playing = rdoPlaying();
-    ["#radioGrid", "#noiseGrid"].forEach(sel => {
+    ["#radioGrid", "#noiseGrid", "#favRadioGrid"].forEach(sel => {
       const box = $(sel);
       if (!box) return;
       box.querySelectorAll(".r-card").forEach(card => {
@@ -4797,18 +4859,29 @@
       if (st) st.textContent = (rdoStatus || (playing ? "播放中" : "已暂停")) + rdoSleepText();
       const use = $("#rnPlay svg use");
       if (use) use.setAttribute("href", playing ? "#i-pause" : "#i-play");
+      const favBtn = $("#rnFav");
+      if (favBtn) {
+        const favOn = rdoFavIndex(rdoCur) >= 0;
+        favBtn.classList.toggle("is-on", favOn);
+        favBtn.setAttribute("aria-pressed", favOn ? "true" : "false");
+        const fu = favBtn.querySelector("use");
+        if (fu) fu.setAttribute("href", favOn ? "#i-heart-fill" : "#i-heart");
+      }
     }
     try { if (typeof rbSync === "function") rbSync(); } catch (e) {}
   }
 
   function initRadio() {
     rdoBuildGrids();
+    rdoBuildFavs();
     const entry = $("#radioEntry");
     if (entry) entry.addEventListener("click", () => showView("radio"));
     const back = $("#radioBack");
     if (back) back.addEventListener("click", () => showView("home"));
     const play = $("#rnPlay");
     if (play) play.addEventListener("click", rdoToggle);
+    const fav = $("#rnFav");
+    if (fav) fav.addEventListener("click", rdoToggleFavCur);
     const chips = $("#radioSleep");
     if (chips) chips.addEventListener("click", e => {
       const b = e.target.closest("[data-min]");

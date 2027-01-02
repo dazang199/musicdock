@@ -1582,6 +1582,25 @@ html[data-skin="kuwo"] .plr-cover.is-ph .pl-mark {
 
 .radio-note { margin: 14px 4px 96px; font-size: 11px; line-height: 1.7; color: var(--text-3); }
 
+/* 4.31 广播收藏 */
+.rn-fav {
+  flex: none; width: 40px; height: 40px; border-radius: 50%; cursor: pointer;
+  display: grid; place-items: center; color: var(--text-3);
+  background: var(--card); border: 1px solid var(--line-2);
+}
+.rn-fav svg { width: 19px; height: 19px; }
+.rn-fav.is-on {
+  color: #f0557a; border-color: color-mix(in srgb, #f0557a 42%, var(--line-2));
+  background: color-mix(in srgb, #f0557a 10%, var(--card));
+}
+.rc-unfav {
+  position: absolute; top: 7px; right: 7px; width: 26px; height: 26px; padding: 0;
+  border-radius: 50%; border: 0; cursor: pointer; display: grid; place-items: center;
+  color: #fff; background: rgba(0,0,0,.34); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
+}
+.rc-unfav svg { width: 14px; height: 14px; }
+.rc-unfav:active { transform: scale(.92); }
+
 .tool-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .tool-card {
   display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 14px 6px 12px;
