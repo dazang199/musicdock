@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>音乐坞 · 随身版</title>
-<meta name="description" content="音乐坞随身版 4.44 听书操控版：有声节目播放页新增快退/快进 15 秒与倍速快捷胶囊，支持手机锁屏、蓝牙耳机线控与进度拖动（Media Session）；含我的导入、RSS、相声演讲扩源与续听。">
+<meta name="description" content="音乐坞随身版 4.45 手势顺手版：封面/歌词左右跟手滑动切歌、点封面播放暂停，新增手势说明；含听书 ±15 秒、倍速、锁屏线控、我的导入与续听。">
 <meta name="theme-color" content="#0f1013" id="themeColor">
 <link rel="preconnect" href="https://api.qijieya.cn" crossorigin>
 <link rel="dns-prefetch" href="https://api.qijieya.cn">
@@ -628,6 +628,7 @@
       <div class="row-line"><span>播放速度</span><button class="link-btn" id="speedBtn" type="button">1.0×</button></div>
       <div class="row-line"><span>有声跳过片头</span><button class="link-btn" id="introBtn" type="button">关闭</button></div>
         <div class="row-line"><span>全屏歌词滚动</span><button class="link-btn" id="lrcScrollBtn" type="button">跟随滚动</button></div>
+      <div class="row-line"><span>手势操作</span><button class="link-btn" id="gestureHelpBtn" type="button">查看说明</button></div>
       <div class="row-line"><span>下载音质</span><button class="link-btn" id="dlQualityBtn" type="button">320K</button></div>
       <div class="row-line"><span>上次听到</span><button class="link-btn" id="resumeBtn" type="button">继续上次</button></div>
       <div class="row-line"><span>自动接下一首</span><span class="muted">始终开启</span></div>
@@ -636,14 +637,34 @@
 
     <div class="set-block">
       <h3>关于</h3>
-      <div class="row-line"><span>版本</span><span class="muted" id="verTxt">4.44</span></div>
+      <div class="row-line"><span>版本</span><span class="muted" id="verTxt">4.45</span></div>
       <div class="row-line"><span>离线外壳</span><button class="link-btn" id="checkUpdate" type="button">检查更新</button></div>
       <div class="row-line"><span>强制刷新</span><button class="link-btn" id="hardReload" type="button">清缓存并重载</button></div>
-      <p class="about">音乐坞 · 随身版 4.44（听书操控版）<br>电台来自各广播机构直播地址与 radio-browser 公开目录（含 HLS 转发），助眠音景为本机实时合成；仅供个人试听，版权归原台所有，喜欢请支持正版。</p>
+      <p class="about">音乐坞 · 随身版 4.45（手势顺手版）<br>电台来自各广播机构直播地址与 radio-browser 公开目录（含 HLS 转发），助眠音景为本机实时合成；仅供个人试听，版权归原台所有，喜欢请支持正版。</p>
     </div>
   </section>
 
 </main>
+
+<!-- 4.45 手势说明 -->
+<div class="sheet mini-sheet" id="gestureSheet" hidden>
+  <div class="sheet-bg"></div>
+  <header class="sheet-head">
+    <button class="icon-btn" id="gstDown" type="button" aria-label="收起"><svg><use href="#i-down"/></svg></button>
+    <div class="sheet-head-txt"><strong>手势与快捷操作</strong><span>手机上这样操作更顺手</span></div>
+    <span></span>
+  </header>
+  <div class="ms-body">
+    <ul class="gst-list">
+      <li><b>左右滑动封面或歌词</b><span>向左滑下一首，向右滑上一首，滑动时内容会跟手移动。</span></li>
+      <li><b>点一下封面</b><span>播放或暂停；刚滑完切歌的那一下不会误触发。</span></li>
+      <li><b>播放页下滑 / 上滑</b><span>下滑收起播放页，上滑歌词区域进入全屏歌词。</span></li>
+      <li><b>迷你播放条</b><span>左右滑动切歌，向上滑展开完整播放页。</span></li>
+      <li><b>屏幕左边缘向右滑</b><span>返回上一个页面。</span></li>
+      <li><b>听书节目</b><span>播放页有快退 / 快进 15 秒和倍速；锁屏、蓝牙耳机和车载按键也能控制。</span></li>
+    </ul>
+  </div>
+</div>
 
 <!-- 更新提示 -->
 <button class="update-bar" id="updateBar" type="button" hidden>有新版本，点这里刷新</button>

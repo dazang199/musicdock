@@ -1948,3 +1948,18 @@ html[data-skin="kuwo"] #view-radio .rb-list .au-row.is-on { border-color: #ffb37
   .ls-seek { min-width: 78px; padding: 0 12px; }
   .ls-speed { min-width: 64px; padding: 0 14px; }
 }
+
+/* ==================== 4.45 手势说明 ==================== */
+.gst-list { list-style: none; margin: 2px 0 6px; padding: 0; }
+.gst-list li {
+  padding: 12px 2px; border-bottom: 1px solid var(--line);
+}
+.gst-list li:last-child { border-bottom: none; }
+.gst-list b {
+  display: block; font-size: 13.5px; font-weight: 800; color: var(--text);
+  margin-bottom: 4px;
+}
+.gst-list span {
+  display: block; font-size: 12.5px; line-height: 1.6; color: var(--text-2);
+}
+#pvDisc { -webkit-tap-highlight-color: transparent; user-select: none; }

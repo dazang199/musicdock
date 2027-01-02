@@ -8,7 +8,7 @@
     "https://api.injahow.cn/meting/"
   ];
 
-  const VERSION = "4.44";
+  const VERSION = "4.45";
 
   const ALL = [
     /* ---- 榜单：进轻索引，首屏必拉 ---- */
@@ -4432,7 +4432,10 @@
       syncQuality();
     });
 
-    $("#openLyric").addEventListener("click", openLyricFull);
+    $("#openLyric").addEventListener("click", () => {
+      if (Date.now() - (S.swipeAt || 0) < 500) return;
+      openLyricFull();
+    });
     $("#lfDown").addEventListener("click", () => { $("#lyricFull").hidden = true; });
 
     const seek = $("#seek");
@@ -4697,23 +4700,80 @@
     }, { passive: true });
   })();
 
-  /* 唱片：仅处理水平切歌；垂直拖拽交给播放页统一手势（下滑收起/上滑歌词） */
-  (function bindDiscSwipe() {
-    const elm = $("#pvDisc");
-    if (!elm) return;
-    let sx = 0, sy = 0, st = 0;
+  /* 4.45 播放页水平手势：封面/歌词整片跟手滑动切歌，点封面播放暂停；
+     垂直方向不锁定，交给播放页统一的下滑收起/上滑歌词手势。 */
+  (function bindPlayerHSwipe445() {
+    const body = document.querySelector("#player .pv-body");
+    const disc = $("#pvDisc");
+    if (!body) return;
+    let sx = 0, sy = 0, st = 0, dx = 0, locked = "", tracking = false;
     const buzz = ms => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (_) {} };
-    elm.addEventListener("touchstart", e => {
-      const p = e.touches[0]; sx = p.clientX; sy = p.clientY; st = Date.now();
+    const movers = () => body.querySelectorAll(".pv-disc-wrap, #openLyric");
+    const paint = x => movers().forEach(el => {
+      el.style.transition = "none";
+      el.style.transform = "translateX(" + x + "px)";
+      el.style.opacity = String(Math.max(0.32, 1 - Math.abs(x) / 460));
+    });
+    const rebound = () => movers().forEach(el => {
+      el.style.transition = "transform .22s ease, opacity .22s ease";
+      el.style.transform = "";
+      el.style.opacity = "";
+      setTimeout(() => { el.style.transition = ""; }, 240);
+    });
+    // 进度条、播放控制、操作按钮、听书胶囊等保留各自的触摸行为
+    const interactive = t => !!(t && t.closest && t.closest(
+      "input,textarea,select,a,.pv-seek,.pv-ctrl,.pv-actions,.pv-listen,.pv-times,.pv-lf"
+    ));
+    body.addEventListener("touchstart", e => {
+      if (e.touches.length !== 1 || interactive(e.target)) { tracking = false; return; }
+      const p = e.touches[0];
+      sx = p.clientX; sy = p.clientY; st = Date.now(); dx = 0; locked = ""; tracking = true;
     }, { passive: true });
-    elm.addEventListener("touchend", e => {
+    body.addEventListener("touchmove", e => {
+      if (!tracking) return;
+      const p = e.touches[0];
+      dx = p.clientX - sx;
+      const dy = p.clientY - sy;
+      if (!locked && (Math.abs(dx) > 12 || Math.abs(dy) > 12)) {
+        locked = Math.abs(dx) > Math.abs(dy) * 1.25 ? "x" : "y";
+      }
+      if (locked === "x") paint(dx);
+    }, { passive: true });
+    body.addEventListener("touchend", e => {
+      if (!tracking) return;
+      tracking = false;
       const p = e.changedTouches[0];
-      const dx = p.clientX - sx, dy = p.clientY - sy;
-      if (Date.now() - st > 900) return;
-      if (Math.abs(dx) < 55 || Math.abs(dy) > 48) return;
-      S.swipeAt = Date.now(); buzz(8);
-      if (dx < 0) next(true); else prev();
+      const ex = p.clientX - sx, ey = p.clientY - sy, dt = Date.now() - st;
+      const fast = dt < 320 && Math.abs(ex) > 38 && Math.abs(ex) > Math.abs(ey) * 1.2;
+      const far = Math.abs(ex) > 62 && Math.abs(ex) > Math.abs(ey) * 1.3;
+      if (locked === "x") {
+        rebound();
+        if (fast || far) {
+          S.swipeAt = Date.now();
+          buzz(8);
+          if (ex < 0) next(true); else prev();
+        }
+      }
+      locked = "";
     }, { passive: true });
+    if (disc) {
+      disc.style.cursor = "pointer";
+      disc.addEventListener("click", () => {
+        if (Date.now() - (S.swipeAt || 0) < 500) return; // 刚结束滑动，不当作点击
+        togglePlay();
+      });
+    }
+  })();
+
+  /* 4.45 手势说明弹层 */
+  (function bindGestureHelp445() {
+    const btn = $("#gestureHelpBtn"), sh = $("#gestureSheet");
+    if (!btn || !sh) return;
+    const close = () => { sh.hidden = true; };
+    btn.addEventListener("click", () => { sh.hidden = false; });
+    const d = $("#gstDown");
+    if (d) d.addEventListener("click", close);
+    sh.addEventListener("click", e => { if (e.target === sh) close(); });
   })();
 
   /* 左边缘右滑：返回当前子页面 */
