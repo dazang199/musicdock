@@ -8,7 +8,7 @@
     "https://api.injahow.cn/meting/"
   ];
 
-  const VERSION = "4.39";
+  const VERSION = "4.40";
 
   const ALL = [
     /* ---- 榜单：进轻索引，首屏必拉 ---- */
@@ -85,7 +85,6 @@
     { key: "xs4",     name: "相声小品大杂烩", mark: "烩", server: "netease", id: "573211262",   desc: "相声小品名家杂选", kind: "xs", tier: "shard" },
 
     /* ---- 有声：评书 ---- */
-    { key: "ps1",     name: "三国演义·张悦楷（粤语）",  mark: "国", server: "netease", id: "114533768",  desc: "粤语讲古 · 张悦楷", kind: "ps", tier: "shard" },
     { key: "ps2",     name: "红楼梦·连丽如评书",    mark: "红", server: "netease", id: "20102250",   desc: "连丽如评书《红楼梦》", kind: "ps", tier: "shard" },
     { key: "ps3",     name: "刘宝瑞单口",     mark: "瑞", server: "netease", id: "742758013",  desc: "刘宝瑞经典单口", kind: "ps", tier: "shard" },
     { key: "ps4",     name: "刘宝瑞单口·解学士假行家",  mark: "眉", server: "netease", id: "397419852",  desc: "刘宝瑞 · 解学士与假行家", kind: "ps", tier: "shard" },
@@ -128,7 +127,6 @@
     { key: "c415x7", name: "郭德纲单口相声精选", mark: "选", server: "netease", id: "8890655930", desc: "郭德纲单口精选", kind: "xs", tier: "shard" },
 
     /* ---- 4.15 评书扩充 ---- */
-    { key: "c415p0", name: "三国演义·张悦楷完整版（粤语）", mark: "粤", server: "netease", id: "109724238", desc: "粤语完整版 · 张悦楷", kind: "ps", tier: "shard" },
     { key: "c415p1", name: "王玥波·三盗九龙杯", mark: "玥", server: "netease", id: "20799860", desc: "王玥波《三盗九龙杯》", kind: "ps", tier: "shard" },
 
     /* ---- 4.15 讲史听书扩充 ---- */
@@ -701,7 +699,6 @@
   "xs2": "https://p1.music.126.net/ajag5byBpK73uAV6eyMcWg==/109951168718337722.jpg",
   "xs3": "https://p1.music.126.net/0ksgXxFvmzM_uDVmcNbA-w==/109951166912174887.jpg",
   "xs4": "https://p1.music.126.net/8iREhwYWdIwvu27STiOjCw==/18732379604194577.jpg",
-  "ps1": "https://p1.music.126.net/ynhlpfslq2zHhNfjBXgpmA==/5989039836829725.jpg",
   "ps2": "https://p1.music.126.net/tLYtpT5l7L6PD7a0x2kG0g==/6022025185929320.jpg",
   "ps3": "https://p1.music.126.net/xFgyKB6webYaflfJlUtsRA==/5854899418061501.jpg",
   "ps4": "https://p1.music.126.net/SSsxFw0BvsC9N6gnTYz-DA==/130841883718538.jpg",
@@ -721,7 +718,6 @@
   "c415x5": "https://p1.music.126.net/I2UUv95_gQBXl4HiP1pqTw==/109951168865005832.jpg",
   "c415x6": "https://p1.music.126.net/D0ILtGBbp0kqRCB-Mt8aqQ==/109951163468856537.jpg",
   "c415x7": "https://p1.music.126.net/JOAvQa1kpQNpOxTwXhlbag==/109951171971850914.jpg",
-  "c415p0": "https://p1.music.126.net/ynhlpfslq2zHhNfjBXgpmA==/5989039836829725.jpg",
   "c415p1": "https://p1.music.126.net/H_qnHCF4E7D8qu-rU6QDSQ==/6003333488017371.jpg",
   "c415b0": "https://p1.music.126.net/r3c1kPmrifws9OPNkIb44A==/5915372557703034.jpg",
   "c415b1": "https://p1.music.126.net/ee6C7dOHNTyFF0HGpsw4VQ==/5935163767013551.jpg",
@@ -1645,7 +1641,6 @@
   "xs2": 315326,
   "xs3": 6869756,
   "xs4": 13799,
-  "ps1": 11200,
   "ps2": 181854,
   "ps3": 15286,
   "ps4": 5966,
@@ -1665,7 +1660,6 @@
   "c415x5": 23602,
   "c415x6": 15175844,
   "c415x7": 36887,
-  "c415p0": 3106,
   "c415p1": 56102,
   "c415b0": 75338,
   "c415b1": 15660,
@@ -1693,7 +1687,7 @@
   "gd435": 2000000,
   "xs436": 1000000
 };
-  const AUDIO_YUE = new Set(["ps1", "c415p0", "c417x0"]);
+  const AUDIO_YUE = new Set(["c417x0"]);
   const AUDIO_PIN = new Set(["gd435", "xs436"]); // 4.35/4.36 内置连播池置顶
   const AUDIO_KINDS = ["xs", "ps", "book", "course", "pod"];
   const AUDIO_KIND_LABEL = { xs: "相声", ps: "评书", book: "图书", course: "课堂", pod: "播客" };
@@ -2670,7 +2664,7 @@
     return (p && p.artist) || "正在收听";
   }
   function renderProgHistory() {
-    const head = $("#progHead"), box = $("#progList");
+    const head = $("#progHead"), box = $("#progList"), tip = $("#progTip");
     if (!head || !box) return;
     const rows = Object.keys(S.prog || {}).map(k => ({ key: k, p: S.prog[k] }))
       .filter(r => r.p && r.p.pos > 5 && !(r.p.dur > 30 && r.p.pos > r.p.dur - 8))
@@ -2678,6 +2672,22 @@
       .slice(0, 15);
     if (!rows.length) { head.hidden = true; box.innerHTML = ""; return; }
     head.hidden = false;
+    if (tip) {
+      const au = (S.stat && S.stat.audioSec) || 0;
+      tip.textContent = au >= 60 ? "评书有声 · 累计 " + fmtLong(au) : "评书有声 · 按回目续播";
+    }
+    const clearBtn = $("#progClear");
+    if (clearBtn && !clearBtn.dataset.bound) {
+      clearBtn.dataset.bound = "1";
+      clearBtn.addEventListener("click", () => {
+        if (!Object.keys(S.prog || {}).length) { toast("还没有收听进度"); return; }
+        if (!confirm("清空全部收听进度？\n各专辑里的“继续收听”也会一起清除（收藏与歌曲不受影响）。")) return;
+        S.prog = {};
+        store.set(LS.prog, S.prog);
+        renderProgHistory();
+        toast("已清空收听历史");
+      });
+    }
     box.innerHTML = "";
     rows.forEach(({ key, p }) => {
       const b = el("button", "mine-row");
@@ -2688,9 +2698,18 @@
       txt.appendChild(el("strong", "", p.name || "上一回"));
       const sub = progAlbumTitle(key, p) + " · 听到 " + fmt(p.pos) + (p.dur > 30 ? " / " + fmt(p.dur) : "");
       txt.appendChild(el("span", "", sub));
-      const go = el("span", "mine-go");
-      go.innerHTML = '<svg><use href="#i-back"/></svg>';
-      b.appendChild(ico); b.appendChild(txt); b.appendChild(go);
+      const del = el("span", "prog-del");
+      del.setAttribute("role", "button");
+      del.setAttribute("aria-label", "删除这条记录");
+      del.textContent = "\u2715";
+      del.addEventListener("click", (e) => {
+        e.stopPropagation();
+        try { delete S.prog[key]; } catch (_) {}
+        store.set(LS.prog, S.prog);
+        renderProgHistory();
+        toast("已移除这条收听记录");
+      });
+      b.appendChild(ico); b.appendChild(txt); b.appendChild(del);
       b.addEventListener("click", () => resumeProg(key));
       box.appendChild(b);
     });
@@ -2894,9 +2913,19 @@
     saveStat(false);
   }
 
+  function curIsAudioCtx() {
+    const k = S.ctxKey || "";
+    if (k.indexOf("lg:") === 0) return true;
+    try {
+      const pl = byKey(k);
+      if (pl && (pl.kind === "xs" || pl.kind === "ps" || pl.kind === "book")) return true;
+    } catch (_) {}
+    return false;
+  }
   function statAddSec(n) {
     const st = S.stat;
     st.sec = (st.sec || 0) + n;
+    if (curIsAudioCtx()) st.audioSec = (st.audioSec || 0) + n;
     st.days = st.days || {};
     const k = dayKey(new Date());
     st.days[k] = (st.days[k] || 0) + n;
@@ -2925,6 +2954,8 @@
     if (ep) ep.textContent = plays + " 次";
     if (et) et.textContent = fmtLong(sec);
     if (ed) ed.textContent = fmtLong(today);
+    const ea = $("#stAudio");
+    if (ea) ea.textContent = fmtLong(st.audioSec || 0);
 
     const songs = Object.keys(st.songs || {}).map(key => {
       const v = st.songs[key] || {};
@@ -4134,7 +4165,7 @@
     });
     $("#statBack").addEventListener("click", () => showView("mine"));
     $("#statClear").addEventListener("click", () => {
-      S.stat = { songs: {}, artists: {}, sec: 0, plays: 0, days: {} };
+      S.stat = { songs: {}, artists: {}, sec: 0, audioSec: 0, plays: 0, days: {} };
       saveStat(true);
       renderStat();
       renderMine();
@@ -4662,7 +4693,12 @@
     { id: "radioio", name: "R/a/dio 二次元", cat: "动画歌曲", url: "https://relay0.r-a-d.io/main.mp3", tone: 3 },
     { id: "npr", name: "NPR News", cat: "英语新闻", url: "https://npr-ice.streamguys1.com/live.mp3", tone: 1 },
     { id: "ahps", name: "安徽小说评书广播", cat: "相声评书", url: "https://lhttp.qtfm.cn/live/1951/64k.mp3", tone: 3 },
-    { id: "brtv876", name: "北京文艺广播", cat: "相声评书", url: "https://brtv-radiolive.rbc.cn/alive/fm876.m3u8", tone: 4 }
+    { id: "brtv876", name: "北京文艺广播", cat: "相声评书", url: "https://brtv-radiolive.rbc.cn/alive/fm876.m3u8", tone: 4 },
+    { id: "dexs", name: "德云社相声台", cat: "相声评书", url: "https://proxy.breezeradio.com.cn/proxy/audio?url=https%3A%2F%2Fstream.zeno.fm%2Fyqawwmweq8mtv", tone: 3 },
+    { id: "hsps", name: "衡水评书广播", cat: "相声评书", url: "https://lhttp.qtfm.cn/live/5021940/64k.mp3", tone: 4 },
+    { id: "shxq", name: "上海戏剧曲艺广播", cat: "相声评书", url: "https://lhttp-hw.qtfm.cn/live/269/64k.mp3", tone: 2 },
+    { id: "hnxi", name: "河南戏曲广播", cat: "戏曲", url: "https://stream.hndt.com/live/yule/playlist.m3u8", tone: 5 },
+    { id: "czxi", name: "潮州戏曲广播", cat: "戏曲", url: "https://lhttp.qingting.fm/live/4595/64k.mp3", tone: 1 }
   ];
   const RDO_NOISES = [
     { id: "rain", name: "雨声", cat: "沙沙落雨", kind: "rain", tone: 5 },
