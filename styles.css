@@ -1727,3 +1727,18 @@ html[data-skin="kuwo"] .au-chips .chip { background: #fff; border-color: #eef0f3
 html[data-skin="kuwo"] .au-chips .chip.is-on {
   background: linear-gradient(145deg, #6d7df0, #4f46e5); color: #fff; border-color: transparent;
 }
+
+/* ==================== 4.29 全球电台目录 ==================== */
+.rb-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 8px; }
+.rb-live {
+  flex: none; font-size: 10px; color: var(--text-3);
+  border: 1px solid var(--line-2); padding: 3px 9px; border-radius: 999px;
+}
+.rb-list .au-cover.tone-0 { background: linear-gradient(135deg,#ff9a62,#ff6a3d); }
+.rb-list .au-cover.tone-1 { background: linear-gradient(135deg,#7aa7ff,#5b7cfa); }
+.rb-list .au-cover.tone-2 { background: linear-gradient(135deg,#54c7a5,#2fa982); }
+.rb-list .au-cover.tone-3 { background: linear-gradient(135deg,#b48cf0,#8a63e8); }
+.rb-list .au-cover.tone-4 { background: linear-gradient(135deg,#f27ba8,#e0558a); }
+.rb-list .au-cover.tone-5 { background: linear-gradient(135deg,#5fb8d9,#3d8fc4); }
+#view-radio .rb-list .au-row.is-on { border-color: color-mix(in srgb, #e0933f 62%, var(--line-2)); }
+html[data-skin="kuwo"] #view-radio .rb-list .au-row.is-on { border-color: #ffb37a; }

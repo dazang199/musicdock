@@ -8,7 +8,7 @@
     "https://api.injahow.cn/meting/"
   ];
 
-  const VERSION = "4.28";
+  const VERSION = "4.29";
 
   const ALL = [
     /* ---- 榜单：进轻索引，首屏必拉 ---- */
@@ -3531,7 +3531,7 @@
     const tabView = (name === "radio" || name === "au") ? "home" : name;
     $$("#tabbar .tab").forEach(t => t.classList.toggle("is-on", t.dataset.view === tabView));
     window.scrollTo({ top: 0 });
-    if (name === "radio") rdoRender();
+    if (name === "radio") { rdoRender(); rbOnShow(); }
     if (name === "au") auOnShow();
     if (name === "mine") renderMine();
     if (name === "search") applySearchTab();
@@ -4368,6 +4368,7 @@
     bind();
     initRadio();
     initAudius();
+    initRb();
     showView("home");
     try { const dv = new URLSearchParams(location.search).get("view"); if (dv && VIEWS.indexOf(dv) >= 0) showView(dv); } catch (e) {}
     /* 每 1 秒给正在播放的歌记时长（只在真的走带时计数）；离开页面时立刻落盘 */
@@ -4668,6 +4669,7 @@
       const use = $("#rnPlay svg use");
       if (use) use.setAttribute("href", playing ? "#i-pause" : "#i-play");
     }
+    try { if (typeof rbSync === "function") rbSync(); } catch (e) {}
   }
 
   function initRadio() {
@@ -4938,6 +4940,159 @@
     if (coverImg) coverImg.addEventListener("error", () => { coverImg.style.display = "none"; });
     try { audio.addEventListener("play", auYield); } catch (e) {}
     auSyncNow();
+  }
+
+  /* ==================== 4.29 全球电台目录 radio-browser ====================
+     只负责检索/过滤/渲染；播放、定时、互斥与错误提示全部复用 4.27 广播通路。
+     仅保留 HTTPS 直链并剔除 HLS(.m3u8)，避免混合内容与原生不支持的流。 */
+  const RB_HOSTS = ["de1", "de2", "at1", "fi1"].map(h => "https://" + h + ".api.radio-browser.info");
+  let rbHostIdx = 0;
+  let rbSeq = 0;
+  let rbLoaded = false;
+  let rbList = [];
+
+  function rbCat(s) {
+    const parts = [];
+    if (s.countrycode) parts.push(s.countrycode);
+    if (s.codec) parts.push(String(s.codec).toUpperCase());
+    if (s.bitrate) parts.push(s.bitrate + "k");
+    const tag = String(s.tags || "").split(",").map(x => x.trim()).filter(Boolean)[0];
+    if (tag) parts.push(tag);
+    return parts.slice(0, 3).join(" · ") || "网络电台";
+  }
+
+  function rbNorm(arr) {
+    const seen = new Set();
+    const out = [];
+    (arr || []).forEach(s => {
+      const u = s.url_resolved || s.url || "";
+      if (!s.name || u.indexOf("https://") !== 0) return;
+      if (/\.m3u8(\?|$)/i.test(u)) return;
+      const key = u.split("?")[0];
+      if (seen.has(key)) return;
+      seen.add(key);
+      out.push({
+        uuid: s.stationuuid || u,
+        name: String(s.name).trim(),
+        url: u,
+        cat: rbCat(s),
+        tone: out.length % 6
+      });
+    });
+    return out;
+  }
+
+  async function rbFetch(path) {
+    let lastErr = null;
+    for (let k = 0; k < RB_HOSTS.length; k++) {
+      const idx = (rbHostIdx + k) % RB_HOSTS.length;
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 9000);
+      try {
+        const res = await fetch(RB_HOSTS[idx] + path, { signal: ctrl.signal, cache: "no-store" });
+        clearTimeout(timer);
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        rbHostIdx = idx;
+        return data;
+      } catch (e) {
+        clearTimeout(timer);
+        lastErr = e;
+      }
+    }
+    throw lastErr || new Error("radio-browser unavailable");
+  }
+
+  function rbSync() {
+    const box = $("#rbList");
+    if (!box) return;
+    const playing = typeof rdoPlaying === "function" && rdoPlaying();
+    box.querySelectorAll(".rb-row").forEach((row, i) => {
+      const s = rbList[i];
+      const on = !!rdoCur && !!s && rdoCur.type === "radio" && rdoCur.id === s.uuid;
+      row.classList.toggle("is-on", on);
+      row.classList.toggle("is-playing", on && playing);
+    });
+  }
+
+  function rbRender() {
+    const box = $("#rbList");
+    if (!box) return;
+    if (!rbList.length) {
+      box.innerHTML = '<div class="au-empty">没有找到可直接播放的 HTTPS 电台，换个关键词或分类试试。</div>';
+      return;
+    }
+    box.innerHTML = rbList.map((s, i) => {
+      const ch = (s.name[0] || "电");
+      return '<button class="au-row rb-row" data-i="' + i + '" type="button">' +
+        '<span class="au-cover tone-' + s.tone + '"><span class="au-fallback">' + auEsc(ch) + '</span>' +
+        '<span class="au-eq"><i></i><i></i><i></i></span></span>' +
+        '<span class="au-meta"><strong>' + auEsc(s.name) + '</strong><em>' + auEsc(s.cat) + '</em></span>' +
+        '<span class="rb-live">直播</span></button>';
+    }).join("");
+    box.querySelectorAll(".rb-row").forEach(row => row.addEventListener("click", () => {
+      const s = rbList[Number(row.dataset.i)];
+      if (s) rdoSelect({ id: s.uuid, name: s.name, cat: s.cat, url: s.url, tone: s.tone }, "radio");
+    }));
+    rbSync();
+  }
+
+  async function rbLoad(q, mode) {
+    const box = $("#rbList");
+    const cnt = $("#rbCount");
+    const title = $("#rbTitle");
+    if (!box) return;
+    if (title) title.textContent = mode === "top" ? "全球热门电台" : (mode === "tag" ? "分类 · " + q : "搜索：" + q);
+    if (cnt) cnt.textContent = "";
+    box.innerHTML = '<div class="au-loading">正在连接全球电台目录…</div>';
+    const seq = ++rbSeq;
+    let path;
+    if (mode === "top") {
+      path = "/json/stations/topclick/40?hidebroken=true";
+    } else if (mode === "tag") {
+      path = "/json/stations/bytag/" + encodeURIComponent(q) + "?limit=40&order=clickcount&reverse=true&hidebroken=true";
+    } else {
+      path = "/json/stations/search?limit=40&order=clickcount&reverse=true&hidebroken=true&name=" + encodeURIComponent(q);
+    }
+    try {
+      const data = await rbFetch(path);
+      if (seq !== rbSeq) return;
+      rbList = rbNorm(data);
+      if (cnt) cnt.textContent = rbList.length ? ("可播 " + rbList.length + " 台") : "";
+      rbRender();
+    } catch (e) {
+      if (seq !== rbSeq) return;
+      box.innerHTML = '<div class="au-empty">电台目录暂时连不上（公共目录节点波动），稍后重试。<br>' +
+        '<button class="au-retry" id="rbRetry" type="button">重新加载</button></div>';
+      const rb = $("#rbRetry");
+      if (rb) rb.addEventListener("click", () => rbLoad(q, mode));
+    }
+  }
+
+  function rbOnShow() {
+    if (!rbLoaded) { rbLoaded = true; rbLoad("", "top"); }
+  }
+
+  function initRb() {
+    const form = $("#rbForm");
+    if (form) form.addEventListener("submit", ev => {
+      ev.preventDefault();
+      const inp = $("#rbInput");
+      const q = ((inp && inp.value) || "").trim();
+      $$("#rbChips .chip").forEach(c => c.classList.remove("is-on"));
+      rbLoad(q, q ? "search" : "top");
+    });
+    const chips = $("#rbChips");
+    if (chips) chips.addEventListener("click", ev => {
+      const c = ev.target.closest(".chip");
+      if (!c) return;
+      $$("#rbChips .chip").forEach(x => x.classList.toggle("is-on", x === c));
+      const q = c.dataset.q || "";
+      const inp = $("#rbInput");
+      if (inp) inp.value = q;
+      rbLoad(q, c.dataset.mode || "top");
+    });
+    rbSync();
   }
 
   document.addEventListener("DOMContentLoaded", init);
