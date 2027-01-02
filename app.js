@@ -8,7 +8,7 @@
     "https://api.injahow.cn/meting/"
   ];
 
-  const VERSION = "4.27";
+  const VERSION = "4.28";
 
   const ALL = [
     /* ---- 榜单：进轻索引，首屏必拉 ---- */
@@ -3522,16 +3522,17 @@
   }
 
   /* ---------------- 视图 ---------------- */
-  const VIEWS = ["home", "list", "xsp", "lg", "mine", "search", "set", "artist", "pls", "rank", "square", "dl", "minepl", "stat", "radio"];
+  const VIEWS = ["home", "list", "xsp", "lg", "mine", "search", "set", "artist", "pls", "rank", "square", "dl", "minepl", "stat", "radio", "au"];
   function showView(name) {
     VIEWS.forEach(v => {
       const n = $("#view-" + v);
       if (n) n.hidden = v !== name;
     });
-    const tabView = name === "radio" ? "home" : name;
+    const tabView = (name === "radio" || name === "au") ? "home" : name;
     $$("#tabbar .tab").forEach(t => t.classList.toggle("is-on", t.dataset.view === tabView));
     window.scrollTo({ top: 0 });
     if (name === "radio") rdoRender();
+    if (name === "au") auOnShow();
     if (name === "mine") renderMine();
     if (name === "search") applySearchTab();
     if (name === "stat") renderStat();
@@ -4366,6 +4367,7 @@
     updateSleepUI();
     bind();
     initRadio();
+    initAudius();
     showView("home");
     try { const dv = new URLSearchParams(location.search).get("view"); if (dv && VIEWS.indexOf(dv) >= 0) showView(dv); } catch (e) {}
     /* 每 1 秒给正在播放的歌记时长（只在真的走带时计数）；离开页面时立刻落盘 */
@@ -4549,6 +4551,7 @@
     if (rdoCur && rdoCur.type === type && rdoCur.id === item.id) { rdoToggle(); return; }
     rdoHaltSources();
     try { audio.pause(); } catch (e) {}
+    try { auYield(); } catch (e) {}
     rdoCur = { id: item.id, name: item.name, cat: item.cat, type: type, url: item.url || "", kind: item.kind || "" };
     if (type === "radio") {
       const a = rdoEnsureAudio();
@@ -4571,6 +4574,7 @@
       rdoSetState("已暂停");
     } else {
       try { audio.pause(); } catch (e) {}
+      try { auYield(); } catch (e) {}
       if (rdoCur.type === "radio") {
         const a = rdoEnsureAudio();
         if (!a.src && rdoCur.url) a.src = rdoCur.url;
@@ -4684,6 +4688,256 @@
       audio.addEventListener("play", () => { if (rdoCur && rdoPlaying()) rdoToggle(); });
     } catch (e) {}
     rdoRender();
+  }
+
+  /* ==================== 4.28 Audius 免费曲库 ====================
+     独立点播通路：自己的 Audio 与播放条，不进主队列/歌词/续播；
+     与主播放器、广播模块三方互斥。数据来自 Audius 公开接口（无需 Key）。 */
+  const AU_APP = "musicdock";
+  const AU_DISCOVER = "https://api.audius.co";
+  const AU_PAGE = "https://audius.co";
+  let auHost = "";
+  let auList = [];
+  let auCur = null;
+  let auAudio = null;
+  let auSeq = 0;
+  let auLoaded = false;
+  let auScrubbing = false;
+
+  function auEsc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+  function auFmt(sec) {
+    sec = Math.max(0, Math.floor(Number(sec) || 0));
+    return Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0");
+  }
+  function auArtist(t) {
+    return (t.user && (t.user.name || t.user.handle)) || t.artist || "Audius 艺人";
+  }
+  function auArt(t) {
+    const a = t.artwork || {};
+    return a["150x150"] || a["480x480"] || (typeof t.cover_art_sizes === "string" ? t.cover_art_sizes : "") || "";
+  }
+  function auPageUrl(t) { return AU_PAGE + (t.permalink || ""); }
+
+  async function auDiscover() {
+    if (auHost) return auHost;
+    try {
+      const res = await fetch(AU_DISCOVER, { cache: "no-store" });
+      const j = await res.json();
+      if (j && Array.isArray(j.data) && j.data[0]) { auHost = j.data[0]; return auHost; }
+    } catch (e) {}
+    auHost = AU_DISCOVER;
+    return auHost;
+  }
+
+  function auIcon(playing) {
+    const use = document.querySelector("#auPlay use");
+    if (use) use.setAttribute("href", playing ? "#i-pause" : "#i-play");
+    const now = $("#auNow");
+    if (now) now.classList.toggle("is-playing", playing);
+  }
+
+  function auSyncRows() {
+    const box = $("#auList");
+    if (!box) return;
+    box.querySelectorAll(".au-row").forEach((row, i) => {
+      const t = auList[i];
+      const on = !!auCur && t && t.id === auCur.id;
+      row.classList.toggle("is-on", on);
+      row.classList.toggle("is-playing", on && !!auAudio && !auAudio.paused && !auAudio.ended);
+    });
+  }
+
+  function auSyncNow() {
+    auIcon(!!auAudio && !auAudio.paused && !auAudio.ended);
+    auSyncRows();
+  }
+
+  function auEnsure() {
+    if (auAudio) return auAudio;
+    const a = new Audio();
+    a.preload = "metadata";
+    a.volume = 0.95;
+    a.addEventListener("playing", auSyncNow);
+    a.addEventListener("pause", auSyncNow);
+    a.addEventListener("ended", auSyncNow);
+    a.addEventListener("timeupdate", () => {
+      if (auScrubbing || !auAudio) return;
+      const d = a.duration || (auCur && auCur.duration) || 0;
+      const sk = $("#auSeek");
+      if (sk && d) sk.value = String(Math.round(a.currentTime / d * 1000));
+      const ct = $("#auCurT");
+      if (ct) ct.textContent = auFmt(a.currentTime);
+    });
+    a.addEventListener("loadedmetadata", () => {
+      const tt = $("#auTotal");
+      if (tt && a.duration) tt.textContent = auFmt(a.duration);
+    });
+    a.addEventListener("error", () => {
+      if (auCur) toast("这首暂时连不上，换一首试试");
+      auIcon(false);
+      auSyncRows();
+    });
+    auAudio = a;
+    return a;
+  }
+
+  function auYield() {
+    if (auAudio && !auAudio.paused) { try { auAudio.pause(); } catch (e) {} }
+    auSyncNow();
+  }
+
+  function auSelect(t) {
+    if (auCur && auCur.id === t.id) { auToggle(); return; }
+    try { audio.pause(); } catch (e) {}
+    try { if (typeof rdoPlaying === "function" && rdoPlaying()) rdoToggle(); } catch (e) {}
+    const a = auEnsure();
+    auCur = t;
+    const now = $("#auNow"); if (now) now.hidden = false;
+    const nm = $("#auName"); if (nm) nm.textContent = t.title || "未知曲目";
+    const ar = $("#auArtist"); if (ar) ar.textContent = auArtist(t);
+    const tt = $("#auTotal"); if (tt) tt.textContent = auFmt(t.duration);
+    const ct = $("#auCurT"); if (ct) ct.textContent = "0:00";
+    const sk = $("#auSeek"); if (sk) sk.value = "0";
+    const img = $("#auCoverImg");
+    if (img) {
+      const u = auArt(t);
+      if (u) { img.style.display = ""; img.src = u; }
+      else { img.removeAttribute("src"); img.style.display = "none"; }
+    }
+    const orig = $("#auOrig"); if (orig) orig.href = auPageUrl(t);
+    auIcon(false);
+    auSyncRows();
+    auDiscover().then(h => {
+      if (auCur !== t) return;
+      a.src = h + "/v1/tracks/" + encodeURIComponent(t.id) + "/stream?app_name=" + AU_APP;
+      a.play().then(auSyncNow).catch(() => { auIcon(false); toast("再点一下播放键开始"); });
+    }).catch(() => toast("曲库连接失败，请稍后重试"));
+  }
+
+  function auToggle() {
+    if (!auCur) return;
+    const a = auEnsure();
+    if (a.paused) {
+      try { audio.pause(); } catch (e) {}
+      try { if (typeof rdoPlaying === "function" && rdoPlaying()) rdoToggle(); } catch (e) {}
+      if (!a.src) {
+        auDiscover().then(h => {
+          a.src = h + "/v1/tracks/" + encodeURIComponent(auCur.id) + "/stream?app_name=" + AU_APP;
+          a.play().catch(() => toast("这首先播不了，换一首试试"));
+        });
+      } else {
+        a.play().catch(() => toast("这首先播不了，换一首试试"));
+      }
+    } else {
+      a.pause();
+    }
+  }
+
+  function auRender() {
+    const box = $("#auList");
+    if (!box) return;
+    if (!auList.length) {
+      box.innerHTML = '<div class="au-empty">没有找到可播放的曲目，换个关键词试试。</div>';
+      return;
+    }
+    box.innerHTML = auList.map((t, i) => {
+      const cover = auArt(t);
+      const genre = t.genre ? " · " + auEsc(t.genre) : "";
+      return '<button class="au-row" data-i="' + i + '" type="button">' +
+        '<span class="au-cover"><span class="au-fallback">♪</span>' +
+        (cover ? '<img src="' + auEsc(cover) + '" alt="" loading="lazy">' : "") +
+        '<span class="au-eq"><i></i><i></i><i></i></span></span>' +
+        '<span class="au-meta"><strong>' + auEsc(t.title || "未知曲目") + '</strong>' +
+        '<em>' + auEsc(auArtist(t)) + genre + '</em></span>' +
+        '<span class="au-dur">' + auFmt(t.duration) + '</span></button>';
+    }).join("");
+    box.querySelectorAll("img").forEach(img => img.addEventListener("error", () => { img.style.display = "none"; }));
+    box.querySelectorAll(".au-row").forEach(row => row.addEventListener("click", () => {
+      const t = auList[Number(row.dataset.i)];
+      if (t) auSelect(t);
+    }));
+    auSyncRows();
+  }
+
+  async function auLoad(q, mode) {
+    const box = $("#auList");
+    const title = $("#auListTitle");
+    const cnt = $("#auCount");
+    if (!box) return;
+    if (title) title.textContent = mode === "trending" ? "热门作品" : ("搜索：" + q);
+    if (cnt) cnt.textContent = "";
+    box.innerHTML = '<div class="au-loading">正在连接 Audius 曲库…</div>';
+    const seq = ++auSeq;
+    try {
+      const h = await auDiscover();
+      const url = mode === "trending"
+        ? h + "/v1/tracks/trending?app_name=" + AU_APP + "&limit=30"
+        : h + "/v1/tracks/search?app_name=" + AU_APP + "&limit=30&query=" + encodeURIComponent(q);
+      const res = await fetch(url);
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const j = await res.json();
+      if (seq !== auSeq) return;
+      auList = (j.data || []).filter(t => t && t.id && t.is_streamable !== false && !t.is_stream_gated);
+      if (cnt) cnt.textContent = auList.length ? auList.length + " 首" : "";
+      auRender();
+    } catch (e) {
+      if (seq !== auSeq) return;
+      box.innerHTML = '<div class="au-empty">曲库暂时连不上（公共接口网络波动时，稍后重试）。<br>' +
+        '<button class="au-retry" id="auRetry" type="button">重新加载</button></div>';
+      const rb = $("#auRetry");
+      if (rb) rb.addEventListener("click", () => auLoad(q, mode));
+    }
+  }
+
+  function auOnShow() {
+    if (!auLoaded) { auLoaded = true; auLoad("", "trending"); }
+  }
+
+  function initAudius() {
+    const entry = $("#auEntry");
+    if (entry) entry.addEventListener("click", () => showView("au"));
+    const back = $("#auBack");
+    if (back) back.addEventListener("click", () => showView("home"));
+    const form = $("#auForm");
+    if (form) form.addEventListener("submit", ev => {
+      ev.preventDefault();
+      const inp = $("#auInput");
+      const q = ((inp && inp.value) || "").trim();
+      $$("#auChips .chip").forEach(c => c.classList.remove("is-on"));
+      auLoad(q, q ? "search" : "trending");
+    });
+    const chips = $("#auChips");
+    if (chips) chips.addEventListener("click", ev => {
+      const c = ev.target.closest(".chip");
+      if (!c) return;
+      $$("#auChips .chip").forEach(x => x.classList.toggle("is-on", x === c));
+      const q = c.dataset.q || "";
+      const inp = $("#auInput");
+      if (inp) inp.value = q;
+      auLoad(q, c.dataset.mode || "search");
+    });
+    const play = $("#auPlay");
+    if (play) play.addEventListener("click", auToggle);
+    const seek = $("#auSeek");
+    if (seek) {
+      seek.addEventListener("input", () => {
+        auScrubbing = true;
+        if (auAudio && auAudio.duration) {
+          const ct = $("#auCurT");
+          if (ct) ct.textContent = auFmt(auAudio.duration * (Number(seek.value) / 1000));
+        }
+      });
+      seek.addEventListener("change", () => {
+        if (auAudio && auAudio.duration) auAudio.currentTime = auAudio.duration * (Number(seek.value) / 1000);
+        auScrubbing = false;
+      });
+    }
+    const coverImg = $("#auCoverImg");
+    if (coverImg) coverImg.addEventListener("error", () => { coverImg.style.display = "none"; });
+    try { audio.addEventListener("play", auYield); } catch (e) {}
+    auSyncNow();
   }
 
   document.addEventListener("DOMContentLoaded", init);
