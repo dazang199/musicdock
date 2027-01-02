@@ -8,7 +8,7 @@
     "https://api.injahow.cn/meting/"
   ];
 
-  const VERSION = "4.29";
+  const VERSION = "4.30";
 
   const ALL = [
     /* ---- 榜单：进轻索引，首屏必拉 ---- */
@@ -4440,13 +4440,18 @@
   ];
   const RDO_NOISES = [
     { id: "rain", name: "雨声", cat: "沙沙落雨", kind: "rain", tone: 5 },
-    { id: "white", name: "白噪音", cat: "均匀嘶声", kind: "white", tone: 0 },
     { id: "waves", name: "海浪", cat: "起伏潮声", kind: "waves", tone: 2 },
-    { id: "wind", name: "夜风", cat: "低沉嗡鸣", kind: "wind", tone: 1 }
+    { id: "stream", name: "溪流", cat: "潺潺流水", kind: "stream", tone: 2 },
+    { id: "wind", name: "夜风", cat: "低沉嗡鸣", kind: "wind", tone: 1 },
+    { id: "fire", name: "篝火", cat: "噼啪柴火", kind: "fire", tone: 3 },
+    { id: "night", name: "夜虫", cat: "林间虫鸣", kind: "night", tone: 4 },
+    { id: "chime", name: "风铃", cat: "清透随风", kind: "chime", tone: 5 },
+    { id: "white", name: "白噪音", cat: "均匀嘶声", kind: "white", tone: 0 }
   ];
   const RDO_VOL = 0.9;
   let rdoAudio = null, rdoAC = null, rdoCur = null, rdoStatus = "";
   let rdoSleepTimer = null, rdoSleepEnd = 0;
+  let rdoFxTimer = null, rdoFxGen = 0;
 
   function rdoPlaying() {
     if (!rdoCur) return false;
@@ -4467,6 +4472,8 @@
   }
 
   function rdoStopNoiseGraph() {
+    rdoFxGen++;
+    if (rdoFxTimer) { clearTimeout(rdoFxTimer); rdoFxTimer = null; }
     if (rdoAC) { try { rdoAC.close(); } catch (e) {} rdoAC = null; }
   }
 
@@ -4474,7 +4481,7 @@
     const len = ctx.sampleRate * 2;
     const buf = ctx.createBuffer(1, len, ctx.sampleRate);
     const d = buf.getChannelData(0);
-    if (kind === "wind" || kind === "waves") {
+    if (kind === "wind" || kind === "waves" || kind === "fire" || kind === "night" || kind === "chime") {
       let last = 0;
       for (let i = 0; i < len; i++) {
         const w = Math.random() * 2 - 1;
@@ -4490,36 +4497,158 @@
   function rdoStartNoise(kind) {
     rdoStopNoiseGraph();
     const AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) { toast("这台设备不支持合成白噪音"); return false; }
+    if (!AC) { toast("这台设备不支持合成音景"); return false; }
     const ctx = new AC();
     rdoAC = ctx;
+    const gen = rdoFxGen;
+
+    // 所有声部统一汇到 master，做淡入与总音量
+    const master = ctx.createGain();
+    master.gain.value = 0.0001;
+    master.connect(ctx.destination);
+
+    // 持续噪声床
     const src = ctx.createBufferSource();
     src.buffer = rdoNoiseBuffer(ctx, kind);
     src.loop = true;
     const filter = ctx.createBiquadFilter();
-    const gain = ctx.createGain();
-    gain.gain.value = 0.0001;
-    if (kind === "rain") { filter.type = "bandpass"; filter.frequency.value = 2400; filter.Q.value = 0.5; }
-    else if (kind === "waves") { filter.type = "lowpass"; filter.frequency.value = 620; }
-    else if (kind === "wind") { filter.type = "lowpass"; filter.frequency.value = 320; }
-    else { filter.type = "lowpass"; filter.frequency.value = 5200; }
-    src.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
+    const bed = ctx.createGain();
+    let fType = "lowpass", fFreq = 5200, fQ = 0.6, bedVol = 0.5, lfo = null;
+    if (kind === "rain") { fType = "bandpass"; fFreq = 2400; fQ = 0.5; bedVol = 0.5; }
+    else if (kind === "waves") { fFreq = 620; bedVol = 0.5; lfo = { rate: 0.12, depth: 260, gdepth: 0.18 }; }
+    else if (kind === "wind") { fFreq = 320; bedVol = 0.5; lfo = { rate: 0.07, depth: 120, gdepth: 0.16 }; }
+    else if (kind === "stream") { fType = "bandpass"; fFreq = 1700; fQ = 0.4; bedVol = 0.42; lfo = { rate: 0.2, depth: 480, gdepth: 0.08 }; }
+    else if (kind === "fire") { fFreq = 520; bedVol = 0.32; }
+    else if (kind === "night") { fFreq = 240; bedVol = 0.12; }
+    else if (kind === "chime") { fFreq = 480; bedVol = 0.07; }
+    else { fFreq = 5200; bedVol = 0.42; }
+    filter.type = fType; filter.frequency.value = fFreq; filter.Q.value = fQ;
+    bed.gain.value = bedVol;
+    src.connect(filter); filter.connect(bed); bed.connect(master);
     src.start();
-    gain.gain.linearRampToValueAtTime(RDO_VOL * 0.5, ctx.currentTime + 0.8);
-    if (kind === "waves" || kind === "wind") {
+    master.gain.linearRampToValueAtTime(RDO_VOL, ctx.currentTime + 1.0);
+
+    if (lfo) {
       const fLfo = ctx.createOscillator();
       const fDepth = ctx.createGain();
-      fLfo.frequency.value = kind === "waves" ? 0.12 : 0.07;
-      fDepth.gain.value = kind === "waves" ? 260 : 120;
+      fLfo.frequency.value = lfo.rate; fDepth.gain.value = lfo.depth;
       fLfo.connect(fDepth); fDepth.connect(filter.frequency); fLfo.start();
       const gLfo = ctx.createOscillator();
       const gDepth = ctx.createGain();
-      gLfo.frequency.value = kind === "waves" ? 0.12 : 0.07;
-      gDepth.gain.value = RDO_VOL * 0.18;
-      gLfo.connect(gDepth); gDepth.connect(gain.gain); gLfo.start();
+      gLfo.frequency.value = lfo.rate; gDepth.gain.value = lfo.gdepth;
+      gLfo.connect(gDepth); gDepth.connect(bed.gain); gLfo.start();
     }
+
+    // 离散事件音景：篝火噼啪 / 夜虫鸣叫 / 风铃
+    if (kind === "fire" || kind === "night" || kind === "chime") {
+      const whiteBuf = kind === "fire" ? rdoNoiseBuffer(ctx, "white") : null;
+      rdoScheduleFx(ctx, gen, kind, master, whiteBuf);
+    }
+
     if (ctx.state === "suspended") ctx.resume().catch(() => {});
     return true;
+  }
+
+  // 事件声源结束后断开中间节点，避免整夜播放累积节点
+  function rdoAutoFree(src, nodes) {
+    src.onended = () => {
+      try { src.disconnect(); } catch (e) {}
+      (nodes || []).forEach(n => { try { n.disconnect(); } catch (e) {} });
+    };
+  }
+
+  function rdoFxPan(ctx, dest) {
+    if (ctx.createStereoPanner) {
+      const p = ctx.createStereoPanner();
+      p.pan.value = Math.random() * 1.4 - 0.7;
+      p.connect(dest);
+      return p;
+    }
+    return dest;
+  }
+
+  function rdoScheduleFx(ctx, gen, kind, master, whiteBuf) {
+    const range = kind === "fire" ? [120, 430] : kind === "night" ? [850, 2600] : [2300, 6200];
+    const tick = () => {
+      if (gen !== rdoFxGen || rdoAC !== ctx) return;
+      if (ctx.state === "running") {
+        try {
+          if (kind === "fire") rdoFxCrackle(ctx, master, whiteBuf);
+          else if (kind === "night") rdoFxChirps(ctx, master);
+          else rdoFxChime(ctx, master);
+        } catch (e) {}
+      }
+      rdoFxTimer = setTimeout(tick, range[0] + Math.random() * (range[1] - range[0]));
+    };
+    rdoFxTimer = setTimeout(tick, 350);
+  }
+
+  // 篝火：高通短噪声爆点
+  function rdoFxCrackle(ctx, master, whiteBuf) {
+    if (!whiteBuf || Math.random() > 0.82) return;
+    const t = ctx.currentTime;
+    const dur = 0.02 + Math.random() * 0.06;
+    const s = ctx.createBufferSource();
+    s.buffer = whiteBuf;
+    s.playbackRate.value = 0.8 + Math.random() * 1.6;
+    const f = ctx.createBiquadFilter();
+    f.type = "highpass"; f.frequency.value = 900 + Math.random() * 2600;
+    const g = ctx.createGain();
+    const peak = RDO_VOL * (0.07 + Math.random() * 0.2);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0002, peak), t + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    const out = rdoFxPan(ctx, master);
+    s.connect(f); f.connect(g); g.connect(out);
+    s.start(t, Math.random() * 1.4, dur + 0.03);
+    s.stop(t + dur + 0.05);
+    rdoAutoFree(s, [f, g]);
+  }
+
+  // 夜虫：一组高频脉冲鸣叫
+  function rdoFxChirps(ctx, master) {
+    const t0 = ctx.currentTime + 0.02;
+    const n = 5 + Math.floor(Math.random() * 6);
+    const base = 3800 + Math.random() * 900;
+    const out = rdoFxPan(ctx, master);
+    for (let i = 0; i < n; i++) {
+      const t = t0 + i * 0.055;
+      const o = ctx.createOscillator();
+      o.type = "sine";
+      o.frequency.value = base + (Math.random() * 120 - 60);
+      const g = ctx.createGain();
+      const peak = RDO_VOL * 0.05;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(peak, t + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.04);
+      o.connect(g); g.connect(out);
+      o.start(t); o.stop(t + 0.05);
+      rdoAutoFree(o, [g]);
+    }
+  }
+
+  // 风铃：五声音阶基音 + 轻微泛音，长衰减，偶尔叠加和声
+  function rdoFxChime(ctx, master) {
+    const scale = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66];
+    const pick = () => scale[Math.floor(Math.random() * scale.length)];
+    const freqs = Math.random() < 0.3 ? [pick(), pick() * (Math.random() < 0.5 ? 1.5 : 2)] : [pick()];
+    const out = rdoFxPan(ctx, master);
+    freqs.forEach((freq, ni) => {
+      const t = ctx.currentTime + ni * 0.12;
+      const decay = 2.6 + Math.random() * 1.4;
+      [[1, 0.15], [2.01, 0.05], [2.99, 0.02]].forEach(h => {
+        const o = ctx.createOscillator();
+        o.type = "sine"; o.frequency.value = freq * h[0];
+        const g = ctx.createGain();
+        const peak = RDO_VOL * h[1];
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(Math.max(0.0002, peak), t + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + decay);
+        o.connect(g); g.connect(out);
+        o.start(t); o.stop(t + decay + 0.1);
+        rdoAutoFree(o, [g]);
+      });
+    });
   }
 
   function rdoEnsureAudio() {

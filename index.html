@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>音乐坞 · 随身版</title>
-<meta name="description" content="音乐坞随身版 4.29：广播页新增全球电台搜索（radio-browser 公开目录、中文/流行/爵士等分类），并含 Audius 免费曲库、助眠白噪音、音频工具箱、歌词校准与评书小说全集。">
+<meta name="description" content="音乐坞随身版 4.30：助眠音景升级为雨声、海浪、溪流、夜风、篝火、夜虫、风铃等实时合成环境声，并含全球电台搜索、Audius 免费曲库、音频工具箱、歌词校准与评书小说全集。">
 <meta name="theme-color" content="#0f1013" id="themeColor">
 <link rel="preconnect" href="https://api.qijieya.cn" crossorigin>
 <link rel="dns-prefetch" href="https://api.qijieya.cn">
@@ -97,7 +97,7 @@
 
     <button class="radio-entry" id="radioEntry" type="button">
       <span class="re-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 10v4M8 6.5v11M12 3.5v17M16 7v10M20 10v4"/></svg></span>
-      <span class="re-txt"><strong>广播 · 助眠</strong><em>音乐电台 · 白噪音 · 定时关闭</em></span>
+      <span class="re-txt"><strong>广播 · 助眠</strong><em>音乐电台 · 助眠音景 · 定时关闭</em></span>
       <span class="re-go">进入</span>
     </button>
 
@@ -263,7 +263,7 @@
     <div class="page-head">
       <button class="back-btn" id="radioBack" type="button" aria-label="返回"><svg><use href="#i-back"/></svg></button>
       <h1>广播 · 助眠</h1>
-      <p class="page-sub">公开音乐电台 + 本机实时合成的白噪音，睡前可设定时关闭</p>
+      <p class="page-sub">公开音乐电台 + 本机实时合成的雨声、篝火、虫鸣等助眠音景，睡前可设定时关闭</p>
     </div>
 
     <div class="radio-now" id="radioNow" hidden>
@@ -304,10 +304,10 @@
     </div>
     <div class="rb-list" id="rbList"><div class="au-loading">进入页面后加载热门电台…</div></div>
 
-    <div class="sec-head"><h2>助眠白噪音</h2><span class="sec-tip">本机合成 · 不耗流量</span></div>
+    <div class="sec-head"><h2>助眠音景</h2><span class="sec-tip">8 种环境声 · 本机合成不耗流量</span></div>
     <div class="radio-grid" id="noiseGrid"></div>
 
-    <p class="radio-note">电台均来自各广播机构与公开电台目录的直播地址，版权归原台所有；白噪音由设备实时合成。睡前建议开启定时关闭。</p>
+    <p class="radio-note">电台均来自各广播机构与公开电台目录的直播地址，版权归原台所有；雨声、海浪、篝火、夜虫、风铃等音景均由设备实时合成，不使用录音文件。睡前建议开启定时关闭。</p>
   </section>
 
   <!-- 免费曲库 Audius -->
@@ -553,10 +553,10 @@
 
     <div class="set-block">
       <h3>关于</h3>
-      <div class="row-line"><span>版本</span><span class="muted" id="verTxt">4.29</span></div>
+      <div class="row-line"><span>版本</span><span class="muted" id="verTxt">4.30</span></div>
       <div class="row-line"><span>离线外壳</span><button class="link-btn" id="checkUpdate" type="button">检查更新</button></div>
       <div class="row-line"><span>强制刷新</span><button class="link-btn" id="hardReload" type="button">清缓存并重载</button></div>
-      <p class="about">音乐坞 · 随身版 4.29（全球电台版）<br>音乐来自公开镜像、Audius 开放接口、radio-browser 公开目录与有声站点，仅供个人试听；喜欢请支持正版。</p>
+      <p class="about">音乐坞 · 随身版 4.30（自然音景版）<br>音乐来自公开镜像、Audius 开放接口、radio-browser 公开目录与有声站点，助眠音景为本机实时合成；仅供个人试听，喜欢请支持正版。</p>
     </div>
   </section>
 
