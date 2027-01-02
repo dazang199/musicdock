@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>音乐坞 · 随身版</title>
-<meta name="description" content="音乐坞随身版 4.26：黑胶唱针沉浸播放页、队列序号、歌词偏移校准与顺滑歌词动效；含传奇评书小说相声218部全集与续播。">
+<meta name="description" content="音乐坞随身版 4.27：新增网络广播电台、本机合成助眠白噪音与音频工具箱；黑胶唱针、歌词校准、传奇评书小说相声218部全集与续播。">
 <meta name="theme-color" content="#0f1013" id="themeColor">
 <link rel="preconnect" href="https://api.qijieya.cn" crossorigin>
 <link rel="dns-prefetch" href="https://api.qijieya.cn">
@@ -94,6 +94,12 @@
 
     <div class="sec-head"><h2>场景电台</h2><span class="sec-tip">按场合挑歌</span></div>
     <div class="hscroll" id="sceneRow"></div>
+
+    <button class="radio-entry" id="radioEntry" type="button">
+      <span class="re-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 10v4M8 6.5v11M12 3.5v17M16 7v10M20 10v4"/></svg></span>
+      <span class="re-txt"><strong>广播 · 助眠</strong><em>音乐电台 · 白噪音 · 定时关闭</em></span>
+      <span class="re-go">进入</span>
+    </button>
 
     <div class="sec-head"><h2>排行榜</h2><button class="link-btn" id="rankMore" type="button">全部</button></div>
     <div class="hscroll" id="rankRow"></div>
@@ -246,6 +252,42 @@
     <div class="grid2" id="lgGrid"></div>
   </section>
 
+  <!-- 广播 · 助眠 -->
+  <section class="view" id="view-radio" hidden>
+    <div class="page-head">
+      <button class="back-btn" id="radioBack" type="button" aria-label="返回"><svg><use href="#i-back"/></svg></button>
+      <h1>广播 · 助眠</h1>
+      <p class="page-sub">公开音乐电台 + 本机实时合成的白噪音，睡前可设定时关闭</p>
+    </div>
+
+    <div class="radio-now" id="radioNow" hidden>
+      <span class="rn-disc" id="rnDisc">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 10v4M8 6.5v11M12 3.5v17M16 7v10M20 10v4"/></svg>
+      </span>
+      <span class="rn-meta"><strong id="rnName">—</strong><em id="rnState">准备中…</em></span>
+      <button class="rn-play" id="rnPlay" type="button" aria-label="播放/暂停"><svg><use href="#i-pause"/></svg></button>
+    </div>
+
+    <div class="radio-sleep">
+      <span class="rs-label"><svg><use href="#i-clock"/></svg>定时关闭</span>
+      <div class="rs-chips" id="radioSleep">
+        <button class="chip is-on" data-min="0" type="button">不限</button>
+        <button class="chip" data-min="15" type="button">15 分</button>
+        <button class="chip" data-min="30" type="button">30 分</button>
+        <button class="chip" data-min="45" type="button">45 分</button>
+        <button class="chip" data-min="60" type="button">60 分</button>
+      </div>
+    </div>
+
+    <div class="sec-head"><h2>网络电台</h2><span class="sec-tip">连不上就换一台</span></div>
+    <div class="radio-grid" id="radioGrid"></div>
+
+    <div class="sec-head"><h2>助眠白噪音</h2><span class="sec-tip">本机合成 · 不耗流量</span></div>
+    <div class="radio-grid" id="noiseGrid"></div>
+
+    <p class="radio-note">电台均来自各广播机构与公开电台目录的直播地址，版权归原台所有；白噪音由设备实时合成。睡前建议开启定时关闭。</p>
+  </section>
+
   <!-- 我的 -->
   <section class="view" id="view-mine" hidden>
     <div class="page-head"><h1>我的</h1><p class="page-sub">收藏、最近听过的东西都在这</p></div>
@@ -278,6 +320,25 @@
       <div class="mine-txt"><strong>听歌统计</strong><span id="statTip">还没开始记</span></div>
       <span class="mine-go"><svg><use href="#i-back"/></svg></span>
     </button>
+
+    <div class="sec-head"><h2>音频工具箱</h2><span class="sec-tip">开源网页工具 · 新页面打开</span></div>
+    <div class="tool-grid">
+      <a class="tool-card" href="https://audiomass.co/" target="_blank" rel="noopener">
+        <span class="tc-ico tone-0">剪</span>
+        <strong>在线剪辑</strong>
+        <em>AudioMass<br>多轨裁剪导出</em>
+      </a>
+      <a class="tool-card" href="https://www.beepbox.co/" target="_blank" rel="noopener">
+        <span class="tc-ico tone-2">曲</span>
+        <strong>在线作曲</strong>
+        <em>BeepBox<br>哼旋律做芯片音乐</em>
+      </a>
+      <a class="tool-card" href="https://webamp.org/" target="_blank" rel="noopener">
+        <span class="tc-ico tone-4">放</span>
+        <strong>复古播放器</strong>
+        <em>Webamp<br>网页版 Winamp</em>
+      </a>
+    </div>
 
     <div class="sec-head"><h2>最近播放</h2><button class="link-btn" id="recentPlayAll" type="button">播放全部</button><button class="link-btn" id="clearRecent" type="button">清空</button></div>
     <div class="track-list" id="recentList"></div>
@@ -422,10 +483,10 @@
 
     <div class="set-block">
       <h3>关于</h3>
-      <div class="row-line"><span>版本</span><span class="muted" id="verTxt">4.26</span></div>
+      <div class="row-line"><span>版本</span><span class="muted" id="verTxt">4.27</span></div>
       <div class="row-line"><span>离线外壳</span><button class="link-btn" id="checkUpdate" type="button">检查更新</button></div>
       <div class="row-line"><span>强制刷新</span><button class="link-btn" id="hardReload" type="button">清缓存并重载</button></div>
-      <p class="about">音乐坞 · 随身版 4.26（黑胶唱针 · 歌词校准版）<br>音乐来自公开镜像、有声来自公开站点，仅供个人试听；喜欢请支持正版。</p>
+      <p class="about">音乐坞 · 随身版 4.27（广播助眠 · 工具箱版）<br>音乐来自公开镜像、有声与广播来自公开站点，仅供个人试听；喜欢请支持正版。</p>
     </div>
   </section>
 

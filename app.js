@@ -8,7 +8,7 @@
     "https://api.injahow.cn/meting/"
   ];
 
-  const VERSION = "4.26";
+  const VERSION = "4.27";
 
   const ALL = [
     /* ---- 榜单：进轻索引，首屏必拉 ---- */
@@ -3522,14 +3522,16 @@
   }
 
   /* ---------------- 视图 ---------------- */
-  const VIEWS = ["home", "list", "xsp", "lg", "mine", "search", "set", "artist", "pls", "rank", "square", "dl", "minepl", "stat"];
+  const VIEWS = ["home", "list", "xsp", "lg", "mine", "search", "set", "artist", "pls", "rank", "square", "dl", "minepl", "stat", "radio"];
   function showView(name) {
     VIEWS.forEach(v => {
       const n = $("#view-" + v);
       if (n) n.hidden = v !== name;
     });
-    $$("#tabbar .tab").forEach(t => t.classList.toggle("is-on", t.dataset.view === name));
+    const tabView = name === "radio" ? "home" : name;
+    $$("#tabbar .tab").forEach(t => t.classList.toggle("is-on", t.dataset.view === tabView));
     window.scrollTo({ top: 0 });
+    if (name === "radio") rdoRender();
     if (name === "mine") renderMine();
     if (name === "search") applySearchTab();
     if (name === "stat") renderStat();
@@ -4363,7 +4365,9 @@
     else { S.sleepMin = 0; store.set(LS.sleep, 0); }
     updateSleepUI();
     bind();
+    initRadio();
     showView("home");
+    try { const dv = new URLSearchParams(location.search).get("view"); if (dv && VIEWS.indexOf(dv) >= 0) showView(dv); } catch (e) {}
     /* 每 1 秒给正在播放的歌记时长（只在真的走带时计数）；离开页面时立刻落盘 */
   setInterval(() => {
     if (!audio.paused && !audio.ended && audio.currentTime > 0) statAddSec(1);
@@ -4415,6 +4419,271 @@
         reg.update().catch(() => {});
       }).catch(() => {});
     }
+  }
+
+  /* ==================== 4.27 广播电台 / 助眠白噪音 ====================
+     独立音频通路：电台走单独 Audio，白噪音用 WebAudio 实时合成，
+     不进入主播放队列 / 续播 / 歌词逻辑；与主播放器单向互斥。 */
+  const RDO_STATIONS = [
+    { id: "cri-old", name: "CRI 怀旧金曲", cat: "经典老歌", url: "https://lhttp.qingting.fm/live/5022038/64k.mp3", tone: 0 },
+    { id: "asiafm", name: "Asia FM 亚洲音乐台", cat: "流行音乐", url: "https://lhttp.qingting.fm/live/5022405/64k.mp3", tone: 4 },
+    { id: "classic947", name: "上海经典 947", cat: "古典音乐", url: "https://lhttp.qingting.fm/live/267/64k.mp3", tone: 2 },
+    { id: "suzhou", name: "苏州音乐广播", cat: "城市音乐", url: "https://lhttp.qingting.fm/live/2803/64k.mp3", tone: 5 },
+    { id: "hz968", name: "杭州动听 968", cat: "流行音乐", url: "https://lhttp.qingting.fm/live/4866/64k.mp3", tone: 1 },
+    { id: "harbin", name: "哈尔滨音乐广播", cat: "城市音乐", url: "https://lhttp.qingting.fm/live/839/64k.mp3", tone: 3 },
+    { id: "morning", name: "清晨音乐台", cat: "轻音乐", url: "https://lhttp.qingting.fm/live/4915/64k.mp3", tone: 2 },
+    { id: "radioio", name: "R/a/dio 二次元", cat: "动画歌曲", url: "https://relay0.r-a-d.io/main.mp3", tone: 3 },
+    { id: "npr", name: "NPR News", cat: "英语新闻", url: "https://npr-ice.streamguys1.com/live.mp3", tone: 1 }
+  ];
+  const RDO_NOISES = [
+    { id: "rain", name: "雨声", cat: "沙沙落雨", kind: "rain", tone: 5 },
+    { id: "white", name: "白噪音", cat: "均匀嘶声", kind: "white", tone: 0 },
+    { id: "waves", name: "海浪", cat: "起伏潮声", kind: "waves", tone: 2 },
+    { id: "wind", name: "夜风", cat: "低沉嗡鸣", kind: "wind", tone: 1 }
+  ];
+  const RDO_VOL = 0.9;
+  let rdoAudio = null, rdoAC = null, rdoCur = null, rdoStatus = "";
+  let rdoSleepTimer = null, rdoSleepEnd = 0;
+
+  function rdoPlaying() {
+    if (!rdoCur) return false;
+    if (rdoCur.type === "noise") return !!rdoAC && rdoAC.state === "running";
+    return !!rdoAudio && !rdoAudio.paused && !rdoAudio.ended;
+  }
+
+  function rdoSleepText() {
+    if (!rdoSleepEnd) return "";
+    const s = Math.max(0, Math.round((rdoSleepEnd - Date.now()) / 1000));
+    return " · " + Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0") + " 后关闭";
+  }
+
+  function rdoSetState(msg) {
+    rdoStatus = msg || "";
+    const st = $("#rnState");
+    if (st && rdoCur) st.textContent = (msg || (rdoPlaying() ? "播放中" : "已暂停")) + rdoSleepText();
+  }
+
+  function rdoStopNoiseGraph() {
+    if (rdoAC) { try { rdoAC.close(); } catch (e) {} rdoAC = null; }
+  }
+
+  function rdoNoiseBuffer(ctx, kind) {
+    const len = ctx.sampleRate * 2;
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    if (kind === "wind" || kind === "waves") {
+      let last = 0;
+      for (let i = 0; i < len; i++) {
+        const w = Math.random() * 2 - 1;
+        last = (last + 0.02 * w) / 1.02;
+        d[i] = last * 3.4;
+      }
+    } else {
+      for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    }
+    return buf;
+  }
+
+  function rdoStartNoise(kind) {
+    rdoStopNoiseGraph();
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) { toast("这台设备不支持合成白噪音"); return false; }
+    const ctx = new AC();
+    rdoAC = ctx;
+    const src = ctx.createBufferSource();
+    src.buffer = rdoNoiseBuffer(ctx, kind);
+    src.loop = true;
+    const filter = ctx.createBiquadFilter();
+    const gain = ctx.createGain();
+    gain.gain.value = 0.0001;
+    if (kind === "rain") { filter.type = "bandpass"; filter.frequency.value = 2400; filter.Q.value = 0.5; }
+    else if (kind === "waves") { filter.type = "lowpass"; filter.frequency.value = 620; }
+    else if (kind === "wind") { filter.type = "lowpass"; filter.frequency.value = 320; }
+    else { filter.type = "lowpass"; filter.frequency.value = 5200; }
+    src.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
+    src.start();
+    gain.gain.linearRampToValueAtTime(RDO_VOL * 0.5, ctx.currentTime + 0.8);
+    if (kind === "waves" || kind === "wind") {
+      const fLfo = ctx.createOscillator();
+      const fDepth = ctx.createGain();
+      fLfo.frequency.value = kind === "waves" ? 0.12 : 0.07;
+      fDepth.gain.value = kind === "waves" ? 260 : 120;
+      fLfo.connect(fDepth); fDepth.connect(filter.frequency); fLfo.start();
+      const gLfo = ctx.createOscillator();
+      const gDepth = ctx.createGain();
+      gLfo.frequency.value = kind === "waves" ? 0.12 : 0.07;
+      gDepth.gain.value = RDO_VOL * 0.18;
+      gLfo.connect(gDepth); gDepth.connect(gain.gain); gLfo.start();
+    }
+    if (ctx.state === "suspended") ctx.resume().catch(() => {});
+    return true;
+  }
+
+  function rdoEnsureAudio() {
+    if (rdoAudio) return rdoAudio;
+    const a = new Audio();
+    a.preload = "none";
+    a.volume = RDO_VOL;
+    a.addEventListener("playing", () => rdoRender());
+    a.addEventListener("pause", () => rdoRender());
+    a.addEventListener("waiting", () => rdoSetState("正在缓冲…"));
+    a.addEventListener("error", () => {
+      if (rdoCur && rdoCur.type === "radio") {
+        rdoSetState("这台暂时连不上，换一台试试");
+        toast("电台连接失败，换一台吧");
+      }
+      rdoRender();
+    });
+    rdoAudio = a;
+    return a;
+  }
+
+  function rdoHaltSources() {
+    if (rdoAudio) {
+      try { rdoAudio.pause(); rdoAudio.removeAttribute("src"); rdoAudio.load(); } catch (e) {}
+    }
+    rdoStopNoiseGraph();
+  }
+
+  function rdoSelect(item, type) {
+    if (rdoCur && rdoCur.type === type && rdoCur.id === item.id) { rdoToggle(); return; }
+    rdoHaltSources();
+    try { audio.pause(); } catch (e) {}
+    rdoCur = { id: item.id, name: item.name, cat: item.cat, type: type, url: item.url || "", kind: item.kind || "" };
+    if (type === "radio") {
+      const a = rdoEnsureAudio();
+      rdoSetState("正在连接…");
+      a.src = item.url;
+      a.play().catch(() => rdoSetState("浏览器拦截了自动播放，再点一下播放"));
+    } else {
+      rdoSetState("正在生成…");
+      if (!rdoStartNoise(item.kind)) { rdoCur = null; rdoRender(); return; }
+      rdoSetState("循环播放中");
+    }
+    rdoRender();
+  }
+
+  function rdoToggle() {
+    if (!rdoCur) return;
+    if (rdoPlaying()) {
+      if (rdoCur.type === "radio") { try { rdoAudio.pause(); } catch (e) {} }
+      else if (rdoAC) { rdoAC.suspend().catch(() => {}); }
+      rdoSetState("已暂停");
+    } else {
+      try { audio.pause(); } catch (e) {}
+      if (rdoCur.type === "radio") {
+        const a = rdoEnsureAudio();
+        if (!a.src && rdoCur.url) a.src = rdoCur.url;
+        a.play().catch(() => { rdoSetState("暂时播不了，换一台试试"); toast("这台暂时连不上"); });
+        rdoSetState("直播中");
+      } else {
+        if (!rdoAC) rdoStartNoise(rdoCur.kind);
+        else rdoAC.resume().catch(() => {});
+        rdoSetState("循环播放中");
+      }
+    }
+    rdoRender();
+  }
+
+  function rdoSetSleep(min) {
+    if (rdoSleepTimer) { clearInterval(rdoSleepTimer); rdoSleepTimer = null; }
+    rdoSleepEnd = min > 0 ? Date.now() + min * 60000 : 0;
+    $$("#radioSleep .chip").forEach(c => c.classList.toggle("is-on", parseInt(c.dataset.min, 10) === min));
+    if (min > 0) {
+      toast(min + " 分钟后自动关闭");
+      rdoSleepTimer = setInterval(rdoTick, 1000);
+    }
+    rdoRender();
+  }
+
+  function rdoTick() {
+    if (rdoSleepEnd && rdoSleepEnd <= Date.now()) {
+      if (rdoSleepTimer) { clearInterval(rdoSleepTimer); rdoSleepTimer = null; }
+      rdoSleepEnd = 0;
+      if (rdoPlaying()) rdoToggle();
+      rdoSetState("定时已到，已关闭");
+      $$("#radioSleep .chip").forEach(c => c.classList.toggle("is-on", c.dataset.min === "0"));
+      return;
+    }
+    const st = $("#rnState");
+    if (st && rdoCur) {
+      const base = rdoStatus || (rdoPlaying() ? "播放中" : "已暂停");
+      st.textContent = base + rdoSleepText();
+    }
+  }
+
+  function rdoCardInner(it, mark) {
+    return '<span class="rc-cover tone-' + it.tone + '">' +
+      '<span class="rc-mark">' + mark + '</span>' +
+      '<span class="rc-eq"><i></i><i></i><i></i></span></span>' +
+      '<span class="rc-meta"><strong>' + it.name + '</strong><em>' + it.cat + '</em></span>';
+  }
+
+  function rdoBuildGrids() {
+    const rg = $("#radioGrid");
+    if (rg && !rg.children.length) {
+      RDO_STATIONS.forEach(it => {
+        const b = el("button", "r-card");
+        b.type = "button"; b.dataset.id = it.id; b.dataset.type = "radio";
+        b.innerHTML = rdoCardInner(it, it.name.slice(0, 1));
+        b.addEventListener("click", () => rdoSelect(it, "radio"));
+        rg.appendChild(b);
+      });
+    }
+    const ng = $("#noiseGrid");
+    if (ng && !ng.children.length) {
+      RDO_NOISES.forEach(it => {
+        const b = el("button", "r-card");
+        b.type = "button"; b.dataset.id = it.id; b.dataset.type = "noise";
+        b.innerHTML = rdoCardInner(it, it.name.slice(0, 1));
+        b.addEventListener("click", () => rdoSelect(it, "noise"));
+        ng.appendChild(b);
+      });
+    }
+  }
+
+  function rdoRender() {
+    const playing = rdoPlaying();
+    ["#radioGrid", "#noiseGrid"].forEach(sel => {
+      const box = $(sel);
+      if (!box) return;
+      box.querySelectorAll(".r-card").forEach(card => {
+        const on = !!rdoCur && card.dataset.id === rdoCur.id && card.dataset.type === rdoCur.type;
+        card.classList.toggle("is-on", on);
+        card.classList.toggle("is-playing", on && playing);
+      });
+    });
+    const now = $("#radioNow");
+    if (!now) return;
+    now.hidden = !rdoCur;
+    now.classList.toggle("is-playing", playing);
+    if (rdoCur) {
+      const nm = $("#rnName"); if (nm) nm.textContent = rdoCur.name;
+      const st = $("#rnState");
+      if (st) st.textContent = (rdoStatus || (playing ? "播放中" : "已暂停")) + rdoSleepText();
+      const use = $("#rnPlay svg use");
+      if (use) use.setAttribute("href", playing ? "#i-pause" : "#i-play");
+    }
+  }
+
+  function initRadio() {
+    rdoBuildGrids();
+    const entry = $("#radioEntry");
+    if (entry) entry.addEventListener("click", () => showView("radio"));
+    const back = $("#radioBack");
+    if (back) back.addEventListener("click", () => showView("home"));
+    const play = $("#rnPlay");
+    if (play) play.addEventListener("click", rdoToggle);
+    const chips = $("#radioSleep");
+    if (chips) chips.addEventListener("click", e => {
+      const b = e.target.closest("[data-min]");
+      if (b) rdoSetSleep(parseInt(b.dataset.min, 10) || 0);
+    });
+    // 主播放器一旦出声，自动让电台/白噪音让路（单向，不反向抢主播放器）
+    try {
+      audio.addEventListener("play", () => { if (rdoCur && rdoPlaying()) rdoToggle(); });
+    } catch (e) {}
+    rdoRender();
   }
 
   document.addEventListener("DOMContentLoaded", init);
