@@ -8,7 +8,7 @@
     "https://api.injahow.cn/meting/"
   ];
 
-  const VERSION = "4.38";
+  const VERSION = "4.39";
 
   const ALL = [
     /* ---- 榜单：进轻索引，首屏必拉 ---- */
@@ -1746,13 +1746,26 @@
     const builtIds = new Set(built.map(a => a.i));
     const online = sameType.filter(a => !builtIds.has(a.i)).sort((a, b) => (b.v || 0) - (a.v || 0));
     let list = built.concat(online).slice(0, 12);
-    if (!list.length) { wrap.hidden = true; return; }
     wrap.hidden = false;
     const title = $("#lgRailTitle");
     if (title) title.textContent = cfg.title;
     const box = $("#lgRail");
     if (!box) return;
     box.innerHTML = "";
+    const liveSt = (typeof RDO_STATIONS !== "undefined" && RDO_STATIONS.find(s => s.id === "ahps")) || null;
+    if (liveSt) {
+      const lc = el("button", "xs-card");
+      lc.type = "button";
+      lc.appendChild(el("span", "xs-cover is-ph", "直"));
+      lc.appendChild(el("p", "xs-name", "相声评书直播"));
+      lc.appendChild(el("p", "xs-tip is-cont", "24小时 · 评书小说广播"));
+      lc.addEventListener("click", () => {
+        try { showView("radio"); } catch (_) {}
+        try { rdoSetQueue(RDO_STATIONS, liveSt.id); } catch (_) {}
+        rdoSelect(liveSt, "radio");
+      });
+      box.appendChild(lc);
+    }
     list.forEach(a => {
       const fi = lgFull(a.i);
       let cont = null;
@@ -4647,7 +4660,9 @@
     { id: "harbin", name: "哈尔滨音乐广播", cat: "城市音乐", url: "https://lhttp.qingting.fm/live/839/64k.mp3", tone: 3 },
     { id: "morning", name: "清晨音乐台", cat: "轻音乐", url: "https://lhttp.qingting.fm/live/4915/64k.mp3", tone: 2 },
     { id: "radioio", name: "R/a/dio 二次元", cat: "动画歌曲", url: "https://relay0.r-a-d.io/main.mp3", tone: 3 },
-    { id: "npr", name: "NPR News", cat: "英语新闻", url: "https://npr-ice.streamguys1.com/live.mp3", tone: 1 }
+    { id: "npr", name: "NPR News", cat: "英语新闻", url: "https://npr-ice.streamguys1.com/live.mp3", tone: 1 },
+    { id: "ahps", name: "安徽小说评书广播", cat: "相声评书", url: "https://lhttp.qtfm.cn/live/1951/64k.mp3", tone: 3 },
+    { id: "brtv876", name: "北京文艺广播", cat: "相声评书", url: "https://brtv-radiolive.rbc.cn/alive/fm876.m3u8", tone: 4 }
   ];
   const RDO_NOISES = [
     { id: "rain", name: "雨声", cat: "沙沙落雨", kind: "rain", tone: 5 },
